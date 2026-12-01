@@ -178,18 +178,56 @@ html:not([data-theme="amigos-dark"]) section[data-home-hero] .hero-content p {
 }
 
 /* Hero copy is always white (it sits on the sky/photo), in every theme and regardless of
-   legacy per-theme rules. */
+   legacy per-theme rules, except MALER which uses the brand gradient */
 html body section[data-home-hero] .hero-overlay .intro-title,
-html body section[data-home-hero] .hero-overlay .intro-title *,
+html body section[data-home-hero] .hero-overlay .intro-title *:not(.intro-title-maler):not(.responsive-hero-maler),
 html body section[data-home-hero] .hero-overlay .intro-title-main,
+html body section[data-home-hero] .hero-overlay .intro-title-amigos,
 html body section[data-home-hero] .hero-overlay .intro-title-gmbh,
 html body section[data-home-hero] .hero-overlay .intro-title-sub,
 html body section[data-home-hero] .hero-overlay h1,
-html body section[data-home-hero] .hero-overlay h1 *,
+html body section[data-home-hero] .hero-overlay h1 *:not(.intro-title-maler):not(.responsive-hero-maler),
 html body section[data-home-hero] .hero-overlay p {
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
   text-shadow: 0 2px 18px rgba(0, 0, 0, .35) !important;
+}
+
+html body section[data-home-hero] .hero-overlay .intro-title-amigos,
+html body section[data-home-hero] .hero-overlay .intro-title-maler,
+html body[data-page="home"] section[data-home-hero] .intro-title-amigos,
+html body[data-page="home"] section[data-home-hero] .intro-title-maler {
+  display: inline-block !important;
+  font: inherit !important;
+  font-size: inherit !important;
+  font-weight: inherit !important;
+  line-height: inherit !important;
+  letter-spacing: inherit !important;
+  text-align: inherit !important;
+  vertical-align: baseline !important;
+}
+
+html body section[data-home-hero] .hero-overlay .intro-title-amigos,
+html body[data-page="home"] section[data-home-hero] .intro-title-amigos {
+  margin-right: 0.22em !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, .35) !important;
+}
+
+html body section[data-home-hero] .hero-overlay .intro-title-maler,
+html body section[data-home-hero] .hero-overlay .responsive-hero-maler,
+html body[data-page="home"] section[data-home-hero] .intro-title-maler,
+html body[data-page="home"] section[data-home-hero] .responsive-hero-maler,
+html body section[data-home-hero] h1.intro-title .intro-title-maler,
+html body section[data-home-hero] h1.intro-title .responsive-hero-maler {
+  background: linear-gradient(100deg, #f6be10 0%, #f36b35 48%, #ef168e 100%) !important;
+  background-clip: text !important;
+  -webkit-background-clip: text !important;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+  text-shadow: none !important;
+  filter: drop-shadow(0 2px 14px rgba(0, 0, 0, 0.28)) !important;
 }
 
 html body section[data-home-hero] .hero-overlay h2#homeHeroColorMessage span#homeHeroColorAccent {
@@ -251,7 +289,7 @@ html body[data-page="home"] #homeHero #homeIntroCta {
   [data-home-hero] .intro-title-sub { display: none !important; }
   [data-home-hero] .responsive-hero-copy,
   [data-home-hero] .responsive-hero-brand { display: grid !important; justify-items: center; line-height: 1; }
-  html body section[data-home-hero] h1.intro-title .responsive-hero-amigos { background: linear-gradient(100deg,#f6be10,#f36b35,#cf2487); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent !important; text-shadow: none !important; }
+  html body section[data-home-hero] h1.intro-title .responsive-hero-amigos { color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; text-shadow: 0 2px 18px rgba(0, 0, 0, .35) !important; background: none !important; }
   [data-home-hero] .responsive-hero-brand { font-weight: 800; }
   [data-home-hero] .responsive-hero-amigos,
   [data-home-hero] .responsive-hero-maler { font-size: clamp(3.2rem, 13.5vw, 6rem) !important; line-height: .9 !important; }

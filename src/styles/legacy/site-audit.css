@@ -2380,6 +2380,7 @@ html[data-theme="amigos-light"] body #siteHeader.property-value-preservation-hea
                 width: 100% !important;
                 gap: clamp(18px, 3vw, 48px) !important;
                 overflow-x: auto !important;
+                overflow-y: hidden !important;
             }
 
             section.why-amigos .stat {

@@ -2,6 +2,27 @@
 import HomeSolutionsCarousel from "./HomeSolutionsCarousel";
 import Image from "next/image";
 
+// "Homepage Bar" is intentionally hidden for now. Set this to true to restore it unchanged.
+const showHomepageBar = false;
+
+function HomepageBar() {
+  return (
+    <section className="audience-wrap">
+      <div className="audience-bar">
+        <div className="audience-left">
+          <h3>Built for every kind of owner</h3>
+          <p>Whichever role you're in, we tailor property care<br className="audience-break" /> to how you actually use the space.</p>
+        </div>
+        <ul className="audience-right">
+          <li className="item">For Homeowners</li>
+          <li className="item">For Property Managers</li>
+          <li className="item">For Condominium Associations</li>
+        </ul>
+      </div>
+    </section>
+  );
+}
+
 export default function HomeBeforeOffer() {
   return (
     <>
@@ -115,7 +136,10 @@ export default function HomeBeforeOffer() {
             {/*5144*/}
             <h1 className="intro-title">
                 <span className="intro-title-brand">
-                    <span className="intro-title-main">AMIGOS MALER</span>
+                    <span className="intro-title-main">
+                        <span className="intro-title-amigos">AMIGOS</span>
+                        <span className="intro-title-maler">MALER</span>
+                    </span>
                     <span className="intro-title-gmbh">GmbH</span>
                 </span>
                 <span className="intro-title-sub">
@@ -147,20 +171,8 @@ export default function HomeBeforeOffer() {
         </div>
     </section>
 
-    {/*6387*/}
-    <section className="audience-wrap">
-        <div className="audience-bar">
-            <div className="audience-left">
-                <h3>Built for every kind of owner</h3>
-                <p>Whichever role you're in, we tailor property care<br className="audience-break" /> to how you actually use the space.</p>
-            </div>
-            <ul className="audience-right">
-                <li className="item">For Homeowners</li>
-                <li className="item">For Property Managers</li>
-                <li className="item">For Condominium Associations</li>
-            </ul>
-        </div>
-    </section>
+    {/* Homepage Bar — preserved for easy restoration when requested. */}
+    {showHomepageBar && <HomepageBar />}
 
     {/*7002*/}
     <HomeSolutionsCarousel />

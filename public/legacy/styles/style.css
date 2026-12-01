@@ -895,7 +895,7 @@ body {
 
 }
 
-.intro-title span {
+.intro-title span.intro-title-sub {
     color: white;
     font-size: 24px;
     line-height: 28px;
@@ -2398,6 +2398,33 @@ RESPONSIVE — MOBILE (≤768px)
         text-transform: uppercase;
         color: rgba(255, 255, 255, 0.8);
         margin-bottom: 8px;
+    }
+
+    html:not([data-theme="amigos-dark"]):not([data-theme="dark"]) body[data-page="home"] .mobile-color-dock {
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.14));
+        border-color: rgba(255, 255, 255, 0.58);
+        -webkit-backdrop-filter: blur(22px) saturate(140%);
+        backdrop-filter: blur(22px) saturate(140%);
+        box-shadow: 0 16px 40px rgba(7, 26, 51, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    }
+
+    html[data-theme="amigos-dark"] body[data-page="home"] .mobile-color-dock,
+    html[data-theme="dark"] body[data-page="home"] .mobile-color-dock {
+        background: linear-gradient(135deg, rgba(18, 20, 24, 0.52), rgba(255, 255, 255, 0.1));
+        border-color: rgba(255, 255, 255, 0.34);
+        -webkit-backdrop-filter: blur(22px) saturate(125%);
+        backdrop-filter: blur(22px) saturate(125%);
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+    }
+
+    html:not([data-theme="amigos-dark"]):not([data-theme="dark"]) body[data-page="home"] .mobile-dock-title {
+        color: #071a33;
+    }
+
+    html:not([data-theme="amigos-dark"]):not([data-theme="dark"]) body[data-page="home"] .mobile-swatch-custom {
+        color: #071a33;
+        background: rgba(255, 255, 255, 0.2);
+        border-color: rgba(7, 26, 51, 0.55);
     }
 
     .mobile-swatches {
@@ -14508,7 +14535,7 @@ html[data-theme="amigos-dark"] body[data-page="home"] section.why-amigos .stat:n
     position: absolute !important;
     left: 0 !important;
     right: 0 !important;
-    bottom: -2px !important;
+    bottom: 0 !important;
     height: 3px !important;
     border-radius: 999px !important;
     background: linear-gradient(90deg, #f6be10 0%, #f39125 38%, #c73b8e 68%, #e62453 100%) !important;

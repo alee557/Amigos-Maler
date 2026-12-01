@@ -3099,7 +3099,7 @@ html:not([data-theme="amigos-dark"]) section.hero:not([data-home-hero]):not([dat
 }
 
 /* Homepage hero copy is white in both themes. */
-html section[data-home-hero] .hero-overlay .intro-title span,
+html section[data-home-hero] .hero-overlay .intro-title span:not(.intro-title-maler):not(.responsive-hero-maler),
 html section[data-home-hero] .hero-overlay .intro-title-sub {
     color: #ffffff !important;
     -webkit-text-fill-color: #ffffff !important;
