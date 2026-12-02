@@ -5,7 +5,7 @@ export default function SharedPageShell({ children }) {
   return (
     <>
       <link rel="stylesheet" href="/legacy/styles/partial.css?v=20261122c" precedence="amigos-shared" />
-      <link rel="stylesheet" href="/legacy/styles/site-audit.css?v=20261122c" precedence="amigos-shared" />
+      <link rel="stylesheet" href="/legacy/styles/site-audit.css?v=wallpaper-20261202" precedence="amigos-shared" />
       <link rel="stylesheet" href="/legacy/styles/services-mega-menu.css" precedence="amigos-shared" />
       <Header />
       <style dangerouslySetInnerHTML={{

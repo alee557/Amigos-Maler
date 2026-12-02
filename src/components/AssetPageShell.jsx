@@ -13,11 +13,12 @@ export default function AssetPageShell({ children, html, styles = [], css, exter
     <>
       {pageStyles.map((name) => {
         const cleanName = name.replace(/^\//, "").replace(/[?#].*$/, "");
+        const suffix = name.match(/[?#].*$/)?.[0] ?? "";
         return (
           <link
             key={cleanName}
             rel="stylesheet"
-            href={`/legacy/styles/${cleanName}`}
+            href={`/legacy/styles/${cleanName}${suffix}`}
             precedence="amigos-page"
             data-page-style={cleanName}
           />
@@ -52,12 +53,13 @@ export default function AssetPageShell({ children, html, styles = [], css, exter
       </Script>
       {scripts.map((name) => {
         const cleanName = name.replace(/^\//, "").replace(/[?#].*$/, "");
+        const suffix = name.match(/[?#].*$/)?.[0] ?? "";
         const scriptId = assetId("page-script", cleanName);
         return (
           <Script
             key={name}
             id={scriptId}
-            src={`/legacy/scripts/${cleanName}`}
+            src={`/legacy/scripts/${cleanName}${suffix}`}
             strategy="afterInteractive"
           />
         );

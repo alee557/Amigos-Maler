@@ -36,7 +36,7 @@ function triggerPaintWall(mask, col) {
     } else if (!window.__appJsLoaded) {
         window.__appJsLoaded = true;
         const s = document.createElement("script");
-        s.src = "/legacy/scripts/app.js";
+        s.src = "/legacy/scripts/app.js?v=wallpaper-20261202";
         s.onload = () => {
             if (typeof paintWall === "function") paintWall(mask, col);
             else if (window.paintWall) window.paintWall(mask, col);
@@ -272,7 +272,7 @@ if (document.querySelector(".hero")) {
                 if (p >= .85 && !window.__appJsLoaded) {
                     window.__appJsLoaded = true;
                     const s = document.createElement("script");
-                    s.src = "/legacy/scripts/app.js";
+                    s.src = "/legacy/scripts/app.js?v=wallpaper-20261202";
                     s.defer = true;
                     document.body.appendChild(s);
                 }
