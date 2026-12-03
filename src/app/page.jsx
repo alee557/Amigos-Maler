@@ -338,8 +338,8 @@ html body[data-page="home"] #homeHero #homeIntroCta {
 export default function Page() {
   return (
     <AssetPageShell
-      css={["/style.css?v=wallpaper-20261202"]}
-      scripts={["/script.js?v=wallpaper-20261202"]}
+      css={["/style.css?v=surface-gradient-20261203"]}
+      scripts={["/script.js?v=refined-travertine-20261203"]}
       shell
     >
       <HomeBeforeOffer />

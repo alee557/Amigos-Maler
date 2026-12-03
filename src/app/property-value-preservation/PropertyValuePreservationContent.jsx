@@ -161,8 +161,8 @@ export function HomeCarePricing({ embedded = false }) {
 }
 
 const businessPlans = [
-  { id: "business-flex", title: "BUSINESS FLEX", subtitle: "Einzelaufträge", price: "ab CHF 120 / Std.", note: "zzgl. Material und Anfahrt", features: ["Flexible Einzelaufträge", "Klare Aufwandsschätzung", "Professionelle Ausführung", "Persönliche Koordination"] },
-  { id: "business-partner", title: "BUSINESS PARTNER", subtitle: "Halbjährliche Betreuung", price: "ab CHF 199 / Monat", note: "oder CHF 2388 / Jahr", featured: true, features: ["Halbjährliche Kontrollen", "Planbare Unterhaltsarbeiten", "Priorisierte Terminplanung", "Dokumentierte Empfehlungen", "Direkter Ansprechpartner"] }
+  { id: "business-flex", title: "BUSINESS FLEX", subtitle: "Einzelaufträge", price: "ab CHF 120 / Std.", note: "zzgl. Material und Anfahrt", image: "/assets/property-value-cards/business-flex-maintenance.webp", imageAlt: "Fachmann bei einer professionellen Ausbesserungsarbeit", features: ["Flexible Einzelaufträge", "Klare Aufwandsschätzung", "Professionelle Ausführung", "Persönliche Koordination"] },
+  { id: "business-partner", title: "BUSINESS PARTNER", subtitle: "Halbjährliche Betreuung", price: "ab CHF 199 / Monat", note: "oder CHF 2388 / Jahr", image: "/assets/property-value-cards/business-partner-care.webp", imageAlt: "Fachmann bei der planmässigen Kontrolle einer Wohnimmobilie", featured: true, features: ["Halbjährliche Kontrollen", "Planbare Unterhaltsarbeiten", "Priorisierte Terminplanung", "Dokumentierte Empfehlungen", "Direkter Ansprechpartner"] }
 ];
 
 function BusinessCarePricing() {
@@ -176,6 +176,9 @@ function BusinessCarePricing() {
       <div className={styles.businessGrid}>
         {businessPlans.map((plan) => (
           <article id={plan.id} className={`${styles.businessCard} ${plan.featured ? styles.businessFeatured : ""}`} key={plan.title}>
+            <div className={styles.businessVisual} aria-hidden="true">
+              <img src={plan.image} alt={plan.imageAlt} loading="lazy" decoding="async" />
+            </div>
             <p className={styles.cardKicker}>{plan.title}</p>
             <p className={styles.cardSubtitle}>{plan.subtitle}</p>
             <strong className={styles.price}>{plan.price}</strong>

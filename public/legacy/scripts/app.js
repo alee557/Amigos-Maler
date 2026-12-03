@@ -17,10 +17,25 @@ const maskNames = [
 ];
 
 const WALLPAPERS = [
-    { id: "floral", name: "Floral", url: "/wall-textures/texture-6.webp" },
-    { id: "geometric", name: "Geometric", url: "/wall-textures/texture-5.webp" },
-    { id: "concrete", name: "Concrete", url: "/wall-textures/texture-1.webp" },
-    { id: "marble", name: "Marble", url: "/wall-textures/marble.svg" }
+    { id: "magnolia", name: "Magnolia", url: "/assets/wallpapers/wallpaper-magnolia-v2.webp" },
+    { id: "art-deco", name: "Art Deco", url: "/assets/wallpapers/wallpaper-art-deco-v2.webp" },
+    { id: "mineral", name: "Mineral", url: "/assets/wallpapers/wallpaper-mineral-v2.webp" },
+    { id: "marble", name: "Marble", url: "/assets/wallpapers/wallpaper-marble-v2.webp" }
+];
+
+const SURFACE_TEXTURES = [
+    { id: "limewash", name: "Limewash", url: "/assets/textures/texture-limewash-v3.webp" },
+    { id: "venetian-plaster", name: "Venetian Plaster", url: "/assets/textures/texture-venetian-plaster-v3.webp" },
+    { id: "microcement", name: "Microcement", url: "/assets/textures/texture-microcement-v3.webp" },
+    { id: "travertine", name: "Travertine", url: "/assets/textures/texture-travertine-v4.webp" }
+];
+
+const SURFACE_COLORS = [
+    { name: "Warm White", value: "#F5F3ED" },
+    { name: "Warm Beige", value: "#D8CCB4" },
+    { name: "Sage Green", value: "#A6B09A" },
+    { name: "Slate Grey", value: "#8D98A4" },
+    { name: "Charcoal", value: "#5C6771" }
 ];
 
 const textureCache = {};
@@ -35,6 +50,8 @@ const wallState = {
 
 let highlightedWall = null;
 let selectedPaintFinish = "textured";
+let activeSurfaceMode = "wallpaper";
+let selectedWall = "front-wall";
 
 const paintFinishSettings = {
     matte: {
@@ -128,7 +145,9 @@ function drawRoom() {
 function isTextureValue(val) {
     if (!val) return false;
     if (typeof val === "string") {
-        return val.includes("/wall-textures/") || val.includes("/assets/wallpapers/");
+        return val.includes("/wall-textures/")
+            || val.includes("/assets/wallpapers/")
+            || val.includes("/assets/textures/");
     }
     return val && val.type === "texture";
 }
@@ -401,95 +420,115 @@ window.paintWall = paintWall;
 
 const paintIcons = document.querySelector(".paint-icons");
 
-function updateFinishMode() {
-    const isTextured = selectedPaintFinish === "textured";
-    if (paintIcons) {
-        paintIcons.classList.toggle("is-textured-mode", isTextured);
-    }
-    const mobileDock = document.getElementById("mobileColorDock");
-    if (mobileDock) {
-        mobileDock.classList.toggle("is-textured-mode", isTextured);
-        const title = mobileDock.querySelector(".mobile-dock-title");
-        const colors = mobileDock.querySelector(".mobile-swatches-colors");
-        const textures = mobileDock.querySelector(".mobile-swatches-textures");
-        if (title) title.textContent = isTextured ? "Wallpaper Designs" : "Choose a color (back wall):";
-        if (colors) colors.style.display = isTextured ? "none" : "flex";
-        if (textures) textures.style.display = isTextured ? "flex" : "none";
-    }
-
-    const bannerTitle = document.querySelector(".paint-screen-banner h2");
-    const bannerSub = document.querySelector(".paint-screen-banner p");
-    if (bannerTitle && bannerSub) {
-        if (isTextured) {
-            bannerTitle.textContent = "Discover what wallpaper can change.";
-            bannerSub.textContent = "Choose a wallpaper design and experience the room anew.";
-        } else {
-            bannerTitle.innerHTML = 'Discover the <span id="homeHeroColorAccent" class="hero-color-accent">power of color.</span>';
-            bannerSub.textContent = "Choose a color and experience the room a new.";
-        }
-    }
-
-}
-
-const wallpaperHistory = [];
-
-function updateWallpaperUndoButtons() {
-    document.querySelectorAll(".wallpaper-undo-btn, .mobile-wallpaper-undo").forEach((button) => {
-        button.disabled = wallpaperHistory.length === 0;
+function syncSurfaceSelection() {
+    document.querySelectorAll("[data-surface-value]").forEach((button) => {
+        const active = button.dataset.surfaceValue === wallState[selectedWall];
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-pressed", active ? "true" : "false");
     });
 }
 
-function syncWallpaperSelection() {
-    document.querySelectorAll("[data-wallpaper], .mobile-swatches-textures [data-texture]").forEach((button) => {
-        const value = button.dataset.wallpaper || button.dataset.texture;
-        const isActive = value === wallState["front-wall"];
-        button.classList.toggle("active", isActive);
-        button.setAttribute("aria-pressed", isActive ? "true" : "false");
+function setSurfaceMode(mode) {
+    activeSurfaceMode = mode;
+    selectedPaintFinish = mode === "color" ? "matte" : "textured";
+
+    document.querySelectorAll(".surface-mode-btn").forEach((button) => {
+        const active = button.dataset.surfaceMode === mode;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-selected", active ? "true" : "false");
     });
-}
-
-function rememberWallpaperState() {
-    wallpaperHistory.push({ selectedPaintFinish, wallState: { ...wallState } });
-    updateWallpaperUndoButtons();
-}
-
-function undoWallpaperChange() {
-    const previous = wallpaperHistory.pop();
-    if (!previous) return;
-
-    selectedPaintFinish = previous.selectedPaintFinish;
-    Object.assign(wallState, previous.wallState);
-    syncWallpaperSelection();
+    document.querySelectorAll(".surface-options").forEach((panel) => {
+        panel.hidden = panel.dataset.surfacePanel !== mode;
+    });
     updateFinishMode();
-    updateWallpaperUndoButtons();
+}
+
+function applySurfaceValue(value, mode) {
+    wallState[selectedWall] = value;
+    setSurfaceMode(mode);
+    syncSurfaceSelection();
     renderScene();
 }
 
-function createWallpaperPanel() {
+const surfaceBannerCopy = {
+    en: {
+        wallpaper: ['Discover what <span id="homeHeroColorAccent" class="hero-color-accent">wallpaper</span> can change.', "Choose a wallpaper design and experience the room anew."],
+        color: ['Discover the <span id="homeHeroColorAccent" class="hero-color-accent">power of color.</span>', "Choose a color and experience the room anew."],
+        texture: ['Explore <span id="homeHeroColorAccent" class="hero-color-accent">texture</span> and depth.', "Choose a surface texture and experience the room anew."]
+    },
+    de: {
+        wallpaper: ['Entdecken Sie die Kraft der <span id="homeHeroColorAccent" class="hero-color-accent">Tapete.</span>', "Wählen Sie ein Tapeten-Design und erleben Sie den Raum neu."],
+        color: ['Entdecken Sie die <span id="homeHeroColorAccent" class="hero-color-accent">Kraft der Farbe.</span>', "Wählen Sie eine Farbe und erleben Sie den Raum neu."],
+        texture: ['Entdecken Sie <span id="homeHeroColorAccent" class="hero-color-accent">Struktur</span> und Tiefe.', "Wählen Sie eine Oberflächenstruktur und erleben Sie den Raum neu."]
+    },
+    es: {
+        wallpaper: ['Descubra lo que puede transformar el <span id="homeHeroColorAccent" class="hero-color-accent">papel pintado.</span>', "Elija un diseño de papel pintado y redescubra la habitación."],
+        color: ['Descubra el <span id="homeHeroColorAccent" class="hero-color-accent">poder del color.</span>', "Elija un color y redescubra la habitación."],
+        texture: ['Explore la <span id="homeHeroColorAccent" class="hero-color-accent">textura</span> y la profundidad.', "Elija una textura de superficie y redescubra la habitación."]
+    }
+};
+
+function updateFinishMode() {
+    const isTextured = activeSurfaceMode !== "color";
+    if (paintIcons) {
+        paintIcons.classList.toggle("is-textured-mode", isTextured);
+    }
+    const bannerTitle = document.querySelector(".paint-screen-banner h2");
+    const bannerSub = document.querySelector(".paint-screen-banner p");
+    if (bannerTitle && bannerSub) {
+        const locale = document.documentElement.lang?.slice(0, 2) || "en";
+        const copy = surfaceBannerCopy[locale] || surfaceBannerCopy.en;
+        const [title, subtitle] = copy[activeSurfaceMode] || copy.wallpaper;
+        bannerTitle.setAttribute("data-i18n-skip", "true");
+        bannerSub.setAttribute("data-i18n-skip", "true");
+        bannerTitle.innerHTML = title;
+        bannerSub.textContent = subtitle;
+    }
+}
+
+new MutationObserver(updateFinishMode).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["lang"]
+});
+
+function createSurfacePanel() {
     if (!paintIcons || paintIcons.querySelector(".paint-finish-panel")) return;
 
     const panel = document.createElement("div");
-    panel.className = "paint-finish-panel wallpaper-design-panel";
-    panel.id = "wallpaperDesignPanel";
-    panel.setAttribute("aria-label", "Wallpaper designs");
+    panel.className = "paint-finish-panel surface-panel";
+    panel.id = "surfacePanel";
+    panel.setAttribute("aria-label", "Wall finish options");
 
     panel.innerHTML = `
-        <div class="wallpaper-panel-header">
-            <span>Wallpaper Designs</span>
-            <button class="wallpaper-undo-btn" type="button" disabled aria-label="Undo wallpaper change">
-                <span aria-hidden="true">↶</span> Undo
-            </button>
+        <div class="surface-panel-header">
+            <div class="surface-mode-tabs" role="tablist" aria-label="Wall finish type">
+                <button class="surface-mode-btn active" type="button" role="tab" data-surface-mode="wallpaper" aria-selected="true">Wallpaper</button>
+                <button class="surface-mode-btn" type="button" role="tab" data-surface-mode="color" aria-selected="false">Color</button>
+                <button class="surface-mode-btn" type="button" role="tab" data-surface-mode="texture" aria-selected="false">Texture</button>
+            </div>
         </div>
-        <div class="paint-finish-options wallpaper-design-options">
-            ${WALLPAPERS.map((wallpaper, index) => `
-                <button
-                    class="paint-finish-btn wallpaper-design-btn${index === 0 ? " active" : ""}"
-                    type="button"
-                    data-wallpaper="${wallpaper.url}"
-                    aria-pressed="${index === 0 ? "true" : "false"}"
-                    style="--wallpaper-preview:url('${wallpaper.url}')"
-                >
-                    ${wallpaper.name}
+        <div class="surface-options surface-card-grid" data-surface-panel="wallpaper">
+            ${WALLPAPERS.map((item, index) => `
+                <button class="surface-card${index === 0 ? " active" : ""}" type="button" data-surface-mode="wallpaper" data-surface-value="${item.url}" aria-pressed="${index === 0 ? "true" : "false"}">
+                    <span class="surface-card-preview" style="background-image:url('${item.url}')"></span>
+                    <span>${item.name}</span>
+                </button>
+            `).join("")}
+        </div>
+        <div class="surface-options surface-color-grid" data-surface-panel="color" hidden>
+            ${SURFACE_COLORS.map((item) => `
+                <button class="surface-color" type="button" data-surface-mode="color" data-surface-value="${item.value}" aria-label="${item.name}" aria-pressed="false" style="--surface-color:${item.value}"></button>
+            `).join("")}
+            <label class="surface-custom-color" aria-label="Custom color">
+                <input type="color" value="#D8CCB4" aria-label="Custom color">
+                <span aria-hidden="true">+</span>
+            </label>
+        </div>
+        <div class="surface-options surface-card-grid" data-surface-panel="texture" hidden>
+            ${SURFACE_TEXTURES.map((item) => `
+                <button class="surface-card" type="button" data-surface-mode="texture" data-surface-value="${item.url}" aria-pressed="false">
+                    <span class="surface-card-preview" style="background-image:url('${item.url}')"></span>
+                    <span>${item.name}</span>
                 </button>
             `).join("")}
         </div>
@@ -499,28 +538,53 @@ function createWallpaperPanel() {
         event.stopPropagation();
     });
 
-    panel.querySelectorAll(".wallpaper-design-btn").forEach((button) => {
+    panel.querySelectorAll(".surface-mode-btn").forEach((button) => {
         button.addEventListener("click", () => {
-            rememberWallpaperState();
-            selectedPaintFinish = "textured";
-            wallState["front-wall"] = button.dataset.wallpaper;
-            syncWallpaperSelection();
-            updateFinishMode();
-            renderScene();
+            setSurfaceMode(button.dataset.surfaceMode || "wallpaper");
         });
     });
 
-    panel.querySelector(".wallpaper-undo-btn")?.addEventListener("click", undoWallpaperChange);
+    panel.querySelectorAll("[data-surface-value]").forEach((button) => {
+        button.addEventListener("click", () => applySurfaceValue(button.dataset.surfaceValue, button.dataset.surfaceMode));
+    });
+
+    const customColor = panel.querySelector(".surface-custom-color input");
+    customColor?.addEventListener("change", () => applySurfaceValue(customColor.value, "color"));
 
     paintIcons.appendChild(panel);
-    updateFinishMode();
+    setSurfaceMode("wallpaper");
+    syncSurfaceSelection();
 }
+
+createSurfacePanel();
 
 const points = document.querySelectorAll(".paint-point");
 
-let activePoint = null;
+function getSurfaceMode(value) {
+    if (WALLPAPERS.some((item) => item.url === value)) return "wallpaper";
+    if (SURFACE_TEXTURES.some((item) => item.url === value)) return "texture";
+    if (typeof value === "string" && value.startsWith("#")) return "color";
+    return null;
+}
 
-createWallpaperPanel();
+function selectWall(point) {
+    if (!point) return;
+
+    selectedWall = point.dataset.wall || "front-wall";
+    points.forEach((candidate) => {
+        const active = candidate === point;
+        candidate.classList.toggle("active", active);
+        candidate.querySelector(".paint-trigger")?.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+
+    paintIcons?.classList.add("editing");
+    highlightedWall = selectedWall;
+    if (images.room && images.masks[selectedWall]) renderScene();
+
+    const wallMode = getSurfaceMode(wallState[selectedWall]);
+    if (wallMode) setSurfaceMode(wallMode);
+    syncSurfaceSelection();
+}
 
 points.forEach(point => {
     const trigger = point.querySelector(".paint-trigger");
@@ -532,145 +596,23 @@ points.forEach(point => {
         if (!trigger.querySelector(".wallpaper-icon")) {
             const wpSpan = document.createElement("span");
             wpSpan.className = "wallpaper-icon";
-            wpSpan.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20">
-                <rect x="3" y="3" width="18" height="18" rx="3"></rect>
-                <path d="M3 9h18"></path>
-                <path d="M9 21V9"></path>
-                <path d="M3 15h6"></path>
-                <path d="M15 9v12"></path>
-                <path d="M15 15h6"></path>
+            wpSpan.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" width="22" height="22" aria-hidden="true">
+                <rect x="3" y="5" width="13" height="6" rx="1.5"></rect>
+                <path d="M16 8h2.5a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2H12"></path>
+                <path d="M12 14v3"></path>
+                <rect x="10" y="17" width="4" height="4" rx="1"></rect>
             </svg>`;
             trigger.appendChild(wpSpan);
         }
     }
 
-    const palette = point.querySelector(".palette");
-    if (palette && !palette.querySelector(".palette-textures")) {
-        // Group color spans inside .palette-colors
-        if (!palette.querySelector(".palette-colors")) {
-            const colorsDiv = document.createElement("div");
-            colorsDiv.className = "palette-colors";
-            while (palette.firstChild) {
-                colorsDiv.appendChild(palette.firstChild);
-            }
-            palette.appendChild(colorsDiv);
-        }
-
-        // Add texture swatches inside .palette-textures
-        const texturesDiv = document.createElement("div");
-        texturesDiv.className = "palette-textures";
-
-        WALLPAPERS.forEach((wp) => {
-            const sw = document.createElement("span");
-            sw.className = "texture-swatch";
-            sw.dataset.texture = wp.url;
-            sw.style.backgroundImage = `url("${wp.url}")`;
-            sw.title = wp.name;
-
-            sw.onclick = (e) => {
-                e.stopPropagation();
-                wallState[point.dataset.wall] = wp.url;
-                point._backup = null;
-                point.querySelectorAll(".texture-swatch").forEach(s => s.classList.remove("active"));
-                sw.classList.add("active");
-                renderScene();
-            };
-
-            sw.addEventListener("mouseleave", () => {
-                if (!point._backup) return;
-                Object.assign(wallState, point._backup);
-                point._backup = null;
-                renderScene();
-            });
-
-            sw.addEventListener("mouseenter", () => {
-                if (!point._backup) {
-                    point._backup = { ...wallState };
-                }
-                wallState[point.dataset.wall] = wp.url;
-                renderScene();
-            });
-
-            texturesDiv.appendChild(sw);
-        });
-
-        palette.appendChild(texturesDiv);
-    }
-
     trigger.onclick = (e) => {
         e.stopPropagation();
-
-        // close previous
-        points.forEach(p => p.classList.remove("active"));
-
-        // same clicked
-        if (activePoint === point) {
-            activePoint = null;
-            paintIcons.classList.remove("editing");
-            return;
-        }
-
-        point.classList.add("active");
-        highlightWall(point.dataset.wall);
-
-        activePoint = point;
-        paintIcons.classList.add("editing");
+        selectWall(point);
     };
-
-    point.querySelectorAll(".palette span[data-color]")
-        .forEach(color => {
-            color.onclick = (e) => {
-                e.stopPropagation();
-                wallState[point.dataset.wall] = color.dataset.color;
-                point._backup = null;
-                renderScene();
-            };
-
-            color.addEventListener("mouseleave", () => {
-                if (!point._backup) return;
-                Object.assign(wallState, point._backup);
-                point._backup = null;
-                renderScene();
-            });
-
-            color.addEventListener("mouseenter", () => {
-                if (!point._backup) {
-                    point._backup = { ...wallState };
-                }
-                wallState[point.dataset.wall] = color.dataset.color;
-                renderScene();
-            });
-        });
-
-    const customInput = point.querySelector(".palette-custom");
-    if (customInput) {
-        customInput.addEventListener("click", (e) => {
-            e.stopPropagation();
-        });
-
-        customInput.addEventListener("input", () => {
-            wallState[point.dataset.wall] = customInput.value;
-            renderScene();
-        });
-
-        customInput.addEventListener("change", () => {
-            wallState[point.dataset.wall] = customInput.value;
-            point._backup = null;
-            renderScene();
-        });
-    }
 });
 
-document.addEventListener("click", () => {
-    points.forEach(p => {
-        p.classList.remove("active");
-    });
-
-    activePoint = null;
-    paintIcons.classList.remove("editing");
-    highlightedWall = null;
-    renderScene();
-});
+selectWall(document.querySelector('.paint-point[data-wall="front-wall"]'));
 
 function highlightWall(maskName) {
     highlightedWall = maskName;
@@ -678,6 +620,7 @@ function highlightWall(maskName) {
 }
 
 function drawHighlight(maskName) {
+    if (!images.masks[maskName]) return;
     ctx.save();
     ctx.globalAlpha = .14;
     ctx.filter = "blur(8px)";
@@ -689,77 +632,4 @@ function drawHighlight(maskName) {
     ctx.restore();
 }
 
-function initMobileColorDock() {
-    const mobileDock = document.getElementById("mobileColorDock");
-    if (!mobileDock) return;
-
-    let mobileColors = mobileDock.querySelector(".mobile-swatches-colors");
-    if (!mobileColors) {
-        const swatchesEl = mobileDock.querySelector(".mobile-swatches");
-        if (swatchesEl) {
-            swatchesEl.classList.add("mobile-swatches-colors");
-            mobileColors = swatchesEl;
-        }
-    }
-
-    if (mobileDock && !mobileDock.querySelector(".mobile-swatches-textures")) {
-        const mobTexDiv = document.createElement("div");
-        mobTexDiv.className = "mobile-swatches mobile-swatches-textures";
-        mobTexDiv.style.display = "none";
-        WALLPAPERS.forEach((wp) => {
-            const msw = document.createElement("span");
-            msw.className = "mobile-swatch texture-swatch";
-            msw.dataset.texture = wp.url;
-            msw.style.backgroundImage = `url("${wp.url}")`;
-            msw.title = wp.name;
-            msw.onclick = (e) => {
-                e.stopPropagation();
-                rememberWallpaperState();
-                wallState["front-wall"] = wp.url;
-                syncWallpaperSelection();
-                renderScene();
-            };
-            mobTexDiv.appendChild(msw);
-        });
-        mobileDock.appendChild(mobTexDiv);
-    }
-
-    mobileDock.querySelector(".mobile-wallpaper-undo")?.addEventListener("click", (event) => {
-        event.stopPropagation();
-        undoWallpaperChange();
-    });
-
-    const mobileSwatches = mobileDock.querySelectorAll(".mobile-swatch:not(.texture-swatch)");
-    mobileSwatches.forEach((swatch) => {
-        swatch.addEventListener("click", (e) => {
-            e.stopPropagation();
-            mobileSwatches.forEach((s) => s.classList.remove("active"));
-            swatch.classList.add("active");
-            wallState["front-wall"] = swatch.dataset.color;
-            renderScene();
-        });
-    });
-
-    const mobileCustom = document.querySelector(".mobile-palette-custom");
-    if (mobileCustom) {
-        mobileCustom.addEventListener("input", (e) => {
-            e.stopPropagation();
-            mobileSwatches.forEach((s) => s.classList.remove("active"));
-            wallState["front-wall"] = mobileCustom.value;
-            renderScene();
-        });
-        mobileCustom.addEventListener("change", (e) => {
-            e.stopPropagation();
-            mobileSwatches.forEach((s) => s.classList.remove("active"));
-            wallState["front-wall"] = mobileCustom.value;
-            renderScene();
-        });
-    }
-
-    syncWallpaperSelection();
-    updateFinishMode();
-    updateWallpaperUndoButtons();
-}
-
 init();
-initMobileColorDock();

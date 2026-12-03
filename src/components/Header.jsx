@@ -266,6 +266,82 @@ export default function Header() {
 
   return (
       <header className={`site-header${isHome ? " home-initial" : ""}${isAbout || isProjects ? " about-header" : ""}${isContact ? " contact-header" : ""}${pathname === "/services" ? " services-overview-header" : ""}${isDamageService ? " damage-service-header" : ""}${isInteriorPainting ? " interior-painting-header" : ""}${isExteriorPainting ? " exterior-painting-header" : ""}${isFacadeRenovation ? " facade-renovation-header" : ""}${isAppartmentRenovation ? " appartment-renovation-header" : ""}${isDrywall ? " drywall-header" : ""}${isPlastering ? " plastering-header" : ""}${isSprayPainting ? " spray-painting-header" : ""}${isColorMaterial ? " color-material-header" : ""}${isMold ? " mold-header" : ""}${isWaterDamage ? " water-damage-header" : ""}${isPropertyValuePreservation ? " property-value-preservation-header" : ""}${hasImageHero ? " image-hero-header" : ""}`} id="siteHeader">
+      <style dangerouslySetInnerHTML={{ __html: `
+        @media (min-width: 1361px) {
+          html body #siteHeader #sitePrimaryNavigation > a,
+          html body #siteHeader #sitePrimaryNavigation > div > a {
+            position: relative !important;
+            z-index: 100 !important;
+            padding-bottom: 10px !important;
+            margin-bottom: -10px !important;
+            overflow: visible !important;
+          }
+
+          html body #siteHeader #sitePrimaryNavigation > a::after,
+          html body #siteHeader #sitePrimaryNavigation > div > a::after {
+            content: "" !important;
+            display: block !important;
+            position: absolute !important;
+            right: 0 !important;
+            bottom: 6px !important;
+            left: 0 !important;
+            width: 100% !important;
+            height: 2px !important;
+            border: 0 !important;
+            border-radius: 999px !important;
+            background: linear-gradient(90deg, #f6be10 0%, #f39125 42%, #e62453 100%) !important;
+            opacity: 0 !important;
+            transform: scaleX(0) !important;
+            transform-origin: left center !important;
+            transition: transform .24s ease, opacity .18s ease !important;
+            pointer-events: none !important;
+            z-index: 101 !important;
+          }
+
+          html body #siteHeader #sitePrimaryNavigation > a:hover::after,
+          html body #siteHeader #sitePrimaryNavigation > a:focus-visible::after,
+          html body #siteHeader #sitePrimaryNavigation > div:hover > a::after,
+          html body #siteHeader #sitePrimaryNavigation > div > a:hover::after,
+          html body #siteHeader #sitePrimaryNavigation > div > a:focus-visible::after {
+            opacity: 1 !important;
+            transform: scaleX(1) !important;
+          }
+
+          html body #siteHeader #sitePrimaryNavigation > a.is-active:not(:hover):not(:focus-visible)::after,
+          html body #siteHeader #sitePrimaryNavigation > div:not(:hover) > a.is-active::after {
+            opacity: 0 !important;
+            transform: scaleX(0) !important;
+          }
+
+          html body #siteHeader #sitePrimaryNavigation > div > [class*="sectionLinks"] {
+            top: calc(100% + 12px) !important;
+          }
+
+          html body #siteHeader #sitePrimaryNavigation [class*="sectionLinks"] > a {
+            position: relative !important;
+          }
+
+          html body #siteHeader #sitePrimaryNavigation [class*="sectionLinks"] > a::after {
+            content: "" !important;
+            position: absolute !important;
+            left: 0 !important;
+            bottom: 0 !important;
+            width: 0 !important;
+            height: 1px !important;
+            background: linear-gradient(90deg, #f6be10 0%, #f39125 42%, #e62453 100%) !important;
+            opacity: 1 !important;
+            transform: none !important;
+            transition: width .3s ease !important;
+            pointer-events: none !important;
+          }
+
+          html body #siteHeader #sitePrimaryNavigation [class*="sectionLinks"] > a:hover::after,
+          html body #siteHeader #sitePrimaryNavigation [class*="sectionLinks"] > a:focus-visible::after,
+          html body #siteHeader #sitePrimaryNavigation [class*="sectionLinks"] > a.is-active::after {
+            width: 100% !important;
+          }
+        }
+      ` }} data-primary-navigation-underline />
       <a className={`logo ${styles.logoLink}`} href="/" aria-label="Amigos Maler home">
         <span className={styles.logoSymbol} aria-hidden="true">
           <img src="/logo.webp" alt="" />
@@ -276,7 +352,7 @@ export default function Header() {
         </span>
       </a>
 
-      <nav id="mobileNavigation" className={`site-nav${drawerOpen ? " open" : ""} ${styles.navigation}`}
+      <nav id="sitePrimaryNavigation" className={`site-nav${drawerOpen ? " open" : ""} ${styles.navigation}`}
         onKeyDown={event=>{if(event.key==="Escape" && drawerOpen){setDrawerOpen(false);document.querySelector(".hamburger")?.focus();}}}
         onClick={event=>{if(event.target.closest("a")){setDrawerOpen(false);setOpenSection(null);setIsServicesOpen(false);}}}>
         <a href="/" data-page="home" className={isActive("/") ? "is-active" : undefined} aria-current={isActive("/") ? "page" : undefined}>
@@ -433,7 +509,7 @@ export default function Header() {
         </div>
       </details>
 
-      <button className={`hamburger${drawerOpen ? " active" : ""}`} aria-label={t("Toggle menu")} aria-controls="mobileNavigation" aria-expanded={drawerOpen} onClick={()=>setDrawerOpen(!drawerOpen)}>
+      <button className={`hamburger${drawerOpen ? " active" : ""}`} aria-label={t("Toggle menu")} aria-controls="sitePrimaryNavigation" aria-expanded={drawerOpen} onClick={()=>setDrawerOpen(!drawerOpen)}>
         <span></span>
         <span></span>
         <span></span>

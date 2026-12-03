@@ -1216,9 +1216,9 @@
 }
 
 /* Unique mobile navigation target: beats page-specific white-link overrides. */
-:global(html:not([data-theme="amigos-dark"]) body #mobileNavigation.site-nav.open a),
-:global(html:not([data-theme="amigos-dark"]) body #mobileNavigation.site-nav.open .nav-link),
-:global(html:not([data-theme="amigos-dark"]) body #mobileNavigation.site-nav.open .dropdown-trigger) {
+:global(html:not([data-theme="amigos-dark"]) body #sitePrimaryNavigation.site-nav.open a),
+:global(html:not([data-theme="amigos-dark"]) body #sitePrimaryNavigation.site-nav.open .nav-link),
+:global(html:not([data-theme="amigos-dark"]) body #sitePrimaryNavigation.site-nav.open .dropdown-trigger) {
   color: #000 !important;
   -webkit-text-fill-color: #000 !important;
 }

@@ -26,30 +26,36 @@ const badges = ["Personal", "Reliable", "Regional", "No obligation"];
 export default function ContactHero() {
   const { t } = useLanguage();
 
-  return (
+  return <>
     <section className={styles.hero} data-hero>
       <div className={styles.heroInner}>
         <div className={styles.heroCopy}>
           <p className={styles.kicker}>{t("GET IN TOUCH")}</p>
-          <h1>{t("Let's talk about your")} <span>{t("property.")}</span></h1>
+          <h1>{t("Let's talk about your next")} <span>{t("project.")}</span></h1>
           <p className={styles.heroText}>{t("Tell us what you are planning. Whether it's painting work, renovations or long-term property maintenance – we will advise you personally and find the best solution together.")}</p>
           <div className={styles.heroActions}>
             <a id="contactHeroFormButton" className={`${styles.actionButton} ${styles.primaryAction}`} href="#contact-form"><span>{t("Contact Form")}</span><span className={styles.actionArrow} aria-hidden="true">→</span></a>
             <a id="contactHeroConsultationButton" className={`${styles.actionButton} ${styles.secondaryAction}`} href="mailto:info@amigos-maler.ch"><span>{t("Free Consultation")}</span><span className={styles.actionArrow} aria-hidden="true">→</span></a>
           </div>
-          <div className={styles.contactGrid}>
-            {contactItems.map((item) => <div className={styles.contactItem} key={item.label}>
-              <span className={styles.contactIcon}><Icon name={item.icon} /></span>
-              <strong>{t(item.label)}</strong>
-              {item.href ? <a href={item.href}>{t(item.value)}</a> : <span>{t(item.value)}</span>}
-            </div>)}
-          </div>
-          <div className={styles.badges}>{badges.map((badge, index) => <span key={badge}><i className={`${styles.badgeDot} ${styles[`badge${index}`]}`}>✓</i>{t(badge)}</span>)}</div>
         </div>
         <div className={styles.heroArtwork} role="img" aria-label={t("Amigos Maler team member in front of the company logo")}>
           <span className={styles.heroPerson} aria-hidden="true" />
         </div>
       </div>
     </section>
-  );
+    <section className={styles.contactDetailsSection} aria-label={t("Contact") }>
+      <div className={styles.contactDetailsInner}>
+        <div className={styles.contactGrid}>
+          {contactItems.map((item) => <article className={styles.contactItem} key={item.label}>
+            <span className={styles.contactIcon}><Icon name={item.icon} /></span>
+            <div className={styles.contactItemCopy}>
+              <strong>{t(item.label)}</strong>
+              {item.href ? <a href={item.href}>{t(item.value)}</a> : <span>{t(item.value)}</span>}
+            </div>
+          </article>)}
+        </div>
+        <div className={styles.badges}>{badges.map((badge, index) => <span key={badge}><i className={`${styles.badgeDot} ${styles[`badge${index}`]}`}>✓</i>{t(badge)}</span>)}</div>
+      </div>
+    </section>
+  </>;
 }

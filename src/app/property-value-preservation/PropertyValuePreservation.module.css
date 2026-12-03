@@ -221,8 +221,11 @@
 .businessHeader h2 span { color: transparent !important; -webkit-text-fill-color: transparent !important; }
 .businessHeader > p:last-child { margin-top: 24px; color: rgba(255,255,255,.7); font-size: 20px; }
 .businessGrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; margin-top: 64px; }
-.businessCard { min-height: 410px; padding: 40px; border: 1px solid rgba(78,166,255,.8); border-radius: 20px; background: rgba(11,41,73,.62); color: #fff; box-shadow: 0 0 40px rgba(78,166,255,.12); }
+.businessCard { position: relative; min-height: 410px; overflow: hidden; padding: 40px; border: 1px solid rgba(78,166,255,.8); border-radius: 20px; background: rgba(11,41,73,.62); color: #fff; box-shadow: 0 0 40px rgba(78,166,255,.12); }
 .businessCard.businessFeatured { border-color: rgba(230,36,83,.95); box-shadow: 0 0 40px rgba(230,36,83,.15); }
+.businessCard > :not(.businessVisual) { position: relative; z-index: 1; max-width: 56%; }
+.businessVisual { position: absolute; z-index: 0; top: 0; right: 0; bottom: 0; width: 64%; overflow: hidden; pointer-events: none; -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.04) 10%, rgba(0,0,0,.22) 23%, rgba(0,0,0,.58) 38%, rgba(0,0,0,.88) 52%, #000 66%); mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.04) 10%, rgba(0,0,0,.22) 23%, rgba(0,0,0,.58) 38%, rgba(0,0,0,.88) 52%, #000 66%); }
+.businessVisual img { width: 100%; height: 100%; object-fit: cover; object-position: center; filter: saturate(.86) contrast(1.02); }
 .businessCard .cardKicker { color: #fff; }
 .cardSubtitle, .cardNote { color: rgba(255,255,255,.58); font-size: 15px; }
 .cardSubtitle { margin-top: 10px; }
@@ -309,6 +312,8 @@
   .approachItem:first-child { border-top: 0; }
   .planCard, .businessCard { padding: 28px; }
   .businessCard { min-height: 0; }
+  .businessCard > :not(.businessVisual) { max-width: none; }
+  .businessVisual { position: relative; width: calc(100% + 56px); height: 180px; margin: -28px -28px 26px; -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 68%, transparent 100%); mask-image: linear-gradient(180deg, #000 0%, #000 68%, transparent 100%); }
   .audienceCard { min-height: 540px; }
   .finalMeta { flex-direction: column; align-items: center; text-align: center; }
   .propertyCheck { padding-left: 16px; padding-right: 16px; }

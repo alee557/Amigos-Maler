@@ -67,68 +67,31 @@ export default function HomeBeforeOffer() {
 
                 {/*909*/}
                 <div className="paint-point left" data-wall="left-wall">
-                    <button className="paint-trigger">
+                    <button className="paint-trigger" type="button" aria-label="Select left wall" aria-pressed="false">
                         <span className="paint-icon"><Image src="/assets/paint-brush.webp" alt="" width={21} height={21} style={{ width: "auto", height: "auto" }} /></span>
                     </button>
-
-                    <div className="palette">
-                        <span data-color="#F5F3ED" style={{ "--c": "#F5F3ED" }}></span>
-                        <span data-color="#D8CCB4" style={{ "--c": "#D8CCB4" }}></span>
-                        <span data-color="#A6B09A" style={{ "--c": "#A6B09A" }}></span>
-                        <span data-color="#8D98A4" style={{ "--c": "#8D98A4" }}></span>
-                        <span data-color="#5C6771" style={{ "--c": "#5C6771" }}></span>
-                        <input type="color" className="palette-custom" defaultValue="#ffffff" title="Custom color" />
-                    </div>
                 </div>
 
                 {/*1748*/}
                 <div className="paint-point front" data-wall="front-wall">
-                    <button className="paint-trigger">
+                    <button className="paint-trigger" type="button" aria-label="Select front wall" aria-pressed="true">
                         <span className="paint-icon"><Image src="/assets/paint-brush.webp" alt="" width={21} height={21} style={{ width: "auto", height: "auto" }} /></span>
                     </button>
-
-                    <div className="palette">
-                        <span data-color="#F5F3ED" style={{ "--c": "#F5F3ED" }}></span>
-                        <span data-color="#D8CCB4" style={{ "--c": "#D8CCB4" }}></span>
-                        <span data-color="#A6B09A" style={{ "--c": "#A6B09A" }}></span>
-                        <span data-color="#8D98A4" style={{ "--c": "#8D98A4" }}></span>
-                        <span data-color="#5C6771" style={{ "--c": "#5C6771" }}></span>
-                        <input type="color" className="palette-custom" defaultValue="#ffffff" title="Custom color" />
-                    </div>
                 </div>
 
                 {/*2590*/}
                 <div className="paint-point right" data-wall="right-wall">
-                    <button className="paint-trigger">
+                    <button className="paint-trigger" type="button" aria-label="Select right wall" aria-pressed="false">
                         <span className="paint-icon"><Image src="/assets/paint-brush.webp" alt="" width={21} height={21} style={{ width: "auto", height: "auto" }} /></span>
                     </button>
-
-                    <div className="palette">
-                        <span data-color="#F5F3ED" style={{ "--c": "#F5F3ED" }}></span>
-                        <span data-color="#D8CCB4" style={{ "--c": "#D8CCB4" }}></span>
-                        <span data-color="#A6B09A" style={{ "--c": "#A6B09A" }}></span>
-                        <span data-color="#8D98A4" style={{ "--c": "#8D98A4" }}></span>
-                        <span data-color="#5C6771" style={{ "--c": "#5C6771" }}></span>
-                        <input type="color" className="palette-custom" defaultValue="#ffffff" title="Custom color" />
-                    </div>
                 </div>
 
                 {/*3432*/}
                 <div className="paint-point ceiling" data-wall="ceiling">
-                    <button className="paint-trigger">
+                    <button className="paint-trigger" type="button" aria-label="Select ceiling" aria-pressed="false">
                         <span className="paint-icon"><Image src="/assets/paint-brush.webp" alt="" width={21} height={21} style={{ width: "auto", height: "auto" }} /></span>
                     </button>
-
-                    <div className="palette">
-                        <span data-color="#F5F3ED" style={{ "--c": "#F5F3ED" }}></span>
-                        <span data-color="#D8CCB4" style={{ "--c": "#D8CCB4" }}></span>
-                        <span data-color="#A6B09A" style={{ "--c": "#A6B09A" }}></span>
-                        <span data-color="#8D98A4" style={{ "--c": "#8D98A4" }}></span>
-                        <span data-color="#5C6771" style={{ "--c": "#5C6771" }}></span>
-                        <input type="color" className="palette-custom" defaultValue="#ffffff" title="Custom color" />
-                    </div>
                 </div>
-<div className="mobile-color-dock" id="mobileColorDock"><div className="mobile-dock-header"><span className="mobile-dock-title">Wallpaper Designs</span><button className="mobile-wallpaper-undo" type="button" disabled aria-label="Undo wallpaper change">↶ Undo</button></div><div className="mobile-swatches"><span className="mobile-swatch" data-color="#F5F3ED" style={{ "--c": "#F5F3ED" }} title="Off-White"></span><span className="mobile-swatch" data-color="#D8CCB4" style={{ "--c": "#D8CCB4" }} title="Warm Beige"></span><span className="mobile-swatch" data-color="#A6B09A" style={{ "--c": "#A6B09A" }} title="Sage Green"></span><span className="mobile-swatch" data-color="#8D98A4" style={{ "--c": "#8D98A4" }} title="Slate Grey"></span><span className="mobile-swatch" data-color="#5C6771" style={{ "--c": "#5C6771" }} title="Charcoal"></span><label className="mobile-swatch-custom" title="Choose a custom color"><input type="color" className="mobile-palette-custom" defaultValue="#D8CCB4" /><i aria-hidden="true">+</i></label></div></div>
             </div>
         </div>
 

@@ -14,6 +14,8 @@ function Icon({ name }) {
     plaster: <><path d="m4 18 4-4 4-7 3 1-3 7-6 5Z" /><path d="m13 6 3-3 3 3-3 3Z" /></>,
     property: <><path d="M4 20V6l8-3 8 3v14M8 20v-5h8v5M8 9h.01M12 9h.01M16 9h.01" /></>,
     enquiry: <><path d="M4 5h16v11H8l-4 4V5Z" /><circle cx="9" cy="10.5" r=".7" fill="currentColor" /><circle cx="12" cy="10.5" r=".7" fill="currentColor" /><circle cx="15" cy="10.5" r=".7" fill="currentColor" /></>,
+    consultation: <><path d="M5 5h14v10H9l-4 4V5Z" /><path d="M9 9h6M9 12h4" /></>,
+    execution: <><path d="M4 7h11v5H4zM15 9h3v5M18 14h-5v7" /></>,
   };
   return <svg className={styles.icon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{icons[name]}</svg>;
 }
@@ -143,7 +145,21 @@ export default function ContactFormStepper({ initialCarePackage = "" }) {
       return <>
         <h2>{t("Where is your property?")}</h2>
         <p className={styles.formIntro}>{t("Tell us where the work will take place.")}</p>
-        <label className={styles.field}><span>{t("Request type")}</span><select value={execution || carePackage ? "work" : "consultation"} disabled={Boolean(carePackage)} onChange={event=>setExecution(event.target.value==="work")}><option value="consultation">{t("Consultation")}</option><option value="work">{t("Execution or care start")}</option></select></label>
+        <fieldset className={styles.requestTypeField}>
+          <legend>{t("Request type")}</legend>
+          <div className={styles.requestTypeOptions} role="radiogroup" aria-label={t("Request type")}>
+            <button className={`${styles.requestTypeOption} ${!execution && !carePackage ? styles.activeRequestType : ""}`} type="button" role="radio" aria-checked={!execution && !carePackage} disabled={Boolean(carePackage)} onClick={() => setExecution(false)}>
+              <span className={styles.requestTypeIcon}><Icon name="consultation" /></span>
+              <span>{t("Consultation")}</span>
+              <span className={styles.requestTypeCheck} aria-hidden="true">✓</span>
+            </button>
+            <button className={`${styles.requestTypeOption} ${execution || carePackage ? styles.activeRequestType : ""}`} type="button" role="radio" aria-checked={Boolean(execution || carePackage)} disabled={Boolean(carePackage)} onClick={() => setExecution(true)}>
+              <span className={styles.requestTypeIcon}><Icon name="execution" /></span>
+              <span>{t("Execution or care start")}</span>
+              <span className={styles.requestTypeCheck} aria-hidden="true">✓</span>
+            </button>
+          </div>
+        </fieldset>
         {(execution || carePackage) && <ExecutionDate value={preferredDay} onChange={day=>{setPreferredDay(day);setEndDay("");}} endDay={endDay} setEndDay={setEndDay}/>}
         {!execution && !carePackage && <>
           <div className={styles.fieldGrid}>

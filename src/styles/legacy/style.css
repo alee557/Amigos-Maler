@@ -1558,7 +1558,6 @@ html:not([data-theme="amigos-dark"]) .site-header.scrolled .dropdown-menu .item-
     gap: 12px;
     padding: 14px;
     border-radius: 28px;
-    width: min(92vw, 760px);
     background: rgba(255, 255, 255, .14);
     border: 1px solid rgba(255, 255, 255, .22);
     box-shadow:
@@ -1578,39 +1577,30 @@ html:not([data-theme="amigos-dark"]) .site-header.scrolled .dropdown-menu .item-
     transform: translateX(-50%) translateY(0) scale(1);
 }
 
-.wallpaper-panel-header {
-    display: flex;
-    width: 100%;
-    align-items: center;
-    justify-content: space-between;
-    gap: 18px;
-    padding: 0 4px;
-}
-
-.wallpaper-panel-header>span {
-    font-size: 15px;
-    font-weight: 750;
-    letter-spacing: .02em;
-    color: #fff;
+.paint-finish-panel>span {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, .72);
 }
 
 .paint-finish-options {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    display: flex;
+    align-items: center;
     gap: 8px;
-    width: 100%;
 }
 
 .paint-finish-btn {
     border: 1px solid rgba(255, 255, 255, .28);
-    border-radius: 18px;
+    border-radius: 999px;
     background: rgba(255, 255, 255, .16);
     color: #ffffff;
-    min-width: 0;
-    min-height: 76px;
-    padding: 6px;
+    min-width: 94px;
+    min-height: 42px;
+    padding: 0 18px;
     font-family: inherit;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 700;
     cursor: pointer;
     transition: transform .25s ease, background .25s ease, color .25s ease, border-color .25s ease;
@@ -1625,56 +1615,6 @@ html:not([data-theme="amigos-dark"]) .site-header.scrolled .dropdown-menu .item-
     background: #ffffff;
     border-color: #ffffff;
     color: #101A2E;
-    box-shadow: 0 0 0 2px rgba(246, 190, 16, .8), 0 12px 28px rgba(0, 0, 0, .22);
-}
-
-.wallpaper-design-btn {
-    background: rgba(255, 255, 255, .16) !important;
-}
-
-.wallpaper-design-btn:hover {
-    background: rgba(255, 255, 255, .24) !important;
-}
-
-.wallpaper-design-btn.active {
-    background: #fff !important;
-}
-
-.wallpaper-design-btn::before {
-    content: "";
-    display: block;
-    height: 44px;
-    margin-bottom: 6px;
-    border-radius: 12px;
-    background-image: var(--wallpaper-preview);
-    background-position: center;
-    background-size: cover;
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28);
-}
-
-.wallpaper-undo-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    min-height: 34px;
-    padding: 0 12px;
-    border: 1px solid rgba(255, 255, 255, .32);
-    border-radius: 999px;
-    background: rgba(7, 26, 51, .34);
-    color: #fff;
-    font: 700 12px/1 inherit;
-    cursor: pointer;
-    transition: opacity .2s ease, background .2s ease, transform .2s ease;
-}
-
-.wallpaper-undo-btn:not(:disabled):hover {
-    background: rgba(7, 26, 51, .58);
-    transform: translateY(-1px);
-}
-
-.wallpaper-undo-btn:disabled {
-    cursor: default;
-    opacity: .42;
 }
 
 @media (max-width: 768px) {
@@ -1688,13 +1628,18 @@ html:not([data-theme="amigos-dark"]) .site-header.scrolled .dropdown-menu .item-
 
     .paint-finish-panel {
         bottom: 8vh;
-        width: min(94vw, 620px);
+        width: min(92vw, 420px);
     }
 
     .paint-finish-options {
         width: 100%;
     }
 
+    .paint-finish-btn {
+        flex: 1;
+        min-width: 0;
+        padding: 0 10px;
+    }
 }
 
 @media (max-width: 480px) {
@@ -1713,12 +1658,8 @@ html:not([data-theme="amigos-dark"]) .site-header.scrolled .dropdown-menu .item-
     }
 
     .paint-finish-btn {
-        min-height: 66px;
-        font-size: 11px;
-    }
-
-    .wallpaper-design-btn::before {
-        height: 36px;
+        min-height: 38px;
+        font-size: 12px;
     }
 }
 
@@ -2456,29 +2397,7 @@ RESPONSIVE — MOBILE (≤768px)
         letter-spacing: 0.08em;
         text-transform: uppercase;
         color: rgba(255, 255, 255, 0.8);
-        margin: 0;
-    }
-
-    .mobile-dock-header {
-        display: flex;
-        width: 100%;
-        align-items: center;
-        justify-content: space-between;
-        gap: 14px;
         margin-bottom: 8px;
-    }
-
-    .mobile-wallpaper-undo {
-        border: 0;
-        background: transparent;
-        color: #fff;
-        font: 700 10px/1 inherit;
-        cursor: pointer;
-    }
-
-    .mobile-wallpaper-undo:disabled {
-        cursor: default;
-        opacity: .4;
     }
 
     html:not([data-theme="amigos-dark"]):not([data-theme="dark"]) body[data-page="home"] .mobile-color-dock {
@@ -2499,10 +2418,6 @@ RESPONSIVE — MOBILE (≤768px)
     }
 
     html:not([data-theme="amigos-dark"]):not([data-theme="dark"]) body[data-page="home"] .mobile-dock-title {
-        color: #071a33;
-    }
-
-    html:not([data-theme="amigos-dark"]):not([data-theme="dark"]) body[data-page="home"] .mobile-wallpaper-undo {
         color: #071a33;
     }
 
@@ -13852,17 +13767,13 @@ html[data-theme="amigos-dark"] body[data-page="home"] .services-glow {
 }
 
 html[data-theme="amigos-dark"] body[data-page="home"] .paint-finish-btn {
-    background: rgba(255, 255, 255, .14) !important;
-    border-color: rgba(255, 255, 255, .32) !important;
-    color: #fff !important;
-    -webkit-text-fill-color: #fff !important;
+    background: #fff !important;
+    border-color: rgba(255, 255, 255, .92) !important;
+    color: #071A33 !important;
+    -webkit-text-fill-color: #071A33 !important;
 }
 
-html[data-theme="amigos-dark"] body[data-page="home"] .paint-finish-btn:hover {
-    background: rgba(255, 255, 255, .22) !important;
-    border-color: rgba(255, 255, 255, .56) !important;
-}
-
+html[data-theme="amigos-dark"] body[data-page="home"] .paint-finish-btn:hover,
 html[data-theme="amigos-dark"] body[data-page="home"] .paint-finish-btn.active {
     background: #fff !important;
     border-color: #fff !important;

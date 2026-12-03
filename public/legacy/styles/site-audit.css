@@ -918,33 +918,37 @@ html[data-theme="amigos-dark"] body #homeHeroButtons.hero-buttons>a.btn-secondar
     box-shadow: none !important;
 }
 
-/* Wallpaper selector: keep visual cards isolated from the global CTA treatment. */
-html body[data-page="home"] #wallpaperDesignPanel .wallpaper-design-options>button.wallpaper-design-btn,
-html[data-theme="amigos-dark"] body[data-page="home"] #wallpaperDesignPanel .wallpaper-design-options>button.wallpaper-design-btn {
+/* Paint finish selector: restore the simple segmented control, not global CTA pills. */
+html body[data-page="home"] .paint-finish-panel .paint-finish-options>button.paint-finish-btn,
+html[data-theme="amigos-dark"] body[data-page="home"] .paint-finish-panel .paint-finish-options>button.paint-finish-btn {
     position: relative !important;
     isolation: auto !important;
-    display: block !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
     gap: 0 !important;
-    min-width: 0 !important;
-    width: 100% !important;
-    min-height: 76px !important;
-    padding: 6px !important;
+    min-width: 188px !important;
+    width: auto !important;
+    min-height: 84px !important;
+    padding: 0 34px !important;
     border: 1px solid rgba(255, 255, 255, .30) !important;
-    border-radius: 18px !important;
+    border-radius: 999px !important;
     overflow: hidden !important;
-    background: rgba(255, 255, 255, .16) !important;
-    background-color: rgba(255, 255, 255, .16) !important;
+    background: rgba(255, 255, 255, .08) !important;
+    background-color: rgba(255, 255, 255, .08) !important;
     background-image: none !important;
-    color: #fff !important;
-    -webkit-text-fill-color: #fff !important;
+    color: rgba(255, 255, 255, .70) !important;
+    -webkit-text-fill-color: rgba(255, 255, 255, .70) !important;
     font-family: inherit !important;
-    font-size: 13px !important;
+    font-size: 28px !important;
     font-weight: 700 !important;
-    line-height: 1.25 !important;
+    line-height: 1 !important;
     letter-spacing: 0 !important;
     text-transform: none !important;
     text-decoration: none !important;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, .12) !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
     cursor: pointer !important;
     transform: none !important;
     transition:
@@ -954,34 +958,16 @@ html[data-theme="amigos-dark"] body[data-page="home"] #wallpaperDesignPanel .wal
         transform .25s ease !important;
 }
 
-html body[data-page="home"] #wallpaperDesignPanel .wallpaper-design-options>button.wallpaper-design-btn::before,
-html[data-theme="amigos-dark"] body[data-page="home"] #wallpaperDesignPanel .wallpaper-design-options>button.wallpaper-design-btn::before {
-    content: "" !important;
-    position: static !important;
-    display: block !important;
-    width: 100% !important;
-    height: 44px !important;
-    margin: 0 0 6px !important;
-    border: 0 !important;
-    border-radius: 12px !important;
-    background-color: transparent !important;
-    background-image: var(--wallpaper-preview) !important;
-    background-position: center !important;
-    background-size: cover !important;
-    background-repeat: no-repeat !important;
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28) !important;
-    opacity: 1 !important;
-    transform: none !important;
-}
-
-html body[data-page="home"] #wallpaperDesignPanel .wallpaper-design-options>button.wallpaper-design-btn::after,
-html[data-theme="amigos-dark"] body[data-page="home"] #wallpaperDesignPanel .wallpaper-design-options>button.wallpaper-design-btn::after {
+html body[data-page="home"] .paint-finish-panel .paint-finish-options>button.paint-finish-btn::before,
+html body[data-page="home"] .paint-finish-panel .paint-finish-options>button.paint-finish-btn::after,
+html[data-theme="amigos-dark"] body[data-page="home"] .paint-finish-panel .paint-finish-options>button.paint-finish-btn::before,
+html[data-theme="amigos-dark"] body[data-page="home"] .paint-finish-panel .paint-finish-options>button.paint-finish-btn::after {
     content: none !important;
     display: none !important;
 }
 
-html body[data-page="home"] #wallpaperDesignPanel .wallpaper-design-options>button.wallpaper-design-btn:hover,
-html[data-theme="amigos-dark"] body[data-page="home"] #wallpaperDesignPanel .wallpaper-design-options>button.wallpaper-design-btn:hover {
+html body[data-page="home"] .paint-finish-panel .paint-finish-options>button.paint-finish-btn:hover,
+html[data-theme="amigos-dark"] body[data-page="home"] .paint-finish-panel .paint-finish-options>button.paint-finish-btn:hover {
     transform: translateY(-1px) !important;
     border-color: rgba(255, 255, 255, .46) !important;
     background: rgba(255, 255, 255, .14) !important;
@@ -992,32 +978,27 @@ html[data-theme="amigos-dark"] body[data-page="home"] #wallpaperDesignPanel .wal
     box-shadow: none !important;
 }
 
-html body[data-page="home"] #wallpaperDesignPanel .wallpaper-design-options>button.wallpaper-design-btn.active,
-html body[data-page="home"] #wallpaperDesignPanel .wallpaper-design-options>button.wallpaper-design-btn.active:hover,
-html[data-theme="amigos-dark"] body[data-page="home"] #wallpaperDesignPanel .wallpaper-design-options>button.wallpaper-design-btn.active,
-html[data-theme="amigos-dark"] body[data-page="home"] #wallpaperDesignPanel .wallpaper-design-options>button.wallpaper-design-btn.active:hover {
+html body[data-page="home"] .paint-finish-panel .paint-finish-options>button.paint-finish-btn.active,
+html body[data-page="home"] .paint-finish-panel .paint-finish-options>button.paint-finish-btn.active:hover,
+html[data-theme="amigos-dark"] body[data-page="home"] .paint-finish-panel .paint-finish-options>button.paint-finish-btn.active,
+html[data-theme="amigos-dark"] body[data-page="home"] .paint-finish-panel .paint-finish-options>button.paint-finish-btn.active:hover {
     border-color: rgba(255, 255, 255, .92) !important;
     background: rgba(255, 255, 255, .88) !important;
     background-color: rgba(255, 255, 255, .88) !important;
     background-image: none !important;
     color: #071a33 !important;
     -webkit-text-fill-color: #071a33 !important;
-    box-shadow: 0 0 0 2px rgba(246, 190, 16, .8), 0 12px 28px rgba(0, 0, 0, .22) !important;
+    box-shadow: none !important;
 }
 
 @media (max-width: 768px) {
 
-    html body[data-page="home"] #wallpaperDesignPanel .wallpaper-design-options>button.wallpaper-design-btn,
-    html[data-theme="amigos-dark"] body[data-page="home"] #wallpaperDesignPanel .wallpaper-design-options>button.wallpaper-design-btn {
-        min-width: 0 !important;
-        min-height: 66px !important;
-        padding: 5px !important;
-        font-size: 11px !important;
-    }
-
-    html body[data-page="home"] #wallpaperDesignPanel .wallpaper-design-options>button.wallpaper-design-btn::before,
-    html[data-theme="amigos-dark"] body[data-page="home"] #wallpaperDesignPanel .wallpaper-design-options>button.wallpaper-design-btn::before {
-        height: 36px !important;
+    html body[data-page="home"] .paint-finish-panel .paint-finish-options>button.paint-finish-btn,
+    html[data-theme="amigos-dark"] body[data-page="home"] .paint-finish-panel .paint-finish-options>button.paint-finish-btn {
+        min-width: 112px !important;
+        min-height: 56px !important;
+        padding: 0 18px !important;
+        font-size: 16px !important;
     }
 }
 
@@ -1037,6 +1018,283 @@ html[data-theme*="dark"] body[data-page="services"] :is(.hero-buttons .secondary
     border-color: #fff !important;
     color: #000 !important;
     -webkit-text-fill-color: #000 !important;
+}
+
+/* Homepage wall visualizer: Wallpaper, Color and Texture selector. */
+html body[data-page="home"] #surfacePanel.surface-panel,
+html[data-theme="amigos-dark"] body[data-page="home"] #surfacePanel.surface-panel {
+    bottom: 2vh !important;
+    width: min(92vw, 780px) !important;
+    gap: 12px !important;
+    padding: 14px !important;
+    border-radius: 28px !important;
+}
+
+/* Lift the centre wall control and its swatches clear of the main selector. */
+body[data-page="home"] .paint-point.front {
+    top: 58% !important;
+}
+
+body[data-page="home"] .paint-icons.editing .paint-point {
+    opacity: .55 !important;
+    transform: none !important;
+}
+
+body[data-page="home"] .paint-icons.editing .paint-point.active {
+    opacity: 1 !important;
+    transform: none !important;
+}
+
+body[data-page="home"] .paint-icons.editing .paint-point.front,
+body[data-page="home"] .paint-icons.editing .paint-point.ceiling {
+    transform: translateX(-50%) !important;
+}
+
+/* Keep the room and applied finishes crisp while a wall is selected. */
+body[data-page="home"] .paint-focus,
+body[data-page="home"] .paint-icons.editing .paint-focus {
+    background: transparent !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+body[data-page="home"] .paint-point.active .paint-trigger {
+    transform: scale(1.04) !important;
+    border: 2px solid rgba(255, 255, 255, .94) !important;
+    background: rgba(7, 26, 51, .72) !important;
+    color: #fff !important;
+    box-shadow:
+        0 0 0 4px rgba(7, 26, 51, .28),
+        0 14px 32px rgba(0, 0, 0, .3) !important;
+}
+
+body[data-page="home"] .paint-point.active .paint-trigger .wallpaper-icon,
+body[data-page="home"] .paint-point.active .paint-trigger .wallpaper-icon svg {
+    color: #fff !important;
+    stroke: #fff !important;
+}
+
+body[data-page="home"] .paint-point.active .paint-trigger .paint-icon img {
+    filter: brightness(0) invert(1) !important;
+}
+
+body[data-page="home"] .paint-point .palette {
+    display: none !important;
+}
+
+#surfacePanel .surface-panel-header {
+    display: flex !important;
+    width: 100% !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+}
+
+#surfacePanel .surface-mode-tabs {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    gap: 4px !important;
+    padding: 4px !important;
+    border: 1px solid rgba(255,255,255,.25) !important;
+    border-radius: 999px !important;
+    background: rgba(7,26,51,.28) !important;
+}
+
+html body[data-page="home"] #surfacePanel button.surface-mode-btn,
+html[data-theme="amigos-dark"] body[data-page="home"] #surfacePanel button.surface-mode-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 40px !important;
+    padding: 0 20px !important;
+    border: 0 !important;
+    border-radius: 999px !important;
+    background: transparent !important;
+    background-image: none !important;
+    color: rgba(255,255,255,.78) !important;
+    -webkit-text-fill-color: rgba(255,255,255,.78) !important;
+    font: 750 14px/1 inherit !important;
+    text-transform: none !important;
+    box-shadow: none !important;
+    transform: none !important;
+    cursor: pointer !important;
+}
+
+html body[data-page="home"] #surfacePanel button.surface-mode-btn.active,
+html[data-theme="amigos-dark"] body[data-page="home"] #surfacePanel button.surface-mode-btn.active {
+    background: #fff !important;
+    color: #071a33 !important;
+    -webkit-text-fill-color: #071a33 !important;
+}
+
+html body[data-page="home"] #surfacePanel :is(button.surface-mode-btn, button.surface-card, button.surface-color)::before,
+html body[data-page="home"] #surfacePanel :is(button.surface-mode-btn, button.surface-card, button.surface-color)::after,
+html[data-theme="amigos-dark"] body[data-page="home"] #surfacePanel :is(button.surface-mode-btn, button.surface-card, button.surface-color)::before,
+html[data-theme="amigos-dark"] body[data-page="home"] #surfacePanel :is(button.surface-mode-btn, button.surface-card, button.surface-color)::after {
+    content: none !important;
+    display: none !important;
+}
+
+#surfacePanel .surface-options[hidden] {
+    display: none !important;
+}
+
+#surfacePanel .surface-card-grid {
+    display: grid !important;
+    width: 100% !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+}
+
+html body[data-page="home"] #surfacePanel button.surface-card,
+html[data-theme="amigos-dark"] body[data-page="home"] #surfacePanel button.surface-card {
+    display: flex !important;
+    min-width: 0 !important;
+    min-height: 94px !important;
+    flex-direction: column !important;
+    gap: 7px !important;
+    align-items: stretch !important;
+    padding: 6px !important;
+    border: 1px solid rgba(255,255,255,.28) !important;
+    border-radius: 18px !important;
+    background: rgba(255,255,255,.12) !important;
+    background-image: none !important;
+    color: #fff !important;
+    -webkit-text-fill-color: #fff !important;
+    font: 750 13px/1.2 inherit !important;
+    text-transform: none !important;
+    box-shadow: none !important;
+    transform: none !important;
+    cursor: pointer !important;
+}
+
+#surfacePanel .surface-card-preview {
+    display: block !important;
+    width: 100% !important;
+    height: 58px !important;
+    border-radius: 12px !important;
+    background-position: center !important;
+    background-size: cover !important;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.28) !important;
+}
+
+html body[data-page="home"] #surfacePanel button.surface-card.active,
+html[data-theme="amigos-dark"] body[data-page="home"] #surfacePanel button.surface-card.active {
+    border-color: #f6be10 !important;
+    box-shadow: 0 0 0 2px rgba(246,190,16,.72) !important;
+}
+
+#surfacePanel .surface-color-grid {
+    display: flex !important;
+    width: 100% !important;
+    min-height: 94px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 16px !important;
+}
+
+html body[data-page="home"] #surfacePanel button.surface-color,
+html[data-theme="amigos-dark"] body[data-page="home"] #surfacePanel button.surface-color,
+#surfacePanel .surface-custom-color {
+    display: inline-flex !important;
+    width: 54px !important;
+    height: 54px !important;
+    min-width: 54px !important;
+    min-height: 54px !important;
+    padding: 0 !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border: 3px solid rgba(255,255,255,.8) !important;
+    border-radius: 50% !important;
+    background: var(--surface-color, rgba(255,255,255,.16)) !important;
+    background-image: none !important;
+    box-shadow: 0 5px 16px rgba(0,0,0,.22) !important;
+    transform: none !important;
+    cursor: pointer !important;
+}
+
+html body[data-page="home"] #surfacePanel button.surface-color.active,
+html[data-theme="amigos-dark"] body[data-page="home"] #surfacePanel button.surface-color.active {
+    border-color: #f6be10 !important;
+    box-shadow: 0 0 0 3px rgba(246,190,16,.72), 0 5px 16px rgba(0,0,0,.22) !important;
+}
+
+#surfacePanel .surface-custom-color {
+    position: relative !important;
+    color: #fff !important;
+    font-size: 22px !important;
+    border-style: dashed !important;
+}
+
+#surfacePanel .surface-custom-color input {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    opacity: 0 !important;
+    cursor: pointer !important;
+}
+
+@media (max-width: 768px) {
+    html body[data-page="home"] #surfacePanel.surface-panel,
+    html[data-theme="amigos-dark"] body[data-page="home"] #surfacePanel.surface-panel {
+        display: flex !important;
+        bottom: 8px !important;
+        width: calc(100% - 24px) !important;
+        max-width: 560px !important;
+        padding: 10px !important;
+        border-radius: 22px !important;
+    }
+
+    body[data-page="home"] .mobile-color-dock {
+        display: none !important;
+    }
+
+    #surfacePanel .surface-panel-header {
+        gap: 8px !important;
+    }
+
+    html body[data-page="home"] #surfacePanel button.surface-mode-btn,
+    html[data-theme="amigos-dark"] body[data-page="home"] #surfacePanel button.surface-mode-btn {
+        min-height: 34px !important;
+        padding: 0 10px !important;
+        font-size: 11px !important;
+    }
+
+    #surfacePanel .surface-card-grid {
+        gap: 6px !important;
+    }
+
+    html body[data-page="home"] #surfacePanel button.surface-card,
+    html[data-theme="amigos-dark"] body[data-page="home"] #surfacePanel button.surface-card {
+        min-height: 72px !important;
+        padding: 4px !important;
+        border-radius: 13px !important;
+        font-size: 10px !important;
+    }
+
+    #surfacePanel .surface-card-preview {
+        height: 40px !important;
+        border-radius: 9px !important;
+    }
+
+    #surfacePanel .surface-color-grid {
+        min-height: 72px !important;
+        gap: 10px !important;
+    }
+
+    html body[data-page="home"] #surfacePanel button.surface-color,
+    html[data-theme="amigos-dark"] body[data-page="home"] #surfacePanel button.surface-color,
+    #surfacePanel .surface-custom-color {
+        width: 40px !important;
+        height: 40px !important;
+        min-width: 40px !important;
+        min-height: 40px !important;
+    }
 }
 
 html[data-theme*="dark"] body[data-page="services"] :is(.hero-buttons .secondary-btn,
@@ -1160,6 +1418,51 @@ html body[data-page="home"] .services-panels .service-panel .panel-overlay,
 html[data-theme="amigos-dark"] body[data-page="home"] .services-expand-grid .service-panel .sp-media::after,
 html[data-theme="amigos-dark"] body[data-page="home"] .services-panels .service-panel .panel-overlay {
     opacity: .2 !important;
+}
+
+/* Final lock: finish selector buttons must not inherit global CTA gradients. */
+html body[data-page="home"] #paintFinishPanel.paint-finish-panel .paint-finish-options>button.paint-finish-btn,
+html body[data-page="home"] #paintFinishPanel.paint-finish-panel .paint-finish-options>button.paint-finish-btn:hover,
+html body[data-page="home"] #paintFinishPanel.paint-finish-panel .paint-finish-options>button.paint-finish-btn.active,
+html body[data-page="home"] #paintFinishPanel.paint-finish-panel .paint-finish-options>button.paint-finish-btn.active:hover,
+html[data-theme="amigos-dark"] body[data-page="home"] #paintFinishPanel.paint-finish-panel .paint-finish-options>button.paint-finish-btn,
+html[data-theme="amigos-dark"] body[data-page="home"] #paintFinishPanel.paint-finish-panel .paint-finish-options>button.paint-finish-btn:hover,
+html[data-theme="amigos-dark"] body[data-page="home"] #paintFinishPanel.paint-finish-panel .paint-finish-options>button.paint-finish-btn.active,
+html[data-theme="amigos-dark"] body[data-page="home"] #paintFinishPanel.paint-finish-panel .paint-finish-options>button.paint-finish-btn.active:hover {
+    position: relative !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-width: 94px !important;
+    min-height: 42px !important;
+    width: auto !important;
+    padding: 0 18px !important;
+    border: 0 !important;
+    outline: 0 !important;
+    border-radius: 999px !important;
+    background: rgba(255, 255, 255, .3) !important;
+    background-color: rgba(255, 255, 255, .3) !important;
+    background-image: none !important;
+    color: #071a33 !important;
+    -webkit-text-fill-color: #071a33 !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    line-height: 1 !important;
+    box-shadow: none !important;
+    transform: none !important;
+    text-decoration: none !important;
+}
+
+html body[data-page="home"] #paintFinishPanel.paint-finish-panel .paint-finish-options>button.paint-finish-btn::before,
+html body[data-page="home"] #paintFinishPanel.paint-finish-panel .paint-finish-options>button.paint-finish-btn::after,
+html body[data-page="home"] #paintFinishPanel.paint-finish-panel .paint-finish-options>button.paint-finish-btn:hover::before,
+html body[data-page="home"] #paintFinishPanel.paint-finish-panel .paint-finish-options>button.paint-finish-btn:hover::after,
+html[data-theme="amigos-dark"] body[data-page="home"] #paintFinishPanel.paint-finish-panel .paint-finish-options>button.paint-finish-btn::before,
+html[data-theme="amigos-dark"] body[data-page="home"] #paintFinishPanel.paint-finish-panel .paint-finish-options>button.paint-finish-btn::after,
+html[data-theme="amigos-dark"] body[data-page="home"] #paintFinishPanel.paint-finish-panel .paint-finish-options>button.paint-finish-btn:hover::before,
+html[data-theme="amigos-dark"] body[data-page="home"] #paintFinishPanel.paint-finish-panel .paint-finish-options>button.paint-finish-btn:hover::after {
+    content: none !important;
+    display: none !important;
 }
 
 /* Shared secondary button concept: transparent fill, navy copy, moving gradient outline. */
