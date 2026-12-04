@@ -16,7 +16,7 @@ const plans = [
   },
   {
     name: "Plus Home Care",
-    image: "/assets/plans/home-care-plus.png",
+    image: "/assets/plans/home-care-plus-clean.png",
     imageAlt: "Modern family villa with a landscaped garden",
     popular: true,
     features: [
@@ -70,7 +70,7 @@ export default function HomePropertyPlans() {
                   height={214}
                   sizes="(max-width: 760px) calc(100vw - 32px), (max-width: 1120px) 48vw, 32vw"
                 />
-                {plan.popular && <span className={styles.srOnly}>Most popular</span>}
+                {plan.popular && <span className={styles.popularBadge}>Most popular</span>}
               </div>
 
               <div className={styles.content}>
