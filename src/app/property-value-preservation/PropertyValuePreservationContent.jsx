@@ -130,19 +130,31 @@ function AudienceSection() {
 }
 
 const homePlans = [
-  { id: "home-basic", title: "BASIC HOME CARE", price: "CHF 89 / Monat", actionId: "propertyPlanBasicAction", features: ["Jährliche Objektkontrolle", "Kleine Ausbesserungen", "Priorisierte Empfehlungen", "Persönliche Dokumentation"] },
-  { id: "home-plus", title: "PLUS HOME CARE", badge: "BELIEBT", price: "CHF 199 / Monat", featured: true, features: ["Halbjährliche Objektkontrolle", "Kleine Ausbesserungen inklusive", "Saisonale Pflegearbeiten", "Priorisierte Empfehlungen", "Persönliche Betreuung"] },
-  { id: "home-premium", title: "PREMIUM HOME CARE", price: "CHF 399 / Monat", actionId: "propertyPlanPremiumAction", features: ["Monatliche Objektkontrolle", "Ausbesserungen und Pflege", "Früherkennung von Schäden", "Individueller Unterhaltsplan", "Direkte Ansprechpartner"] }
+  { id: "home-basic", title: "Basic Home Care", image: "/assets/plans/home-care-basic.png", imageAlt: "Moderne Wohnimmobilie", amount: "89", actionId: "propertyPlanBasicAction", actionLabel: "Select Basic", features: ["Jährliche Objektkontrolle", "Kleine Ausbesserungen", "Priorisierte Empfehlungen", "Persönliche Dokumentation"] },
+  { id: "home-plus", title: "Plus Home Care", image: "/assets/plans/home-care-plus-clean.png", imageAlt: "Modernes Einfamilienhaus mit gepflegtem Garten", amount: "199", badge: "MOST POPULAR", actionLabel: "Select Plus", featured: true, features: ["Halbjährliche Objektkontrolle", "Kleine Ausbesserungen inklusive", "Saisonale Pflegearbeiten", "Priorisierte Empfehlungen", "Persönliche Betreuung"] },
+  { id: "home-premium", title: "Premium Home Care", image: "/assets/plans/home-care-premium.png", imageAlt: "Hochwertige Villa am Abend", amount: "399", actionId: "propertyPlanPremiumAction", actionLabel: "Select Premium", features: ["Monatliche Objektkontrolle", "Ausbesserungen und Pflege", "Früherkennung von Schäden", "Individueller Unterhaltsplan", "Direkte Ansprechpartner"] }
 ];
 
 function PlanCard({ plan }) {
   return (
-    <article id={plan.id} className={`${styles.planCard} ${plan.featured ? styles.featured : ""}`} style={{ background: "#ffffff", color: "#071a33" }}>
-      {plan.badge && <span className={styles.badge}>{plan.badge}</span>}
-      <p className={styles.cardKicker} style={{ color: "#e62453", WebkitTextFillColor: "#e62453", fontWeight: 800 }}>{plan.title}</p>
-      <ul>{plan.features.map((feature) => <li key={feature} style={{ color: "#071a33", WebkitTextFillColor: "#071a33" }}>{feature}</li>)}</ul>
-      <strong className={styles.price} style={{ color: "#071a33", WebkitTextFillColor: "#071a33", fontWeight: 900 }}>{plan.price}</strong>
-      <ActionLink id={plan.actionId} href={`/contact?care=${plan.id}#contact-form`} variant={plan.featured ? "gradient" : "outline"}>{plan.featured ? "Paket auswählen" : "Mehr erfahren"}</ActionLink>
+    <article id={plan.id} className={`${styles.planCard} ${plan.featured ? styles.featured : ""}`}>
+      <div className={styles.planVisual}>
+        <img src={plan.image} alt={plan.imageAlt} loading="lazy" decoding="async" />
+        {plan.badge && <span className={styles.badge}>{plan.badge}</span>}
+      </div>
+      <div className={styles.planBody}>
+        <div className={styles.planTop}>
+          <h3 className={styles.planName}>{plan.title}</h3>
+          <p className={styles.price} aria-label={`CHF ${plan.amount} pro Monat`}>
+            <span>CHF</span>
+            <strong>{plan.amount}</strong>
+            <small>/Monat</small>
+          </p>
+        </div>
+        <div className={styles.planRule} aria-hidden="true" />
+        <ul>{plan.features.map((feature) => <li key={feature}>{feature}</li>)}</ul>
+      <ActionLink id={plan.actionId} href={`/contact?care=${plan.id}#contact-form`} variant={plan.featured ? "gradient" : "outline"}>{plan.actionLabel}</ActionLink>
+      </div>
     </article>
   );
 }
@@ -210,6 +222,7 @@ function FinalCTA() {
         <div className={styles.finalActions}>
           <ActionLink>Discuss Property Value</ActionLink>
           <ActionLink>Request a Free Consultation</ActionLink>
+          <ActionLink href="/contact#contact-form">Frequently Asked Questions</ActionLink>
         </div>
         <div className={styles.finalMeta}><span>AMIGOS MALER GMBH</span><span>OLTEN · SWITZERLAND</span><span>PROPERTY VALUE PRESERVATION</span></div>
       </div>
@@ -384,76 +397,86 @@ export default function PropertyValuePreservationContent() {
           color: #d97706 !important;
         }
 
-        html body:has(.property-page) main.property-page > section[class*="pricingSection"],
-        html[data-theme="amigos-dark"] body:has(.property-page) main.property-page > section[class*="pricingSection"],
-        html:not([data-theme="amigos-dark"]) body:has(.property-page) main.property-page > section[class*="pricingSection"] {
-          background: linear-gradient(135deg, #071a33 0%, #102d4c 55%, #24172e 100%) !important;
+        html[data-theme="amigos-dark"] body:has(.property-page) main.property-page > section[class*="pricingSection"] {
+          background:
+            radial-gradient(ellipse 58% 48% at 6% 4%, rgba(0, 122, 255, 0.28), transparent 68%),
+            radial-gradient(ellipse 54% 50% at 96% 5%, rgba(218, 43, 177, 0.30), transparent 70%),
+            linear-gradient(122deg, #061a34 0%, #0c2143 35%, #171d49 66%, #421653 100%) !important;
           color: #ffffff !important;
         }
 
-        /* Plan cards on #plans are clean white cards: enforce dark ink text on white in all themes */
-        #plans article,
-        article[class*="planCard"],
-        html body:has(.property-page) #plans article[class*="planCard"],
-        html[data-theme] #plans article,
-        html[data-theme] article[class*="planCard"] {
-          background: #ffffff !important;
+        html:not([data-theme="amigos-dark"]) body:has(.property-page) main.property-page > section[class*="pricingSection"] {
+          background:
+            radial-gradient(ellipse 58% 48% at 4% 0%, rgba(74, 166, 255, 0.18), transparent 66%),
+            radial-gradient(ellipse 50% 46% at 98% 2%, rgba(230, 36, 83, 0.13), transparent 68%),
+            linear-gradient(135deg, #f8fbff 0%, #f4f6fc 54%, #fff7fb 100%) !important;
           color: #071a33 !important;
         }
 
-        #plans article [class*="cardKicker"],
-        article[class*="planCard"] [class*="cardKicker"],
-        html body:has(.property-page) #plans article[class*="planCard"] [class*="cardKicker"],
-        html[data-theme] #plans article [class*="cardKicker"],
-        html[data-theme] article[class*="planCard"] [class*="cardKicker"] {
+        html:not([data-theme="amigos-dark"]) #plans [class*="pricingHeader"] h2,
+        html:not([data-theme="amigos-dark"]) #plans [class*="pricingHeader"] p {
+          color: #071a33 !important;
+          -webkit-text-fill-color: #071a33 !important;
+        }
+
+        /* Light theme counterpart to the approved dark package design. */
+        html:not([data-theme="amigos-dark"]) #plans article[class*="planCard"] {
+          border-color: transparent !important;
+          background:
+            linear-gradient(#ffffff, #ffffff) padding-box,
+            linear-gradient(135deg, #ffd21c 0%, #ff9b32 35%, #ff5d72 66%, #f02ab2 100%) border-box !important;
+          color: #071a33 !important;
+          box-shadow:
+            0 24px 60px rgba(7, 26, 51, 0.13),
+            -8px 0 26px rgba(255, 190, 27, 0.09),
+            8px 0 28px rgba(240, 42, 178, 0.10) !important;
+        }
+
+        html:not([data-theme="amigos-dark"]) #plans article[class*="planCard"] [class*="planVisual"]::after {
+          background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.92)) !important;
+        }
+
+        html:not([data-theme="amigos-dark"]) #plans article[class*="planCard"] [class*="planBody"] {
+          background:
+            radial-gradient(circle at 100% 0%, rgba(230, 36, 83, 0.06), transparent 38%),
+            linear-gradient(180deg, #ffffff, #f8faff) !important;
+        }
+
+        html:not([data-theme="amigos-dark"]) #plans article[class*="planCard"] [class*="planName"],
+        html:not([data-theme="amigos-dark"]) #plans article[class*="planCard"] [class*="price"],
+        html:not([data-theme="amigos-dark"]) #plans article[class*="planCard"] [class*="price"] span,
+        html:not([data-theme="amigos-dark"]) #plans article[class*="planCard"] [class*="price"] strong,
+        html:not([data-theme="amigos-dark"]) #plans article[class*="planCard"] [class*="price"] small,
+        html:not([data-theme="amigos-dark"]) #plans article[class*="planCard"] ul li {
+          color: #071a33 !important;
+          -webkit-text-fill-color: #071a33 !important;
+        }
+
+        html:not([data-theme="amigos-dark"]) #plans article[class*="planCard"] ul li::before {
           color: #e62453 !important;
-          -webkit-text-fill-color: #e62453 !important;
-          font-weight: 900 !important;
-        }
-
-        #plans article ul li,
-        article[class*="planCard"] ul li,
-        html body:has(.property-page) #plans article[class*="planCard"] ul li,
-        html[data-theme] #plans article ul li,
-        html[data-theme] article[class*="planCard"] ul li {
-          color: #071a33 !important;
-          -webkit-text-fill-color: #071a33 !important;
-          font-weight: 500 !important;
-        }
-
-        #plans article strong,
-        article[class*="planCard"] strong,
-        html body:has(.property-page) #plans article[class*="planCard"] strong,
-        html[data-theme] #plans article strong,
-        html[data-theme] article[class*="planCard"] strong {
-          color: #071a33 !important;
-          -webkit-text-fill-color: #071a33 !important;
-          font-weight: 900 !important;
         }
 
         #plans article a[class*="outline"],
         article[class*="planCard"] a[class*="outline"],
         html body:has(.property-page) #plans article[class*="planCard"] a[class*="outline"],
         html[data-theme] #plans article a[class*="outline"] {
-          color: #071a33 !important;
-          -webkit-text-fill-color: #071a33 !important;
-          border-color: rgba(246, 190, 16, 0.78) !important;
+          color: #ffffff !important;
+          -webkit-text-fill-color: #ffffff !important;
+          border-color: transparent !important;
+          background: linear-gradient(110deg, #f6be10 0%, #f39125 34%, #e62453 72%, #c73b8e 100%) !important;
         }
 
         #plans article a[class*="outline"] span,
         article[class*="planCard"] a[class*="outline"] span,
         html body:has(.property-page) #plans article[class*="planCard"] a[class*="outline"] span,
         html[data-theme] #plans article a[class*="outline"] span {
-          color: #071a33 !important;
-          -webkit-text-fill-color: #071a33 !important;
+          color: #ffffff !important;
+          -webkit-text-fill-color: #ffffff !important;
         }
 
         html body:has(.property-page) #plans article a[class*="outline"]:hover {
-          background: #f6be10 !important;
-          background-image: none !important;
-          border-color: #f6be10 !important;
-          box-shadow: none !important;
-          transform: none !important;
+          background: linear-gradient(110deg, #f6be10 0%, #f39125 34%, #e62453 72%, #c73b8e 100%) !important;
+          border-color: transparent !important;
         }
         #plans article a[class*="outline"] [class*="arrowCircle"],
         article[class*="planCard"] a[class*="outline"] [class*="arrowCircle"],
@@ -498,11 +521,11 @@ export default function PropertyValuePreservationContent() {
         }
       ` }} />
       <HeroSection />
-      <ApproachSection />
-      <PropertyCheckSection />
-      <AudienceSection />
       <HomeCarePricing />
       <BusinessCarePricing />
+      <PropertyCheckSection />
+      <AudienceSection />
+      <ApproachSection />
       <FinalCTA />
     </main>
   );
