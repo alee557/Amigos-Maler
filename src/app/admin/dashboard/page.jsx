@@ -5,129 +5,98 @@ import { getAdminDashboardData } from "@/lib/adminStore";
 import { getCurrentAdmin } from "@/lib/currentAdmin";
 import styles from "@/components/admin/Admin.module.css";
 
-export const metadata = {
-  title: "Admin Dashboard | Amigos Maler",
-  robots: {
-    index: false,
-    follow: false
-  }
-};
-
+export const metadata = { title: "Admin Dashboard | Amigos Maler", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
-const statIcons = {
-  Customers: (
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
-      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-      <circle cx="9" cy="7" r="4" stroke="currentColor" strokeWidth="2" />
-      <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  ),
-  "Open Enquiries": (
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
-      <path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v8Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M8 9h8M8 13h5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  ),
-  "Active Appointments": (
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
-      <path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-      <path d="m9 15 2 2 4-5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  ),
-  "Open Invoices": (
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
-      <path d="M6 2h12v20l-3-2-3 2-3-2-3 2V2Z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
-      <path d="M9 8h6M9 12h6M9 16h3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  ),
-  "Active Projects": (
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
-      <path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-7h6v7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M9 9h.01M15 9h.01" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-    </svg>
-  ),
-  "Live Chats": (
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
-      <path d="M7.5 18H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-4.5L8 21v-3Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M7 8h8M7 12h5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  )
+const statMeta = {
+  Customers: { href: "/admin/users", tone: "navy", label: "Customer records" },
+  "Open Enquiries": { href: "/admin/enquiries", tone: "coral", label: "Needs review" },
+  "Active Appointments": { href: "/admin/appointments", tone: "gold", label: "Scheduling queue" },
+  "Open Invoices": { href: "/admin/users", tone: "violet", label: "Payment follow-up" },
+  "Active Projects": { href: "/admin/crm", tone: "blue", label: "Live pipeline" },
+  "Live Chats": { href: "/admin/chat", tone: "green", label: "Customer conversations" }
 };
+
+const quickActions = [
+  { href: "/admin/appointments", title: "Plan appointments", detail: "Confirm dates and assign visit times", icon: "calendar" },
+  { href: "/admin/enquiries", title: "Review enquiries", detail: "Open new requests and customer details", icon: "inbox" },
+  { href: "/admin/orders", title: "Check subscriptions", detail: "Review Home Care orders and activation", icon: "orders" },
+  { href: "/admin/crm", title: "Open CRM pipeline", detail: "Track leads, estimates and active work", icon: "pipeline" }
+];
+
+function DashboardIcon({ name }) {
+  const paths = {
+    calendar: <><path d="M7 3v3M17 3v3M4 9h16" /><rect x="4" y="5" width="16" height="16" rx="3" /><path d="M8 13h3M8 17h7" /></>,
+    inbox: <><path d="M4 5h16v13H4z" /><path d="m4 13 4-3h8l4 3M9 6h6" /></>,
+    orders: <><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" /><path d="M9 8h6M9 12h6" /></>,
+    pipeline: <><circle cx="6" cy="6" r="2" /><circle cx="18" cy="12" r="2" /><circle cx="6" cy="18" r="2" /><path d="M8 6h3a3 3 0 0 1 3 3 3 3 0 0 0 3 3h3M8 18h3a3 3 0 0 0 3-3 3 3 0 0 1 3-3" /></>
+  };
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
+}
+
+function currentZurichDate() {
+  return new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "2-digit", month: "long", year: "numeric", timeZone: "Europe/Zurich" }).format(new Date());
+}
+
+function requestedDateParts(value) {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return { day: "—", month: "TBD" };
+  const date = new Date(`${value}T12:00:00Z`);
+  return {
+    day: new Intl.DateTimeFormat("en", { day: "2-digit", timeZone: "Europe/Zurich" }).format(date),
+    month: new Intl.DateTimeFormat("en", { month: "short", timeZone: "Europe/Zurich" }).format(date)
+  };
+}
 
 export default async function AdminDashboardPage() {
   const admin = await getCurrentAdmin();
   const { latestAppointments, latestEnquiries, stats } = await getAdminDashboardData();
+  const openWork = stats.filter((stat) => ["Open Enquiries", "Active Appointments", "Live Chats"].includes(stat.label)).reduce((total, stat) => total + Number(stat.value || 0), 0);
 
   return (
-    <AdminShell activePath="/admin/dashboard" admin={admin} eyebrow="Operations" title="Dashboard">
-      <section className={styles.statsGrid} aria-label="Admin summary">
-        {stats.map((stat) => (
-          <article className={styles.card} key={stat.label}>
-            <div className={styles.statIcon}>{statIcons[stat.label] || statIcons["Active Projects"]}</div>
-            <div>
-              <span>{stat.label}</span>
-              <strong>{stat.value}</strong>
-              <p>{stat.detail}</p>
-            </div>
-          </article>
-        ))}
+    <AdminShell activePath="/admin/dashboard" admin={admin} eyebrow="Operations centre" title="Dashboard">
+      <section className={styles.dashboardHero}>
+        <div className={styles.dashboardHeroCopy}>
+          <span className={styles.dashboardDate}>{currentZurichDate()} · Switzerland</span>
+          <h2>Everything that needs attention, clearly arranged.</h2>
+          <p>Review new requests, confirm appointments and move active opportunities forward from one place.</p>
+        </div>
+        <div className={styles.attentionMeter}><span>Open attention items</span><strong>{openWork}</strong><small>Enquiries, appointments and chats</small></div>
       </section>
 
-      <section className={styles.contentGrid}>
-        <article className={styles.tableCard}>
-          <div className={styles.tableHeader}>
-            <div>
-              <h2>Latest Enquiries</h2>
-              <p>Newest customer requests</p>
-            </div>
-            <Link href="/admin/enquiries">View all</Link>
+      <section className={styles.statsGrid} aria-label="Admin summary">
+        {stats.map((stat) => {
+          const meta = statMeta[stat.label] || statMeta["Active Projects"];
+          return <Link className={`${styles.metricCard} ${styles[`metric${meta.tone}`]}`} href={meta.href} key={stat.label}><span className={styles.metricContext}>{meta.label}</span><strong>{stat.value}</strong><div><span>{stat.label}</span><small>{stat.detail}</small></div></Link>;
+        })}
+      </section>
+
+      <section className={styles.dashboardWorkGrid}>
+        <article className={styles.operationPanel}>
+          <div className={styles.panelHeading}><div><span>Schedule</span><h2>Latest appointments</h2><p>Requested dates and when each booking was received.</p></div><Link href="/admin/appointments">Open calendar</Link></div>
+          <div className={styles.appointmentList}>
+            {latestAppointments.length ? latestAppointments.map((appointment) => {
+              const dateParts = requestedDateParts(appointment.date);
+              return <div className={styles.appointmentRow} key={appointment.id}>
+                <div className={styles.dateTile}><strong>{dateParts.day}</strong><span>{dateParts.month}</span></div>
+                <div className={styles.appointmentMain}><strong>{appointment.customerName}</strong><span>{appointment.title}</span><small>Received {appointment.created} · Preferred {appointment.scheduled}{appointment.time && appointment.time !== "Pending" ? ` at ${appointment.time}` : ""}</small></div>
+                <div className={styles.dashboardStatus} data-status={String(appointment.status || "").toLowerCase()}>{appointment.statusLabel}</div>
+                <AdminStatusSelect endpoint={`/api/admin/appointments/${appointment.id}`} options={["PENDING", "CONFIRMED", "COMPLETED", "CANCELLED"]} value={appointment.status} />
+              </div>;
+            }) : <div className={styles.emptyState}><strong>No appointments yet</strong><p>New online bookings and consultation requests will appear here.</p></div>}
           </div>
-          <table className={styles.table}>
-            <tbody>
-              {latestEnquiries.map((enquiry) => (
-                <tr key={enquiry.id}>
-                  <td>{enquiry.name}</td>
-                  <td>{enquiry.projectType}</td>
-                  <td>
-                    <AdminStatusSelect
-                      endpoint={`/api/admin/enquiries/${enquiry.id}`}
-                      options={["PENDING", "REVIEWING", "SCHEDULED", "COMPLETED", "CANCELLED"]}
-                      value={enquiry.status}
-                    />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
         </article>
 
-        <article className={styles.tableCard}>
-          <div className={styles.tableHeader}>
-            <div>
-              <h2>Latest Appointments</h2>
-              <p>Consultations and visits</p>
-            </div>
-            <Link href="/admin/appointments">View all</Link>
-          </div>
-          <table className={styles.table}>
-            <tbody>
-              {latestAppointments.map((appointment) => (
-                <tr key={appointment.id}>
-                  <td>{appointment.customerName}</td>
-                  <td>{appointment.title}</td>
-                  <td>
-                    <AdminStatusSelect
-                      endpoint={`/api/admin/appointments/${appointment.id}`}
-                      options={["PENDING", "CONFIRMED", "COMPLETED", "CANCELLED"]}
-                      value={appointment.status}
-                    />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </article>
+        <aside className={styles.quickPanel}>
+          <div className={styles.panelHeading}><div><span>Shortcuts</span><h2>Quick actions</h2><p>Go directly to the work you need.</p></div></div>
+          <div className={styles.quickActionList}>{quickActions.map((action) => <Link href={action.href} key={action.href}><span className={styles.quickIcon}><DashboardIcon name={action.icon} /></span><span><strong>{action.title}</strong><small>{action.detail}</small></span><b aria-hidden="true">›</b></Link>)}</div>
+        </aside>
+      </section>
+
+      <section className={styles.operationPanel}>
+        <div className={styles.panelHeading}><div><span>Inbox</span><h2>Newest customer requests</h2><p>See who contacted Amigos, why, and on which date.</p></div><Link href="/admin/enquiries">View all enquiries</Link></div>
+        <div className={styles.enquiryList}>
+          {latestEnquiries.length ? latestEnquiries.map((enquiry) => <div className={styles.enquiryRow} key={enquiry.id}><div><strong>{enquiry.name}</strong><span>{enquiry.email}</span></div><div><strong>{enquiry.projectType}</strong><span>Received {enquiry.created}</span></div><p>{enquiry.message || "No additional message provided."}</p><AdminStatusSelect endpoint={`/api/admin/enquiries/${enquiry.id}`} options={["PENDING", "REVIEWING", "SCHEDULED", "COMPLETED", "CANCELLED"]} value={enquiry.status} /></div>) : <div className={styles.emptyState}><strong>Inbox is clear</strong><p>New website enquiries will appear here as soon as they arrive.</p></div>}
+        </div>
       </section>
     </AdminShell>
   );

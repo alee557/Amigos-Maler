@@ -1,6 +1,7 @@
 import { publicOrigin } from "@/lib/publicSite";
 import ClientRequestForm from "@/components/ClientRequestForm";
 import DamageServiceShell from "@/components/DamageServiceShell";
+import ServicePackageDetail from "@/components/ServicePackageDetail";
 
 export const metadata = {
   title: "Schaden & Service | Amigos Maler",
@@ -59,6 +60,8 @@ export default function Page() {
             Schnell vor Ort in Olten und Umgebung
           </div>
         </section>
+
+        <ServicePackageDetail packageId="mould-care" />
 
         <section className="damage-categories" id="schadenarten">
           <div className="damage-shell">

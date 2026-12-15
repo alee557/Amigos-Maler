@@ -622,8 +622,8 @@ export default function Page() {
       scripts={["/about.js","/script.js"]}
       shell
       >
-      <style dangerouslySetInnerHTML={{ __html: forcedAboutDarkThemeCss }} data-forcedAboutDarkThemeCss />
-      <style dangerouslySetInnerHTML={{ __html: forcedAboutSecondaryButtonCss }} data-forcedAboutSecondaryButtonCss />
+      <style dangerouslySetInnerHTML={{ __html: forcedAboutDarkThemeCss }} data-forced-about-dark-theme-css="" />
+      <style dangerouslySetInnerHTML={{ __html: forcedAboutSecondaryButtonCss }} data-forced-about-secondary-button-css="" />
       <AboutRedesign />
     </AssetPageShell>
   );

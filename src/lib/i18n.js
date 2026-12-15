@@ -309,6 +309,7 @@ const messages = {
     ,"Preserving Value.": "Werte erhalten."
     ,"Explore Solutions": "Lösungen entdecken"
     ,"Transforming properties with expert painting, professional renovations,": "Immobilien verwandeln mit professionellen Malerarbeiten und Renovationen,"
+    ,"and real estate solutions designed to enhance value, beauty, and lasting impressions.": "sowie Immobilienlösungen, die Wert, Schönheit und bleibende Eindrücke schaffen."
     ,"and real estate": "und Immobilien"
     ,"solutions designed to enhance value, beauty, and lasting impressions.": "mit Lösungen, die Wert, Schönheit und bleibende Eindrücke schaffen."
     ,"Choose a color (back wall):": "Farbe wählen (Rückwand):"
@@ -750,6 +751,7 @@ const messages = {
     ,"Preserving Value.": "Conservamos el valor."
     ,"Explore Solutions": "Descubrir soluciones"
     ,"Transforming properties with expert painting, professional renovations,": "Transformamos inmuebles con pintura profesional y renovaciones expertas,"
+    ,"and real estate solutions designed to enhance value, beauty, and lasting impressions.": "y soluciones inmobiliarias diseñadas para aumentar el valor, la belleza y generar una impresión duradera."
     ,"and real estate": "y soluciones inmobiliarias"
     ,"solutions designed to enhance value, beauty, and lasting impressions.": "diseñadas para aumentar el valor, la belleza y las impresiones duraderas."
     ,"Choose a color (back wall):": "Elige un color (pared del fondo):"
@@ -1059,6 +1061,7 @@ const messages = {
 
 // Projects page copy is rendered by the legacy content layer, so keep its complete catalog here.
 Object.assign(messages.en, {
+  "/Monat": "/month",
   "Investieren. Leben. Geniessen.": "Invest. Live. Enjoy.",
   "Die Dominikanische Republik verbindet Lebensqualität, Wachstum und besondere Immobilien. Wir öffnen Ihnen den Zugang zu ausgewählten Projekten vor Ort.": "The Dominican Republic combines quality of life, growth and distinctive real estate. We open access to selected local projects.",
   "DOMINIKANISCHE REPUBLIK": "DOMINICAN REPUBLIC",
@@ -1069,6 +1072,20 @@ Object.assign(messages.en, {
 });
 
 Object.assign(messages.de, {
+  "/Monat": "/Monat",
+  "PRIVATE OWNERS": "PRIVATE EIGENTÜMER",
+  "PROPERTY MANAGEMENT": "IMMOBILIENVERWALTUNG",
+  "PROPERTY INVESTMENT": "IMMOBILIENINVESTMENT",
+  "Windows & Woodwork": "Fenster & Holzwerk",
+  "Interior Spaces": "Innenräume",
+  "Walls & Ceilings": "Wände & Decken",
+  "We look at visible weathering, cracks, coatings and surface condition to identify areas that may require maintenance or renovation.": "Wir prüfen sichtbare Verwitterung, Risse, Beschichtungen und den Oberflächenzustand, um Pflege- oder Sanierungsbedarf früh zu erkennen.",
+  "Painted woodwork and exposed elements are checked for wear, moisture exposure and deteriorating protective coatings.": "Gestrichene Holzteile und exponierte Elemente werden auf Abnutzung, Feuchtigkeit und nachlassende Schutzbeschichtungen geprüft.",
+  "Interior rooms are considered in relation to use, condition, light, surfaces and future renovation requirements.": "Innenräume beurteilen wir nach Nutzung, Zustand, Licht, Oberflächen und zukünftigem Sanierungsbedarf.",
+  "Walls and ceilings are reviewed for cracks, surface damage, unevenness and preparation requirements.": "Wände und Decken werden auf Risse, Oberflächenschäden, Unebenheiten und erforderliche Vorarbeiten geprüft.",
+  "The appropriate preparation, material and coating system depends on the specific surface and its intended use.": "Die passende Vorbereitung sowie das Material- und Beschichtungssystem richten sich nach Oberfläche und Nutzung.",
+  "Frequently Asked Questions": "Häufig gestellte Fragen",
+  "OLTEN · SWITZERLAND": "OLTEN · SCHWEIZ",
   "Exterior Painting Protecting Facades. Preserving Properties.": "Außenanstrich. Fassaden schützen. Immobilien erhalten.",
   "More Than Colour. Protection For Your Property.": "Mehr als Farbe. Schutz für Ihre Immobilie.",
   "Projects | Painting | Renovation": "Projekte | Malerarbeiten | Renovation",
@@ -1100,6 +1117,9 @@ Object.assign(messages.de, {
 });
 
 Object.assign(messages.es, {
+  "/Monat": "/mes",
+  "Frequently Asked Questions": "Preguntas frecuentes",
+  "OLTEN · SWITZERLAND": "OLTEN · SUIZA",
   "Exterior Painting Protecting Facades. Preserving Properties.": "Pintura exterior. Protegemos fachadas. Preservamos inmuebles.",
   "More Than Colour. Protection For Your Property.": "Más que color. Protección para tu inmueble.",
   "Projects | Painting | Renovation": "Proyectos | Pintura | Renovación", "Projects | Real Estate": "Proyectos | Inmobiliaria", "Selected properties, international projects and personal guidance for owners, buyers and investors.": "Propiedades seleccionadas, proyectos internacionales y acompañamiento personal para propietarios, compradores e inversores.", "Start a Project": "Iniciar un proyecto", "Explore Projects": "Explorar proyectos", "Amigos Maler projects hero, daytime interior": "Cabecera de proyectos de Amigos Maler, interior de día", "Amigos Maler projects hero, nighttime interior": "Cabecera de proyectos de Amigos Maler, interior nocturno",
@@ -3666,6 +3686,10 @@ const auditTranslations = {
     "Vorschau herunterladen",
     "Descargar vista previa"
   ],
+  "Use another photo": [
+    "Anderes Foto verwenden",
+    "Usar otra foto"
+  ],
   "Use the controls below to preview a finish.": [
     "Nutzen Sie die Bedienelemente unten, um eine Oberfläche anzusehen.",
     "Use los controles de abajo para previsualizar un acabado."
@@ -3877,6 +3901,570 @@ const auditTranslations = {
   "Send rental enquiry": [
     "Mietanfrage senden",
     "Enviar solicitud de alquiler"
+  ],
+  "Amigos Service": [
+    "Amigos Service",
+    "Servicio Amigos"
+  ],
+  "Small jobs. Big impact.": [
+    "Kleine Arbeiten. Grosse Wirkung.",
+    "Pequeños trabajos. Gran impacto."
+  ],
+  "Four service packages. One contact person. Simply enquire.": [
+    "Vier Servicepakete. Ein Ansprechpartner. Einfach anfragen.",
+    "Cuatro paquetes de servicio. Una persona de contacto. Solicítelos fácilmente."
+  ],
+  "Express Service": [
+    "Express-Service",
+    "Servicio exprés"
+  ],
+  "Well-maintained modern residential property": [
+    "Gepflegte moderne Wohnimmobilie",
+    "Inmueble residencial moderno y bien cuidado"
+  ],
+  "3 working hours": [
+    "3 Arbeitsstunden",
+    "3 horas de trabajo"
+  ],
+  "Drill holes and minor damage": [
+    "Bohrlöcher und kleine Schäden",
+    "Agujeros de taladro y daños menores"
+  ],
+  "Local paint touch-ups": [
+    "Lokale Farbausbesserungen",
+    "Retoques de pintura localizados"
+  ],
+  "Standard small materials included": [
+    "Standard-Kleinmaterial inklusive",
+    "Material menor estándar incluido"
+  ],
+  "For minor repairs.": [
+    "Für kleine Reparaturen.",
+    "Para pequeñas reparaciones."
+  ],
+  "Mould Care": [
+    "Schimmel-Service",
+    "Cuidado contra el moho"
+  ],
+  "Spot moisture early.": [
+    "Feuchtigkeit früh erkennen.",
+    "Detecte la humedad a tiempo."
+  ],
+  "Moisture and mould damage on a property": [
+    "Feuchtigkeits- und Schimmelschäden an einer Immobilie",
+    "Daños por humedad y moho en un inmueble"
+  ],
+  "2 working hours on site": [
+    "2 Arbeitsstunden vor Ort",
+    "2 horas de trabajo en el lugar"
+  ],
+  "Visual and moisture inspection": [
+    "Sicht- und Feuchtigkeitsprüfung",
+    "Inspección visual y de humedad"
+  ],
+  "Documentation and recommendation": [
+    "Dokumentation und Empfehlung",
+    "Documentación y recomendación"
+  ],
+  "Remediation quoted separately after assessment": [
+    "Sanierung nach Befund separat offeriert",
+    "Saneamiento presupuestado por separado tras la evaluación"
+  ],
+  "No flat-rate remediation.": [
+    "Keine pauschale Sanierung.",
+    "Sin saneamiento a precio fijo."
+  ],
+  "Express Refresh": [
+    "Express-Auffrischung",
+    "Retoque exprés"
+  ],
+  "Targeted refresh.": [
+    "Gezielt auffrischen.",
+    "Renovación puntual."
+  ],
+  "Modern house at dusk": [
+    "Modernes Haus bei Abendlicht",
+    "Casa moderna al atardecer"
+  ],
+  "20 working hours": [
+    "20 Arbeitsstunden",
+    "20 horas de trabajo"
+  ],
+  "Ideal between tenants": [
+    "Ideal bei Mieterwechsel",
+    "Ideal entre inquilinos"
+  ],
+  "Minor filling and painting work": [
+    "Kleine Spachtel- und Malerarbeiten",
+    "Pequeños trabajos de masillado y pintura"
+  ],
+  "Painting of selected areas": [
+    "Anstrich ausgewählter Flächen",
+    "Pintura de superficies seleccionadas"
+  ],
+  "Time package, not a complete repaint.": [
+    "Zeitpaket, kein Komplettanstrich.",
+    "Paquete por tiempo, no un repintado completo."
+  ],
+  "Express Renovation": [
+    "Express-Renovation",
+    "Reforma exprés"
+  ],
+  "Give your home a fresh new look.": [
+    "Die Wohnung neu erleben.",
+    "Dé a su vivienda un aspecto renovado."
+  ],
+  "Bright modernised residential property": [
+    "Helle modernisierte Wohnimmobilie",
+    "Inmueble residencial luminoso y modernizado"
+  ],
+  "Based on floor area": [
+    "Nach Bodenfläche",
+    "Según la superficie del suelo"
+  ],
+  "Walls and ceilings painted white": [
+    "Wände und Decken weiss gestrichen",
+    "Paredes y techos pintados de blanco"
+  ],
+  "Standard paint and covering included": [
+    "Standardfarbe und Abdecken inklusive",
+    "Pintura estándar y protección incluidas"
+  ],
+  "Minor touch-ups included": [
+    "Kleine Ausbesserungen inklusive",
+    "Pequeños retoques incluidos"
+  ],
+  "Guide price, followed by a fixed quote.": [
+    "Richtpreis, danach feste Offerte.",
+    "Precio orientativo, seguido de una oferta fija."
+  ],
+  "Discover now": [
+    "Jetzt entdecken",
+    "Descubrir ahora"
+  ],
+  "Online appointment": [
+    "Online-Termin",
+    "Cita en línea"
+  ],
+  "Choose your consultation time online.": [
+    "Wählen Sie Ihren Beratungstermin online.",
+    "Elija en línea la hora de su consulta."
+  ],
+  "Select your preferred date and time in the form. Our team will confirm your appointment personally.": [
+    "Wählen Sie im Formular Ihr Wunschdatum und Ihre Wunschzeit. Unser Team bestätigt Ihren Termin persönlich.",
+    "Seleccione en el formulario la fecha y hora que prefiera. Nuestro equipo confirmará personalmente su cita."
+  ],
+  "Book online": [
+    "Online buchen",
+    "Reservar en línea"
+  ],
+  "No payment required.": [
+    "Keine Zahlung erforderlich.",
+    "No se requiere pago."
+  ],
+  "Services menu": [
+    "Dienstleistungsmenü",
+    "Menú de servicios"
+  ],
+  "Service categories": [
+    "Dienstleistungskategorien",
+    "Categorías de servicios"
+  ],
+  "Painting & Finishes": [
+    "Malerarbeiten & Oberflächen",
+    "Pintura y acabados"
+  ],
+  "Interior, exterior and precision coating services for clean surfaces, durable protection and polished details.": [
+    "Innen-, Aussen- und Präzisionsbeschichtungen für saubere Oberflächen, dauerhaften Schutz und hochwertige Details.",
+    "Servicios de pintura interior, exterior y de precisión para superficies limpias, protección duradera y detalles cuidados."
+  ],
+  "Interior Rooms": [
+    "Innenräume",
+    "Espacios interiores"
+  ],
+  "Walls, ceilings and doors, painted cleanly and precisely.": [
+    "Wände, Decken und Türen – sauber und präzise gestrichen.",
+    "Paredes, techos y puertas pintados de forma limpia y precisa."
+  ],
+  "Exterior": [
+    "Aussenbereich",
+    "Exterior"
+  ],
+  "Long-lasting protection in all weather conditions.": [
+    "Langlebiger Schutz bei jeder Witterung.",
+    "Protección duradera en cualquier condición climática."
+  ],
+  "Spray workshop": [
+    "Spritzwerkstatt",
+    "Taller de pintura por pulverización"
+  ],
+  "Color Consultation": [
+    "Farbberatung",
+    "Asesoramiento de color"
+  ],
+  "Individual concepts and harmonious colors.": [
+    "Individuelle Konzepte und harmonische Farben.",
+    "Conceptos individuales y colores armoniosos."
+  ],
+  "Renovations": [
+    "Renovationen",
+    "Renovaciones"
+  ],
+  "Renovation & Repair": [
+    "Renovation & Reparatur",
+    "Renovación y reparación"
+  ],
+  "Surface repairs, plastering, drywall and renovation work for apartments, rooms and building elements.": [
+    "Oberflächenreparaturen, Gipser-, Trockenbau- und Renovationsarbeiten für Wohnungen, Räume und Bauteile.",
+    "Reparaciones de superficies, enlucido, tabiquería seca y renovación de viviendas, espacios y elementos constructivos."
+  ],
+  "Apartment Renovations": [
+    "Wohnungsrenovationen",
+    "Renovaciones de viviendas"
+  ],
+  "Refresh, modernize and create more comfort.": [
+    "Auffrischen, modernisieren und mehr Komfort schaffen.",
+    "Renovar, modernizar y crear más confort."
+  ],
+  "Fill, smooth and perfect.": [
+    "Spachteln, glätten und perfektionieren.",
+    "Rellenar, alisar y perfeccionar."
+  ],
+  "Walls, ceilings and room solutions.": [
+    "Wände, Decken und Raumlösungen.",
+    "Soluciones para paredes, techos y espacios."
+  ],
+  "Facade Renovations": [
+    "Fassadenrenovationen",
+    "Renovaciones de fachadas"
+  ],
+  "Protection and new radiance for your property.": [
+    "Schutz und neue Ausstrahlung für Ihre Immobilie.",
+    "Protección y una nueva imagen para su inmueble."
+  ],
+  "Service Packages": [
+    "Servicepakete",
+    "Paquetes de servicio"
+  ],
+  "Service packages & online booking": [
+    "Servicepakete & Online-Buchung",
+    "Paquetes de servicio y reserva en línea"
+  ],
+  "Choose a focused package for smaller jobs or reserve a preferred consultation time online.": [
+    "Wählen Sie ein passendes Paket für kleinere Arbeiten oder reservieren Sie online Ihren gewünschten Beratungstermin.",
+    "Elija un paquete específico para trabajos pequeños o reserve en línea la hora de consulta que prefiera."
+  ],
+  "Modern residential property maintained by Amigos Maler": [
+    "Von Amigos Maler gepflegte moderne Wohnimmobilie",
+    "Inmueble residencial moderno mantenido por Amigos Maler"
+  ],
+  "Book an appointment online": [
+    "Termin online buchen",
+    "Reservar una cita en línea"
+  ],
+  "Three working hours for minor repairs and touch-ups.": [
+    "Drei Arbeitsstunden für kleine Reparaturen und Ausbesserungen.",
+    "Tres horas de trabajo para pequeñas reparaciones y retoques."
+  ],
+  "On-site moisture inspection with documentation and recommendations.": [
+    "Feuchtigkeitsprüfung vor Ort mit Dokumentation und Empfehlungen.",
+    "Inspección de humedad in situ con documentación y recomendaciones."
+  ],
+  "A focused time package for selected painting work.": [
+    "Ein fokussiertes Zeitpaket für ausgewählte Malerarbeiten.",
+    "Un paquete de tiempo específico para trabajos de pintura seleccionados."
+  ],
+  "A clear renovation starting point based on floor area.": [
+    "Ein klarer Renovationsstart auf Basis der Bodenfläche.",
+    "Un punto de partida claro para la renovación según la superficie del suelo."
+  ],
+  "For smaller jobs, choose one of our four focused service packages or reserve your preferred consultation time online.": [
+    "Wählen Sie für kleinere Arbeiten eines unserer vier gezielten Servicepakete oder reservieren Sie online Ihren gewünschten Beratungstermin.",
+    "Para trabajos pequeños, elija uno de nuestros cuatro paquetes de servicio o reserve en línea la hora de consulta que prefiera."
+  ],
+  "View Service Packages": [
+    "Servicepakete ansehen",
+    "Ver paquetes de servicio"
+  ],
+  "Service package": [
+    "Servicepaket",
+    "Paquete de servicio"
+  ],
+  "Private clients · VAT included": [
+    "Privatkunden · inkl. MwSt.",
+    "Clientes particulares · IVA incluido"
+  ],
+  "Private and business clients · guide price": [
+    "Privat- und Geschäftskunden · Richtpreis",
+    "Clientes particulares y empresas · precio orientativo"
+  ],
+  "3 working hours · business net": [
+    "3 Arbeitsstunden · Gewerbe netto",
+    "3 horas de trabajo · empresas neto"
+  ],
+  "2 working hours on site · business net": [
+    "2 Arbeitsstunden vor Ort · Gewerbe netto",
+    "2 horas de trabajo in situ · empresas neto"
+  ],
+  "20 working hours · business net": [
+    "20 Arbeitsstunden · Gewerbe netto",
+    "20 horas de trabajo · empresas neto"
+  ],
+  "Drill holes and minor damage": [
+    "Bohrlöcher und kleine Schäden",
+    "Agujeros de taladro y daños menores"
+  ],
+  "Local paint touch-ups": [
+    "Lokale Farbausbesserungen",
+    "Retoques locales de pintura"
+  ],
+  "Standard small materials included": [
+    "Standard-Kleinmaterial inklusive",
+    "Material pequeño estándar incluido"
+  ],
+  "Small materials included; travel and paint charged separately.": [
+    "Kleinmaterial inklusive; Anfahrt und Farbe werden separat berechnet.",
+    "Material pequeño incluido; desplazamiento y pintura se cobran por separado."
+  ],
+  "Book now": [
+    "Jetzt buchen",
+    "Reservar ahora"
+  ],
+  "Visual and moisture inspection": [
+    "Sicht- und Feuchtigkeitscheck",
+    "Inspección visual y de humedad"
+  ],
+  "Documentation and recommendation": [
+    "Dokumentation und Empfehlung",
+    "Documentación y recomendación"
+  ],
+  "Remediation quoted separately after assessment": [
+    "Sanierung nach Befund separat offeriert",
+    "Saneamiento presupuestado por separado tras la evaluación"
+  ],
+  "Small materials included; travel and additional materials charged separately.": [
+    "Kleinmaterial inklusive; Anfahrt und zusätzliches Material werden separat berechnet.",
+    "Material pequeño incluido; desplazamiento y materiales adicionales se cobran por separado."
+  ],
+  "Ideal between tenants": [
+    "Ideal bei Mieterwechsel",
+    "Ideal entre cambios de inquilino"
+  ],
+  "Minor filling and painting work": [
+    "Kleine Spachtel- und Malerarbeiten",
+    "Pequeños trabajos de enlucido y pintura"
+  ],
+  "Painting of selected areas": [
+    "Anstrich ausgewählter Flächen",
+    "Pintura de superficies seleccionadas"
+  ],
+  "Not a complete repaint. Small materials included; travel and paint charged separately.": [
+    "Kein Komplettanstrich. Kleinmaterial inklusive; Anfahrt und Farbe werden separat berechnet.",
+    "No es un repintado completo. Material pequeño incluido; desplazamiento y pintura se cobran por separado."
+  ],
+  "Request an appointment": [
+    "Termin anfragen",
+    "Solicitar una cita"
+  ],
+  "from CHF 48.65": [
+    "ab CHF 48.65",
+    "desde CHF 48.65"
+  ],
+  "per m² floor area, incl. VAT": [
+    "pro m² Bodenfläche, inkl. MwSt.",
+    "por m² de superficie de suelo, IVA incluido"
+  ],
+  "Based on floor area": [
+    "Nach Bodenfläche",
+    "Según la superficie de suelo"
+  ],
+  "Walls and ceilings painted white": [
+    "Wände und Decken weiss gestrichen",
+    "Paredes y techos pintados de blanco"
+  ],
+  "Standard paint and covering included": [
+    "Standardfarbe und Abdecken inklusive",
+    "Pintura estándar y protección incluidos"
+  ],
+  "Minor touch-ups included": [
+    "Kleine Ausbesserungen inklusive",
+    "Pequeños retoques incluidos"
+  ],
+  "Standard materials included; special services and travel must be clarified in advance.": [
+    "Standardmaterial inklusive; Sonderleistungen und Anfahrt werden vorgängig geklärt.",
+    "Material estándar incluido; los servicios especiales y el desplazamiento deben aclararse previamente."
+  ],
+  "Request guide price": [
+    "Richtpreis anfragen",
+    "Solicitar precio orientativo"
+  ],
+  "Express Service price": [
+    "Preis Express Service",
+    "Precio de Express Service"
+  ],
+  "Mould Care price": [
+    "Preis Schimmel Care",
+    "Precio de Cuidado de moho"
+  ],
+  "Express Refresh price": [
+    "Preis Express Refresh",
+    "Precio de Express Refresh"
+  ],
+  "Express Renovation price": [
+    "Preis Express Renovation",
+    "Precio de Express Renovation"
+  ],
+  "Net: CHF 368.55": [
+    "Netto: CHF 368.55",
+    "Neto: CHF 368.55"
+  ],
+  "Business: CHF 395.40": [
+    "Gewerbe: CHF 395.40",
+    "Empresas: CHF 395.40"
+  ],
+  "Net: CHF 245.70": [
+    "Netto: CHF 245.70",
+    "Neto: CHF 245.70"
+  ],
+  "Business: CHF 263.60": [
+    "Gewerbe: CHF 263.60",
+    "Empresas: CHF 263.60"
+  ],
+  "Net: CHF 2’457.00": [
+    "Netto: CHF 2’457.00",
+    "Neto: CHF 2’457.00"
+  ],
+  "Business: CHF 2’636.00": [
+    "Gewerbe: CHF 2’636.00",
+    "Empresas: CHF 2’636.00"
+  ],
+  "Net: from CHF 45.00/m²": [
+    "Netto: ab CHF 45.00/m²",
+    "Neto: desde CHF 45.00/m²"
+  ],
+  "Online booking": [
+    "Online-Buchung",
+    "Reserva en línea"
+  ],
+  "Choose a time. We confirm the rest.": [
+    "Wählen Sie einen Termin. Wir bestätigen den Rest.",
+    "Elija una hora. Nosotros confirmamos el resto."
+  ],
+  "Choose a time.": [
+    "Wählen Sie einen Termin.",
+    "Elija una hora."
+  ],
+  "We confirm the rest.": [
+    "Wir bestätigen den Rest.",
+    "Nosotros confirmamos el resto."
+  ],
+  "Select a service package and your preferred appointment. Our team checks availability and confirms the appointment personally.": [
+    "Wählen Sie ein Servicepaket und Ihren Wunschtermin. Unser Team prüft die Verfügbarkeit und bestätigt den Termin persönlich.",
+    "Seleccione un paquete de servicio y la cita que prefiera. Nuestro equipo comprobará la disponibilidad y confirmará la cita personalmente."
+  ],
+  "No online payment": [
+    "Keine Online-Zahlung",
+    "Sin pago en línea"
+  ],
+  "Personal confirmation": [
+    "Persönliche Bestätigung",
+    "Confirmación personal"
+  ],
+  "Times shown for Switzerland": [
+    "Zeiten für die Schweiz",
+    "Horarios de Suiza"
+  ],
+  "Appointment request": [
+    "Terminanfrage",
+    "Solicitud de cita"
+  ],
+  "Choose a service package": [
+    "Servicepaket wählen",
+    "Elija un paquete de servicio"
+  ],
+  "3 working hours": [
+    "3 Arbeitsstunden",
+    "3 horas de trabajo"
+  ],
+  "2 working hours on site": [
+    "2 Arbeitsstunden vor Ort",
+    "2 horas de trabajo in situ"
+  ],
+  "20 working hours": [
+    "20 Arbeitsstunden",
+    "20 horas de trabajo"
+  ],
+  "Preferred date": [
+    "Wunschdatum",
+    "Fecha preferida"
+  ],
+  "Preferred time": [
+    "Wunschzeit",
+    "Hora preferida"
+  ],
+  "Select a time": [
+    "Zeit wählen",
+    "Seleccione una hora"
+  ],
+  "Additional notes (optional)": [
+    "Zusätzliche Angaben (optional)",
+    "Notas adicionales (opcional)"
+  ],
+  "Briefly describe the work or access details.": [
+    "Beschreiben Sie kurz die Arbeiten oder Zugangshinweise.",
+    "Describa brevemente el trabajo o los detalles de acceso."
+  ],
+  "Times are in Switzerland. Your appointment is confirmed personally by our team.": [
+    "Die Zeiten gelten für die Schweiz. Unser Team bestätigt Ihren Termin persönlich.",
+    "Los horarios corresponden a Suiza. Nuestro equipo confirmará su cita personalmente."
+  ],
+  "Please complete all required booking details.": [
+    "Bitte füllen Sie alle erforderlichen Buchungsangaben aus.",
+    "Complete todos los datos obligatorios de la reserva."
+  ],
+  "Sending your appointment request…": [
+    "Ihre Terminanfrage wird gesendet …",
+    "Enviando su solicitud de cita…"
+  ],
+  "Unable to send your appointment request right now.": [
+    "Ihre Terminanfrage konnte gerade nicht gesendet werden.",
+    "No se puede enviar su solicitud de cita en este momento."
+  ],
+  "Send appointment request": [
+    "Terminanfrage senden",
+    "Enviar solicitud de cita"
+  ],
+  "Sending…": [
+    "Wird gesendet …",
+    "Enviando…"
+  ],
+  "Request received": [
+    "Anfrage erhalten",
+    "Solicitud recibida"
+  ],
+  "Your preferred appointment has been sent.": [
+    "Ihr Wunschtermin wurde übermittelt.",
+    "Su cita preferida ha sido enviada."
+  ],
+  "Live support": ["Live-Unterstützung", "Soporte en vivo"],
+  "Close chat": ["Chat schliessen", "Cerrar chat"],
+  "Open chat": ["Chat öffnen", "Abrir chat"],
+  "Send message": ["Nachricht senden", "Enviar mensaje"],
+  "Type a message...": ["Nachricht eingeben …", "Escribe un mensaje..."],
+  "Chat with": ["Chatten mit", "Chatea con"],
+  "Hello, welcome to Amigos Maler. Send us a message and our team will reply here live.": ["Hallo und willkommen bei Amigos Maler. Schreiben Sie uns – unser Team antwortet Ihnen hier im Live-Chat.", "Hola, bienvenido a Amigos Maler. Escríbenos y nuestro equipo te responderá aquí en directo."],
+  "Live chat is temporarily closed. Please use WhatsApp or the enquiry form and we will get back to you.": ["Der Live-Chat ist vorübergehend geschlossen. Bitte nutzen Sie WhatsApp oder das Anfrageformular; wir melden uns bei Ihnen.", "El chat en vivo está cerrado temporalmente. Utiliza WhatsApp o el formulario de consulta y nos pondremos en contacto contigo."],
+  "Our team will check availability and confirm the appointment personally.": [
+    "Unser Team prüft die Verfügbarkeit und bestätigt den Termin persönlich.",
+    "Nuestro equipo comprobará la disponibilidad y confirmará la cita personalmente."
+  ],
+  "Preferred appointment": [
+    "Wunschtermin",
+    "Cita preferida"
+  ],
+  "Book another appointment": [
+    "Weiteren Termin buchen",
+    "Reservar otra cita"
   ]
 };
 for (const [source, [de, es]] of Object.entries(auditTranslations)) { messages.de[source] = de; messages.es[source] = es; }
@@ -3893,12 +4481,12 @@ for (const key of keys) {
 export function translateMessage(value, locale) {
   const findSource = (text) => keys.has(text) ? text : messageSources.get(normalizeMessage(text));
   const normalizedValue = normalizeMessage(value);
-  const source = findSource(value) || value;
-  if (source === value && normalizedValue.includes(" · ")) {
+  const source = findSource(value);
+  if (!source && normalizedValue.includes(" · ")) {
     return value.trim().split(/\s+·\s+/).map((part) => {
       const partSource = findSource(part);
       return messages[locale]?.[partSource] || part;
     }).join(" · ");
   }
-  return messages[locale]?.[source] || source;
+  return messages[locale]?.[source] || source || value;
 }

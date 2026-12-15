@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
+import { useLanguage } from "@/components/LanguageProvider";
 
 const POLL_INTERVAL_MS = 2500;
 const LIVE_CHAT_ENABLED = process.env.NEXT_PUBLIC_LIVE_CHAT_ENABLED === "true";
@@ -16,6 +17,7 @@ function messageClassName(message) {
 
 export default function LiveChatWidget() {
   const pathname = usePathname();
+  const { t } = useLanguage();
   const isProjectsChat = pathname === "/projects";
   const channel = isProjectsChat ? "PROJECTS" : "MAIN";
   const chatEndpoint = `/api/chat/messages?channel=${channel}`;
@@ -132,11 +134,11 @@ export default function LiveChatWidget() {
             <div>
               <h4>{assistantName}</h4>
               <span className="chatbot-status">
-                <i className="chatbot-dot"></i> Live support
+                <i className="chatbot-dot"></i> {t("Live support")}
               </span>
             </div>
           </div>
-          <button className="chatbot-close" type="button" onClick={() => setOpen(false)} aria-label="Close chat">
+          <button className="chatbot-close" type="button" onClick={() => setOpen(false)} aria-label={t("Close chat")}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
             </svg>
@@ -149,13 +151,13 @@ export default function LiveChatWidget() {
               {message.senderType !== "VISITOR" && (
                 <img src={chatbotAvatar} alt="" className="chatbot-msg-avatar" />
               )}
-              <div className="chatbot-bubble">{message.body}</div>
+              <div className="chatbot-bubble">{message.senderType === "VISITOR" ? message.body : t(message.body)}</div>
             </div>
           ))}
           {error && (
             <div className="chatbot-message bot">
               <img src={chatbotAvatar} alt="" className="chatbot-msg-avatar" />
-              <div className="chatbot-bubble">{error}</div>
+              <div className="chatbot-bubble">{t(error)}</div>
             </div>
           )}
         </div>
@@ -165,13 +167,13 @@ export default function LiveChatWidget() {
             <input
               type="text"
               id="chatbotInput"
-              placeholder="Type a message..."
+              placeholder={t("Type a message...")}
               autoComplete="off"
               maxLength={1200}
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
             />
-            <button className="chatbot-send" type="submit" aria-label="Send message" disabled={sending}>
+            <button className="chatbot-send" type="submit" aria-label={t("Send message")} disabled={sending}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path
                   d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"
@@ -190,12 +192,12 @@ export default function LiveChatWidget() {
         className="chatbot-toggle"
         type="button"
         id="chatbotToggle"
-        aria-label={open ? "Close chat" : "Open chat"}
+        aria-label={t(open ? "Close chat" : "Open chat")}
         aria-expanded={open}
         onClick={() => setOpen((currentOpen) => !currentOpen)}
       >
-        <img src={chatbotAvatar} alt={`Chat with ${assistantName}`} className="chatbot-toggle-img" />
-        <span className="chatbot-badge" title="Chat with us">
+        <img src={chatbotAvatar} alt={`${t("Chat with")} ${assistantName}`} className="chatbot-toggle-img" />
+        <span className="chatbot-badge" title={t("Chat with us")}>
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" fill="currentColor" />
           </svg>

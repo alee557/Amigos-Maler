@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import styles from "./PropertyValuePreservation.module.css";
+import { useLanguage } from "@/components/LanguageProvider";
 
 function Arrow() {
   return <span className={styles.arrowCircle} aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 5l7 7-7 7" /></svg></span>;
@@ -23,15 +24,16 @@ function ActionLink({ children, variant = "gradient", id, href = "#contact" }) {
 }
 
 function HeroSection() {
+  const { t } = useLanguage();
   return (
     <section className={`${styles.hero} ${styles.section}`} data-hero>
       <div className={styles.heroCopy}>
-        <p className={styles.eyebrow}>IMMOBILIENPFLEGE</p>
-        <h1>Werterhalt <span>für Ihr Zuhause.</span></h1>
-        <p className={styles.lead}>Schön. Gepflegt. Langfristig wertvoll. Regelmässige Kontrollen, professionelle Ausbesserungen und individuelle Betreuung für Hausbesitzer und Eigentümer.</p>
-        <ActionLink>Jetzt Paket entdecken</ActionLink>
+        <p className={styles.eyebrow}>{t("IMMOBILIENPFLEGE")}</p>
+        <h1>{t("Werterhalt")} <span>{t("für Ihr Zuhause.")}</span></h1>
+        <p className={styles.lead}>{t("Schön. Gepflegt. Langfristig wertvoll. Regelmässige Kontrollen, professionelle Ausbesserungen und individuelle Betreuung für Hausbesitzer und Eigentümer.")}</p>
+        <ActionLink>{t("Jetzt Paket entdecken")}</ActionLink>
       </div>
-      <img className={styles.imagePlaceholder} src="/assets/property-value-home.webp" alt="Gepflegtes, hochwertiges Wohnhaus" />
+      <img className={styles.imagePlaceholder} src="/assets/property-value-home.webp" alt={t("Gepflegtes, hochwertiges Wohnhaus")} />
     </section>
   );
 }
@@ -44,18 +46,19 @@ const approachItems = [
 ];
 
 function ApproachSection() {
+  const { t } = useLanguage();
   return (
     <section className={`${styles.approach} ${styles.section}`}>
       <div className={styles.sectionIntro}>
-        <p className={styles.eyebrow}>UNSER ANSATZ</p>
-        <h2>Kleine Massnahmen. Grosser Werterhalt.</h2>
+        <p className={styles.eyebrow}>{t("UNSER ANSATZ")}</p>
+        <h2>{t("Kleine Massnahmen. Grosser Werterhalt.")}</h2>
       </div>
       <div className={styles.approachGrid}>
         {approachItems.map(([icon, title, text]) => (
           <article className={styles.approachItem} key={title}>
             <LineIcon type={icon} />
-            <h3>{title}</h3>
-            <p>{text}</p>
+            <h3>{t(title)}</h3>
+            <p>{t(text)}</p>
           </article>
         ))}
       </div>
@@ -73,25 +76,26 @@ const propertyAreas = [
 
 function PropertyCheckSection() {
   const [activeArea, setActiveArea] = useState(0);
+  const { t } = useLanguage();
   const [title, text, key] = propertyAreas[activeArea];
 
   return (
     <section className={`${styles.propertyCheck} ${styles.section}`}>
       <div className={styles.checkHeader}>
-        <div><p className={styles.checkEyebrow}>PROPERTY CHECK</p><h2>Look closer. Maintain smarter.</h2></div>
-        <p>Different parts of a property require different forms of attention. Explore the areas we can assess and maintain.</p>
+        <div><p className={styles.checkEyebrow}>{t("PROPERTY CHECK")}</p><h2>{t("Look closer. Maintain smarter.")}</h2></div>
+        <p>{t("Different parts of a property require different forms of attention. Explore the areas we can assess and maintain.")}</p>
       </div>
       <div className={styles.checkStage}>
         <div className={styles.checkImage}>
-          <img src="/assets/external/property-value-preservation/photo-1600585154340-be6161a56a0c-w1400-q85.webp" alt="Contemporary property for inspection and maintenance" />
-          {propertyAreas.map(([area, , areaKey], index) => <button key={area} type="button" className={`${styles.hotspot} ${styles[`hotspot${areaKey}`]} ${index === activeArea ? styles.hotspotActive : ""}`} onClick={() => setActiveArea(index)}><span />{area}</button>)}
+          <img src="/assets/external/property-value-preservation/photo-1600585154340-be6161a56a0c-w1400-q85.webp" alt={t("Contemporary property for inspection and maintenance")} />
+          {propertyAreas.map(([area, , areaKey], index) => <button key={area} type="button" className={`${styles.hotspot} ${styles[`hotspot${areaKey}`]} ${index === activeArea ? styles.hotspotActive : ""}`} onClick={() => setActiveArea(index)}><span />{t(area)}</button>)}
         </div>
         <div className={styles.mobileAreas} aria-label="Property areas">
-          {propertyAreas.map(([area], index) => <button key={area} type="button" className={index === activeArea ? styles.mobileAreaActive : ""} onClick={() => setActiveArea(index)}><span />{area}</button>)}
+          {propertyAreas.map(([area], index) => <button key={area} type="button" className={index === activeArea ? styles.mobileAreaActive : ""} onClick={() => setActiveArea(index)}><span />{t(area)}</button>)}
         </div>
         <aside className={styles.checkInfo}>
-          <div className={styles.checkTop}><span>SELECT AN AREA</span><span>0{activeArea + 1} / 05</span></div>
-          <div className={styles.checkCopy}><small>0{activeArea + 1} / 05</small><h3 id="propertyAreaHeading">{title}</h3><p>{text}</p></div>
+          <div className={styles.checkTop}><span>{t("SELECT AN AREA")}</span><span>0{activeArea + 1} / 05</span></div>
+          <div className={styles.checkCopy}><small>0{activeArea + 1} / 05</small><h3 id="propertyAreaHeading">{t(title)}</h3><p>{t(text)}</p></div>
         </aside>
       </div>
     </section>
@@ -105,22 +109,23 @@ const audienceItems = [
 ];
 
 function AudienceSection() {
+  const { t } = useLanguage();
   return (
     <section className={`${styles.audience} ${styles.section}`}>
       <div className={styles.audienceHeader}>
-        <p className={styles.eyebrow}>FOR WHOM</p>
-        <h2>Property care for different<br />perspectives.</h2>
+        <p className={styles.eyebrow}>{t("FOR WHOM")}</p>
+        <h2>{t("Property care for different")}<br />{t("perspectives.")}</h2>
       </div>
       <div className={styles.audienceGrid}>
         {audienceItems.map(([label, title, text, image], index) => (
           <article className={styles.audienceCard} key={title}>
-            <img src={image} alt={`${title} property care`} />
+            <img src={image} alt={`${t(title)} ${t("Property Care")}`} />
             <span className={styles.audienceNumber}>0{index + 1}</span>
             <div className={styles.audienceOverlay} />
             <div className={styles.audienceContent}>
-              <span>{label}</span>
-              <h3>{title}</h3>
-              <p>{text}</p>
+              <span>{t(label)}</span>
+              <h3>{t(title)}</h3>
+              <p>{t(text)}</p>
             </div>
           </article>
         ))}
@@ -136,11 +141,12 @@ const homePlans = [
 ];
 
 function PlanCard({ plan }) {
+  const { t } = useLanguage();
   return (
     <article id={plan.id} className={`${styles.planCard} ${plan.featured ? styles.featured : ""}`}>
       <div className={styles.planVisual}>
-        <img src={plan.image} alt={plan.imageAlt} loading="lazy" decoding="async" />
-        {plan.badge && <span className={styles.badge}>{plan.badge}</span>}
+        <img src={plan.image} alt={t(plan.imageAlt)} loading="lazy" decoding="async" />
+        {plan.badge && <span className={styles.badge}>{t(plan.badge)}</span>}
       </div>
       <div className={styles.planBody}>
         <div className={styles.planTop}>
@@ -148,23 +154,24 @@ function PlanCard({ plan }) {
           <p className={styles.price} aria-label={`CHF ${plan.amount} pro Monat`}>
             <span>CHF</span>
             <strong>{plan.amount}</strong>
-            <small>/Monat</small>
+            <small>{t("/Monat")}</small>
           </p>
         </div>
         <div className={styles.planRule} aria-hidden="true" />
-        <ul>{plan.features.map((feature) => <li key={feature}>{feature}</li>)}</ul>
-      <ActionLink id={plan.actionId} href={`/contact?care=${plan.id}#contact-form`} variant={plan.featured ? "gradient" : "outline"}>{plan.actionLabel}</ActionLink>
+        <ul>{plan.features.map((feature) => <li key={feature}>{t(feature)}</li>)}</ul>
+      <ActionLink id={plan.actionId} href={`/bestellen?plan=${plan.id}`} variant={plan.featured ? "gradient" : "outline"}>{t(plan.actionLabel)}</ActionLink>
       </div>
     </article>
   );
 }
 
 export function HomeCarePricing({ embedded = false }) {
+  const { t } = useLanguage();
   const section = (
     <section className={`${styles.pricingSection} ${styles.section}`} id="plans">
       <div className={styles.pricingHeader}>
-        <div><p className={styles.eyebrow}>HOME CARE</p><h2><span>Für Ihr Zuhause.</span></h2></div>
-        <p>Unsere Home Care Pakete bieten Ihnen die richtige Lösung – abgestimmt auf Ihre Immobilie und Ihre Bedürfnisse. Drei Pakete. Ein Ziel: Langfristiger Werterhalt.</p>
+        <div><p className={styles.eyebrow}>{t("HOME CARE")}</p><h2><span>{t("Für Ihr Zuhause.")}</span></h2></div>
+        <p>{t("Unsere Home Care Pakete bieten Ihnen die richtige Lösung – abgestimmt auf Ihre Immobilie und Ihre Bedürfnisse. Drei Pakete. Ein Ziel: Langfristiger Werterhalt.")}</p>
       </div>
       <div className={styles.planGrid}>{homePlans.map((plan) => <PlanCard key={plan.title} plan={plan} />)}</div>
     </section>
@@ -178,12 +185,13 @@ const businessPlans = [
 ];
 
 function BusinessCarePricing() {
+  const { t } = useLanguage();
   return (
     <section id="business-care" className={`${styles.business} ${styles.section}`}>
       <div className={styles.businessHeader}>
-        <p className={styles.eyebrow}>BUSINESS CARE</p>
-        <h2>Professionelle Unterhaltlösungen <span>für Verwaltungen.</span></h2>
-        <p>Planbar. Effizient. Langfristig wirtschaftlich.</p>
+        <p className={styles.eyebrow}>{t("BUSINESS CARE")}</p>
+        <h2>{t("Professionelle Unterhaltlösungen")} <span>{t("für Verwaltungen.")}</span></h2>
+        <p>{t("Planbar. Effizient. Langfristig wirtschaftlich.")}</p>
       </div>
       <div className={styles.businessGrid}>
         {businessPlans.map((plan) => (
@@ -192,11 +200,11 @@ function BusinessCarePricing() {
               <img src={plan.image} alt={plan.imageAlt} loading="lazy" decoding="async" />
             </div>
             <p className={styles.cardKicker}>{plan.title}</p>
-            <p className={styles.cardSubtitle}>{plan.subtitle}</p>
-            <strong className={styles.price}>{plan.price}</strong>
-            <p className={styles.cardNote}>{plan.note}</p>
-            <ul>{plan.features.map((feature) => <li key={feature}>{feature}</li>)}</ul>
-            <ActionLink href={`/contact?care=${plan.id}#contact-form`} variant={plan.featured ? "gradient" : "outline"}>{plan.featured ? "Partner werden" : "Auftrag anfragen"}</ActionLink>
+            <p className={styles.cardSubtitle}>{t(plan.subtitle)}</p>
+            <strong className={styles.businessPrice}>{t(plan.price)}</strong>
+            <p className={styles.cardNote}>{t(plan.note)}</p>
+            <ul>{plan.features.map((feature) => <li key={feature}>{t(feature)}</li>)}</ul>
+            <ActionLink href={plan.id === "business-partner" ? `/bestellen?plan=${plan.id}` : `/contact?care=${plan.id}#contact-form`} variant={plan.featured ? "gradient" : "outline"}>{t(plan.featured ? "Partner werden" : "Auftrag anfragen")}</ActionLink>
           </article>
         ))}
       </div>
@@ -205,6 +213,7 @@ function BusinessCarePricing() {
 }
 
 function FinalCTA() {
+  const { t } = useLanguage();
   return (
     <section className={`${styles.finalCta} ${styles.section}`} id="contact">
       <div className={styles.finalCtaBgWrapper} aria-hidden="true">
@@ -216,15 +225,15 @@ function FinalCTA() {
         <div className={styles.finalCtaOverlay} />
       </div>
       <div className={styles.finalCopy}>
-        <p className={styles.finalKicker}>AMIGOS MALER GMBH · OLTEN · SWITZERLAND</p>
-        <h2>Your property deserves a<br />solution that lasts.</h2>
-        <p>Whether it is maintenance, renovation, facade work or long-term property value preservation — we provide personal advice and develop the right approach for your property.</p>
+        <p className={styles.finalKicker}>{t("AMIGOS MALER GMBH · OLTEN · SWITZERLAND")}</p>
+        <h2>{t("Your property deserves a")}<br />{t("solution that lasts.")}</h2>
+        <p>{t("Whether it is maintenance, renovation, facade work or long-term property value preservation — we provide personal advice and develop the right approach for your property.")}</p>
         <div className={styles.finalActions}>
-          <ActionLink>Discuss Property Value</ActionLink>
-          <ActionLink>Request a Free Consultation</ActionLink>
-          <ActionLink href="/contact#contact-form">Frequently Asked Questions</ActionLink>
+          <ActionLink>{t("Discuss Property Value")}</ActionLink>
+          <ActionLink>{t("Request a Free Consultation")}</ActionLink>
+          <ActionLink href="/contact#contact-form">{t("Frequently Asked Questions")}</ActionLink>
         </div>
-        <div className={styles.finalMeta}><span>AMIGOS MALER GMBH</span><span>OLTEN · SWITZERLAND</span><span>PROPERTY VALUE PRESERVATION</span></div>
+        <div className={styles.finalMeta}><span>AMIGOS MALER GMBH</span><span>{t("OLTEN · SWITZERLAND")}</span><span>{t("PROPERTY VALUE PRESERVATION")}</span></div>
       </div>
     </section>
   );

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import PortalShell from "@/components/customer/PortalShell";
+import PortalStatIcon from "@/components/customer/PortalStatIcon";
 import StatusBadge from "@/components/customer/StatusBadge";
 import { getCurrentCustomerPortalData } from "@/lib/currentCustomer";
 import styles from "@/components/customer/Portal.module.css";
@@ -24,11 +25,12 @@ export default async function CustomerDashboardPage() {
       activePath="/customer/dashboard"
       customerProfile={customerProfile}
     >
-      <Link href="/customer/partner">Partner portal</Link>
+      <Link className={styles.secondaryLink} href="/customer/partner">Open partner portal</Link>
       <section className={styles.grid} aria-label="Account summary">
         {portalStats.map((stat) => (
           <article className={styles.card} key={stat.label}>
-            <span>{stat.label}</span>
+            <span className={styles.cardLabel}>{stat.label}</span>
+            <div className={styles.cardIcon}><PortalStatIcon name={stat.icon} /></div>
             <strong>{stat.value}</strong>
             <p>{stat.detail}</p>
           </article>

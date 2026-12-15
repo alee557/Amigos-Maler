@@ -103,16 +103,24 @@
   flex: 0 0 auto;
   width: 42px;
   height: 42px;
-  display: inline-grid;
-  place-items: center;
+  box-sizing: border-box;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
   border-radius: 50%;
   background: var(--am-navy);
   color: var(--am-ochre);
+  font-size: 15px !important;
   font-weight: 950;
+  letter-spacing: 0 !important;
+  line-height: 1 !important;
+  text-align: center;
+  text-transform: uppercase;
   box-shadow: inset 0 0 0 2px rgba(183, 137, 61, .34);
 }
 
-.accountCard span,
+.accountCard > div > span,
 .eyebrow {
   display: block;
   color: var(--am-ochre);
@@ -214,18 +222,38 @@
   overflow: hidden;
 }
 
-.card::after {
-  content: "";
+.cardIcon {
   position: absolute;
   right: 18px;
   top: 18px;
-  width: 34px;
-  height: 34px;
-  border-radius: 12px;
-  background: rgba(46, 111, 104, .14);
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 1px solid rgba(230, 36, 83, .16);
+  border-radius: 50%;
+  background: rgba(255, 253, 248, .86);
+  color: #d62858;
+  box-shadow: 0 8px 20px rgba(16, 34, 56, .08);
 }
 
-.card span {
+.cardIcon > span {
+  display: grid;
+  width: 21px;
+  height: 21px;
+  place-items: center;
+  color: inherit !important;
+}
+
+.cardIcon svg {
+  display: block;
+  width: 21px;
+  height: 21px;
+}
+
+.cardLabel {
+  display: block;
+  padding-right: 52px;
   color: var(--am-text);
   font-size: 13px;
   font-weight: 900;
@@ -475,6 +503,14 @@
   font-weight: 800;
 }
 
+.success {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #E3F5EB;
+  color: #17653B;
+  font-weight: 800;
+}
+
 .authSwitch {
   margin: 0 42px 38px !important;
   color: var(--am-text);
@@ -593,8 +629,8 @@
 }
 
 .eyebrow,
-.accountCard span,
-.card span {
+.accountCard > div > span,
+.cardLabel {
   color: var(--logo-pink);
 }
 
@@ -609,10 +645,6 @@
 .logoutButton {
   background: var(--am-navy);
   color: #fff;
-}
-
-.card::after {
-  background: var(--logo-gradient);
 }
 
 .nav a:hover,
@@ -633,4 +665,19 @@
   100% {
     background-position: 0% 50%;
   }
+}
+
+.secondaryLink {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  margin-bottom: 14px;
+  padding: 8px 13px;
+  border: 1px solid var(--am-line);
+  border-radius: 9px;
+  background: rgba(255, 253, 248, .9);
+  color: var(--am-navy);
+  font-size: 13px;
+  font-weight: 850;
+  text-decoration: none;
 }

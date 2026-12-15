@@ -1,4 +1,6 @@
+import Link from "next/link";
 import AdminShell from "@/components/admin/AdminShell";
+import AdminRequestSummary from "@/components/admin/AdminRequestSummary";
 import { getAdminCrmData } from "@/lib/adminStore";
 import { getCurrentAdmin } from "@/lib/currentAdmin";
 import styles from "@/components/admin/Admin.module.css";
@@ -51,6 +53,11 @@ export default async function AdminCrmPage() {
         </div>
       </section>
 
+      <nav className={styles.crmToolbar} aria-label="CRM shortcuts">
+        <div><strong>Pipeline workspace</strong><span>Move from request to completed work with the full customer context.</span></div>
+        <div><Link href="/admin/enquiries">Review enquiries</Link><Link href="/admin/appointments">Plan appointments</Link><Link href="/admin/orders">Subscription orders</Link></div>
+      </nav>
+
       <section className={styles.stageStrip} aria-label="Pipeline stage summary">
         {stageMetrics.map((stage) => (
           <div className={styles.stageMetric} key={stage.key}>
@@ -93,16 +100,17 @@ export default async function AdminCrmPage() {
                 <td className={styles.customerCell}>{project.customerName || "Unassigned lead"}</td>
                 <td className={styles.serviceCell}>{readableList(project.service)}</td>
                 <td>
-                  <span className={styles.stagePill}>{project.stageLabel}</span>
+                  <span className={styles.stagePill} data-stage={project.stage}>{project.stageLabel}</span>
                 </td>
                 <td className={styles.workflowCell}>{project.workflow || "Review"}</td>
                 <td className={styles.estimateCell}>{project.estimateRange}</td>
                 <td className={styles.priorityCell}>{project.priority}</td>
                 <td className={styles.photoCell}>{project.photoCount}</td>
-                <td className={styles.messageCell}>{project.message || "No project notes yet."}</td>
+                <td className={styles.messageCell}><AdminRequestSummary request={project} compact />{project.message && !project.metadata?.bookingPackage && !project.message.startsWith("Online booking request") && <details className={styles.requestDetails}><summary>View full request</summary><p>{project.message}</p></details>}</td>
                 <td className={styles.dateCell}>{project.created}</td>
               </tr>
             ))}
+            {!projects.length && <tr><td colSpan="10"><div className={styles.emptyState}><strong>No projects in the pipeline</strong><p>New enquiries and calculator submissions will appear here automatically.</p></div></td></tr>}
           </tbody>
         </table>
       </section>

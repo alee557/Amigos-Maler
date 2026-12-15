@@ -1,94 +1,123 @@
+"use client";
+
 import Image from "next/image";
-import Link from "next/link";
+import { useLanguage } from "@/components/LanguageProvider";
 import styles from "./HomePropertyPlans.module.css";
 
 const plans = [
   {
-    name: "Basic Home Care",
+    name: "Express Service",
+    tagline: "Small jobs. Big impact.",
     image: "/assets/plans/home-care-basic.png",
-    imageAlt: "Contemporary apartment property",
+    imageAlt: "Well-maintained modern residential property",
+    href: "/services#express-service",
+    lead: "3 working hours",
     features: [
-      "Annual property inspection",
-      "Small repairs",
-      "Prioritized recommendations",
-      "Personal documentation",
+      "Drill holes and minor damage",
+      "Local paint touch-ups",
+      "Standard small materials included",
     ],
+    note: "For minor repairs.",
   },
   {
-    name: "Plus Home Care",
-    image: "/assets/plans/home-care-plus-clean.png",
-    imageAlt: "Modern family villa with a landscaped garden",
-    popular: true,
+    name: "Mould Care",
+    tagline: "Spot moisture early.",
+    image: "/assets/schadensservice-hero.webp",
+    imageAlt: "Moisture and mould damage on a property",
+    href: "/schadensservice#mould-care",
+    lead: "2 working hours on site",
     features: [
-      "Semi-annual property inspection",
-      "Small repairs included",
-      "Seasonal maintenance work",
-      "Prioritized recommendations",
-      "Personal support",
+      "Visual and moisture inspection",
+      "Documentation and recommendation",
+      "Remediation quoted separately after assessment",
     ],
+    note: "No flat-rate remediation.",
   },
   {
-    name: "Premium Home Care",
+    name: "Express Refresh",
+    tagline: "Targeted refresh.",
     image: "/assets/plans/home-care-premium.png",
-    imageAlt: "Luxury villa at dusk",
+    imageAlt: "Modern house at dusk",
+    href: "/interior-painting#express-refresh",
+    lead: "20 working hours",
     features: [
-      "Monthly property inspection",
-      "Repairs and maintenance",
-      "Early detection of damage",
-      "Individual maintenance plan",
-      "Direct contact person",
+      "Ideal between tenants",
+      "Minor filling and painting work",
+      "Painting of selected areas",
     ],
+    note: "Time package, not a complete repaint.",
+  },
+  {
+    name: "Express Renovation",
+    tagline: "Give your home a fresh new look.",
+    image: "/assets/plans/home-care-basic.png",
+    imageAlt: "Bright modernised residential property",
+    href: "/appartment-renovation#express-renovation",
+    lead: "Based on floor area",
+    features: [
+      "Walls and ceilings painted white",
+      "Standard paint and covering included",
+      "Minor touch-ups included",
+    ],
+    note: "Guide price, followed by a fixed quote.",
   },
 ];
 
 export default function HomePropertyPlans() {
+  const { t } = useLanguage();
+
   return (
-    <section className={styles.section} id="plans" aria-labelledby="home-care-plans-title">
+    <section className={styles.section} id="servicepakete" aria-labelledby="service-packages-title">
       <div className={styles.inner}>
         <header className={styles.header}>
-          <h2 id="home-care-plans-title">
-            Your property care program, structured for every level of ownership.
-          </h2>
-          <p>
-            Choose the level of monitoring, planning and response that fits your
-            home, villa or managed portfolio.
-          </p>
+          <p className={styles.eyebrow}>{t("Amigos Service")}</p>
+          <h2 id="service-packages-title">{t("Small jobs. Big impact.")}</h2>
+          <p>{t("Four service packages. One contact person. Simply enquire.")}</p>
         </header>
 
         <div className={styles.grid}>
           {plans.map((plan) => (
             <article
-              className={`${styles.card} ${plan.popular ? styles.featured : ""}`}
+              className={styles.card}
               key={plan.name}
             >
               <div className={styles.imageWrap}>
                 <Image
                   className={styles.image}
                   src={plan.image}
-                  alt={plan.imageAlt}
+                  alt={t(plan.imageAlt)}
                   width={510}
                   height={214}
                   sizes="(max-width: 760px) calc(100vw - 32px), (max-width: 1120px) 48vw, 32vw"
                 />
-                {plan.popular && <span className={styles.popularBadge}>Most popular</span>}
               </div>
 
               <div className={styles.content}>
-                <h3>{plan.name}</h3>
+                <h3>{t(plan.name)}</h3>
+                <p className={styles.tagline}>{t(plan.tagline)}</p>
                 <div className={styles.rule} aria-hidden="true" />
+
+                <strong className={styles.lead}>{t(plan.lead)}</strong>
 
                 <ul className={styles.features}>
                   {plan.features.map((feature) => (
                     <li key={feature}>
                       <span className={styles.check} aria-hidden="true">✓</span>
-                      <span>{feature}</span>
+                      <span>{t(feature)}</span>
                     </li>
                   ))}
                 </ul>
 
-                <Link className={styles.cta} href="/property-value-preservation#plans">
-                  Get the package
-                </Link>
+                <p className={styles.note}>{t(plan.note)}</p>
+
+                <a className={styles.cta} href={plan.href}>
+                  <span className={styles.ctaIcon} aria-hidden="true">
+                    <svg viewBox="0 0 24 24" focusable="false">
+                      <path d="M5 12h14M13 6l6 6-6 6" />
+                    </svg>
+                  </span>
+                  <span>{t("Discover now")}</span>
+                </a>
               </div>
             </article>
           ))}

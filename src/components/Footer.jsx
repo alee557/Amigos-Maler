@@ -4,9 +4,11 @@ import { whatsapp, facebook, instagram } from "@/lib/publicLinks";
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import LiveChatWidget from "@/components/chat/LiveChatWidget";
+import { useLanguage } from "@/components/LanguageProvider";
 
 export default function Footer() {
   const pathname = usePathname();
+  const { t } = useLanguage();
 
   useEffect(() => {
     const button = document.getElementById("scrollTopBtn");
@@ -33,10 +35,7 @@ export default function Footer() {
             <a href="/" className="footer-logo" aria-label="Amigos Maler home">
               <img src="/New-Logo.webp" alt="Amigos Maler" />
             </a>
-            <p>
-              Premium painting, renovation and property value preservation for homes, buildings and real estate assets
-              in Olten and surrounding areas.
-            </p>
+            <p>{t("Premium painting, renovation and property value preservation for homes, buildings and real estate assets in Olten and surrounding areas.")}</p>
             <div className="footer-quick-contact">
               <span>Industriestrasse 14, 4600 Olten</span>
               <span className="footer-sep">·</span>
@@ -63,46 +62,46 @@ export default function Footer() {
                 </svg>
               </a>}
             </div>
-            <p className="footer-mobile-copyright">© 2026 Amigos Maler GmbH. All rights reserved.</p>
+            <p className="footer-mobile-copyright">{t("© 2026 Amigos Maler GmbH. All rights reserved.")}</p>
           </div>
 
           <div className="footer-column footer-accordion" aria-label="Footer navigation">
-            <h4>Navigation</h4>
+            <h4>{t("Navigation")}</h4>
             <div className="footer-accordion-content">
-              <a href="/">Home</a>
-              <a href="/about">About Us</a>
-              <a href="/services">Services</a>
-              <a href="/schadensservice">Claims and Services</a>
-              <a href="/property-value-preservation">Werterhalt</a>
+              <a href="/">{t("Home")}</a>
+              <a href="/about">{t("About Us")}</a>
+              <a href="/services">{t("Services")}</a>
+              <a href="/schadensservice">{t("Claims and Services")}</a>
+              <a href="/property-value-preservation">{t("Werterhalt")}</a>
               <a href="/projects">Amigos Immo</a>
-              <a href="/partners">Become a Partner</a>
-              <a href="/contact">Contact</a>
+              <a href="/partners">{t("Become a Partner")}</a>
+              <a href="/contact">{t("Contact")}</a>
             </div>
           </div>
 
           <div className="footer-column footer-accordion" aria-label="Footer services">
-            <h4>Services</h4>
+            <h4>{t("Services")}</h4>
             <div className="footer-accordion-content">
-              <a href="/interior-painting">Interior Painting</a>
-              <a href="/exterior-painting">Exterior Painting</a>
-              <a href="/Facade-Renovation">Facade Renovation</a>
-              <a href="/spray-painting">Spray Painting</a>
-              <a href="/mold">Mold Remediation</a>
-              <a href="/water-damage">Water Damage (Wasserschäden)</a>
-              <a href="/schadensservice">Schaden melden</a>
-              <a href="/property-value-preservation">Werterhalt</a>
+              <a href="/interior-painting">{t("Interior Painting")}</a>
+              <a href="/exterior-painting">{t("Exterior Painting")}</a>
+              <a href="/Facade-Renovation">{t("Facade Renovation")}</a>
+              <a href="/spray-painting">{t("Spray Painting")}</a>
+              <a href="/mold">{t("Mold Remediation")}</a>
+              <a href="/water-damage">{t("Water Damage (Wasserschäden)")}</a>
+              <a href="/schadensservice">{t("Schaden melden")}</a>
+              <a href="/property-value-preservation">{t("Werterhalt")}</a>
             </div>
           </div>
 
           <div className="footer-column footer-accordion footer-contact">
-            <h4>Contact</h4>
+            <h4>{t("Contact")}</h4>
             <div className="footer-accordion-content">
               <p>
                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
                   <path d="M20 10c0 5-8 11-8 11s-8-6-8-11a8 8 0 1 1 16 0Z" stroke="currentColor" strokeWidth="2" />
                   <circle cx="12" cy="10" r="3" stroke="currentColor" strokeWidth="2" />
                 </svg>
-                Industriestrasse 14<br />4600 Olten<br />Switzerland
+                Industriestrasse 14<br />4600 Olten<br />{t("Switzerland")}
               </p>
               <a href="tel:+41622129012">
                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
@@ -121,16 +120,16 @@ export default function Footer() {
           </div>
 
           <div className="footer-column footer-accordion" aria-label="Customer portal">
-            <h4>Customer Portal</h4>
+            <h4>{t("Customer Portal")}</h4>
             <div className="footer-accordion-content">
-              <a href="/customer/login">Login</a>
-              <a href="/customer/register">Register</a>
+              <a href="/customer/login">{t("Login")}</a>
+              <a href="/customer/register">{t("Register")}</a>
             </div>
           </div>
         </div>
 
         <div className="footer-bottom">
-          <p className="footer-desktop-copyright">© 2026 Amigos Maler GmbH. All rights reserved.</p>
+          <p className="footer-desktop-copyright">{t("© 2026 Amigos Maler GmbH. All rights reserved.")}</p>
           <div>
             <a href="/impressum">Impressum</a>
             <a href="/datenschutz">Datenschutz</a>
@@ -141,7 +140,7 @@ export default function Footer() {
 
       <LiveChatWidget key={pathname === "/projects" ? "projects" : "main"} />
 
-      <button className="scroll-top-btn" id="scrollTopBtn" aria-label="Scroll to top">
+      <button className="scroll-top-btn" id="scrollTopBtn" aria-label={t("Scroll to top")}>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
           <path
             d="M12 19V5M12 5l-7 7M12 5l7 7"

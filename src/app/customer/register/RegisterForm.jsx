@@ -10,10 +10,13 @@ export default function RegisterForm() {
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [codeSent, setCodeSent] = useState(false);
+  const [notice, setNotice] = useState("");
 
   async function handleSubmit(event) {
     event.preventDefault();
     setError("");
+    setNotice("");
     setFieldErrors({});
     const form = event.currentTarget;
     const validation = validateRegistrationInput({
@@ -31,6 +34,24 @@ export default function RegisterForm() {
     setIsSubmitting(true);
 
     try {
+      if (!codeSent) {
+        const response = await fetch("/api/customer/register/send-code", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: validation.values.email })
+        });
+        const result = await response.json();
+        if (!response.ok) {
+          setError(result.error || "Unable to send the verification code.");
+          return;
+        }
+        setCodeSent(true);
+        setNotice(result.developmentCode
+          ? `Development verification code: ${result.developmentCode}`
+          : "Check your email for the 6-digit verification code.");
+        return;
+      }
+
       const response = await fetch("/api/customer/register", {
         method: "POST",
         body: new FormData(event.currentTarget)
@@ -53,6 +74,7 @@ export default function RegisterForm() {
   return (
     <form className={styles.loginForm} onSubmit={handleSubmit}>
       {error && <div className={styles.error}>{error}</div>}
+      {notice && <div className={styles.success}>{notice}</div>}
 
       <label>
         Full Name
@@ -62,7 +84,7 @@ export default function RegisterForm() {
 
       <label>
         Email
-        <input name="email" type="email" autoComplete="email" required />
+        <input name="email" type="email" autoComplete="email" required readOnly={codeSent} />
         {fieldErrors.email && <span className={styles.fieldError}>{fieldErrors.email}</span>}
       </label>
 
@@ -72,9 +94,22 @@ export default function RegisterForm() {
         {fieldErrors.password && <span className={styles.fieldError}>{fieldErrors.password}</span>}
       </label>
 
+      {codeSent && (
+        <label>
+          Verification Code
+          <input name="verificationCode" type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required />
+          {fieldErrors.verificationCode && <span className={styles.fieldError}>{fieldErrors.verificationCode}</span>}
+        </label>
+      )}
+
       <button className={styles.primaryButton} type="submit" disabled={isSubmitting}>
-        {isSubmitting ? "Creating account..." : "Create Account"}
+        {isSubmitting ? (codeSent ? "Creating account..." : "Sending code...") : (codeSent ? "Verify & Create Account" : "Send Verification Code")}
       </button>
+      {codeSent && (
+        <button className={styles.logoutButton} type="button" onClick={() => { setCodeSent(false); setNotice(""); setError(""); }}>
+          Change email
+        </button>
+      )}
     </form>
   );
 }

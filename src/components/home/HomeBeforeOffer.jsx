@@ -121,7 +121,7 @@ export default function HomeBeforeOffer() {
                     <span className="responsive-hero-services">Expert Painting <i aria-hidden="true">•</i> Renovation <i aria-hidden="true">•</i> Property Care</span>
                 </span>
             </h1>
-            <a id="homeIntroCta" href="#quote" className="introBtn desktop-intro-btn">Get A Free Quote</a>
+            <a id="homeIntroCta" href="#audienceCardsSection" className="introBtn desktop-intro-btn">Explore Solutions</a>
             <div className="hero-content">
                 <div className="content-glow"></div>
                 <h2 id="homeHeroCreatingLastingValue">Creating <span className="hero-title-accent">Lasting Value</span></h2>

@@ -2,6 +2,7 @@
 import { reviews } from "@/lib/publicLinks";
 import { SellRentCta } from "../../app/projects/ProjectsContent";
 import HomePropertyPlans from "./HomePropertyPlans";
+import OnlineBookingCta from "./OnlineBookingCta";
 
 export default function HomeProjectsAndAfter() {
     return (
@@ -48,6 +49,7 @@ export default function HomeProjectsAndAfter() {
 
             {/*1797*/}
             <HomePropertyPlans />
+            <OnlineBookingCta />
 
             {/*6114*/}
             <section className="testimonials" id="customer-reviews">

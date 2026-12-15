@@ -1,5 +1,6 @@
 /* eslint-disable react/no-unescaped-entities */
 import { reviews } from "@/lib/publicLinks";
+import ServicePackageDetail from "@/components/ServicePackageDetail";
 export default function InteriorPaintingContent() {
   return (
     <>
@@ -65,6 +66,8 @@ export default function InteriorPaintingContent() {
         </div>
 
     </section>
+
+    <ServicePackageDetail packageId="express-refresh" />
 
     {/* =========================================
             MATERIAL MARQUEE

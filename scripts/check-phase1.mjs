@@ -4,8 +4,9 @@ import { connectedMask, demoWallRegionAt, ncsHueAt } from "../src/lib/propertyVi
 import { createStripeCheckoutSession, sendWhatsAppAppointmentMessage } from "../src/lib/integrations.js";
 
 const read = path => readFile(new URL(`../${path}`, import.meta.url), "utf8");
-const [home, visualizer, services, integrations, validation, calculator, packageJson] = await Promise.all([
+const [home, digitalTools, visualizer, services, integrations, validation, calculator, packageJson] = await Promise.all([
   read("src/components/home/HomeBeforeProjects.jsx"),
+  read("src/components/home/DigitalToolsSection.jsx"),
   read("src/components/home/PropertyVisualizer.jsx"),
   read("src/app/services/ServicesContent.jsx"),
   read("src/lib/integrations.js"),
@@ -14,7 +15,8 @@ const [home, visualizer, services, integrations, validation, calculator, package
   read("package.json")
 ]);
 
-assert.match(home, /<PropertyVisualizer \/>/, "Homepage must render the Phase 1 visualizer.");
+assert.match(home, /<DigitalToolsSection \/>/, "Homepage must render the digital tools section.");
+assert.match(digitalTools, /href="\/dienstleistungen\/farbe-und-tapete#amigos-design-studio"/, "Digital tools must link to the visualizer.");
 for (const feature of ["image/jpeg,image/png,image/webp", 'type="range"', "textures.map", "Download preview"]) {
   assert.ok(visualizer.includes(feature), `Visualizer is missing ${feature}.`);
 }

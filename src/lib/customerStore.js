@@ -20,6 +20,46 @@ function passwordMatches(password, customer) {
   return hashBuffer.length === storedBuffer.length && crypto.timingSafeEqual(hashBuffer, storedBuffer);
 }
 
+function registrationCodeHash(email, code) {
+  const secret = process.env.CUSTOMER_PORTAL_SESSION_SECRET;
+  if (!secret) throw new Error("CUSTOMER_PORTAL_SESSION_SECRET is required.");
+  return crypto.createHmac("sha256", secret).update(`${normalizeEmail(email)}:${code}`).digest("hex");
+}
+
+function safeHashMatches(actual, expected) {
+  const actualBuffer = Buffer.from(actual || "", "hex");
+  const expectedBuffer = Buffer.from(expected || "", "hex");
+  return actualBuffer.length === expectedBuffer.length && crypto.timingSafeEqual(actualBuffer, expectedBuffer);
+}
+
+export function createCustomerVerificationCode() {
+  return String(crypto.randomInt(100000, 1000000));
+}
+
+export async function createCustomerRegistrationCode(email, code) {
+  const normalizedEmail = normalizeEmail(email);
+  const [existingCustomer] = await sql`select id from customers where email = ${normalizedEmail}`;
+  if (existingCustomer) return { error: "An account with this email already exists." };
+
+  const [current] = await sql`
+    select last_sent_at as "lastSentAt"
+    from customer_registration_codes
+    where email = ${normalizedEmail}
+  `;
+  if (current?.lastSentAt && Date.now() - new Date(current.lastSentAt).getTime() < 60000) {
+    return { error: "Please wait 60 seconds before requesting another code.", rateLimited: true };
+  }
+
+  await sql`
+    insert into customer_registration_codes (email, code_hash, expires_at, attempts, last_sent_at)
+    values (${normalizedEmail}, ${registrationCodeHash(normalizedEmail, code)}, now() + interval '15 minutes', 0, now())
+    on conflict (email) do update
+    set code_hash = excluded.code_hash, expires_at = excluded.expires_at, attempts = 0,
+      last_sent_at = now(), updated_at = now()
+  `;
+  return { ok: true };
+}
+
 function formatDate(date) {
   if (!date) return "Not issued";
 
@@ -62,21 +102,49 @@ function invoiceNumber(customerId, index) {
   return `INV-${customerId.slice(0, 6).toUpperCase()}-${String(index).padStart(3, "0")}`;
 }
 
-export async function createCustomerAccount({ name, email, password }) {
+function appointmentReference(appointment) {
+  const requestedDate = String(appointment.date || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+  const datePart = requestedDate ? requestedDate.slice(1).join("") : null;
+  const referenceNumber = (
+    Number.parseInt(crypto.createHash("sha256").update(appointment.id).digest("hex").slice(0, 12), 16)
+    % 1000000
+  ).toString().padStart(6, "0");
+
+  return `AMG-APT-${datePart ? `${datePart}-` : ""}${referenceNumber}`;
+}
+
+export async function createCustomerAccount({ name, email, password, verificationCode }) {
   const normalizedEmail = normalizeEmail(email);
-  const [existingCustomer] = await sql`select id from customers where email = ${normalizedEmail}`;
-
-  if (existingCustomer) {
-    return { error: "An account with this email already exists." };
-  }
-
   const { salt, hash } = hashPassword(password);
   const customerId = crypto.randomUUID();
 
-  const [customer] = await sql.begin(async (transaction) => {
+  const result = await sql.begin(async (transaction) => {
+    const [existingCustomer] = await transaction`select id from customers where email = ${normalizedEmail}`;
+    if (existingCustomer) return { error: "An account with this email already exists." };
+
+    const [registration] = await transaction`
+      select code_hash as "codeHash", expires_at as "expiresAt", attempts
+      from customer_registration_codes
+      where email = ${normalizedEmail}
+      for update
+    `;
+    if (!registration) return { error: "Request a verification code first." };
+    if (registration.attempts >= 5) return { error: "Too many incorrect attempts. Request a new code." };
+    if (new Date(registration.expiresAt).getTime() < Date.now()) return { error: "The verification code has expired. Request a new code." };
+
+    const expectedHash = registrationCodeHash(normalizedEmail, verificationCode);
+    if (!safeHashMatches(registration.codeHash, expectedHash)) {
+      await transaction`
+        update customer_registration_codes
+        set attempts = attempts + 1, updated_at = now()
+        where email = ${normalizedEmail}
+      `;
+      return { error: "The verification code is not correct." };
+    }
+
     const [createdCustomer] = await transaction`
-      insert into customers (id, name, email, password_salt, password_hash)
-      values (${customerId}, ${name.trim()}, ${normalizedEmail}, ${salt}, ${hash})
+      insert into customers (id, name, email, password_salt, password_hash, email_verified_at)
+      values (${customerId}, ${name.trim()}, ${normalizedEmail}, ${salt}, ${hash}, now())
       returning id, name, email
     `;
 
@@ -104,10 +172,16 @@ export async function createCustomerAccount({ name, email, password }) {
       )
     `;
 
-    return [createdCustomer];
+    await transaction`update subscription_orders set customer_id=${createdCustomer.id},updated_at=now() where lower(email)=${normalizedEmail} and customer_id is null`;
+    await transaction`update subscriptions set customer_id=${createdCustomer.id},updated_at=now() where customer_id is null and order_id in (select id from subscription_orders where customer_id=${createdCustomer.id})`;
+
+    await transaction`delete from customer_registration_codes where email = ${normalizedEmail}`;
+
+    return { customer: createdCustomer };
   });
 
-  return { customer: publicCustomer(customer) };
+  if (result.error) return result;
+  return { customer: publicCustomer(result.customer) };
 }
 
 export async function authenticateCustomer(email, password) {
@@ -115,7 +189,7 @@ export async function authenticateCustomer(email, password) {
   const [customer] = await sql`
     select id, name, email, password_hash as "passwordHash", password_salt as "passwordSalt"
     from customers
-    where email = ${normalizedEmail}
+    where email = ${normalizedEmail} and email_verified_at is not null
   `;
 
   if (!customer || !passwordMatches(password, customer)) return null;
@@ -123,7 +197,7 @@ export async function authenticateCustomer(email, password) {
   return publicCustomer(customer);
 }
 
-export async function createConsultationRequest({ customerEmail, name, email, phone, projectType, message, attachment, workDay, workEnd, execution, metadata = {} }) {
+export async function createConsultationRequest({ customerEmail, name, email, phone, projectType, message, attachment, workDay, workEnd, execution, consultationDay, consultationTime, appointmentTitle, crmService, metadata = {} }) {
   const submittedEmail = normalizeEmail(email);
   const sessionEmail = normalizeEmail(customerEmail);
   const [customer] = await sql`
@@ -154,18 +228,21 @@ export async function createConsultationRequest({ customerEmail, name, email, ph
       `;
     }
     const skipAppointment = ["Property listing", "Property enquiry", "Partner application", "Visualizer enquiry"].includes(projectType);
+    const requestedDate = execution ? workDay : consultationDay;
+    const requestedTime = execution ? "Pending" : consultationTime;
+    const serviceName = crmService || projectType;
     const [createdAppointment] = skipAppointment ? [] : await transaction`
       insert into appointments (id, customer_id, consultation_id, title, date, time, status)
-      values (${appointmentId}, ${customer?.id || null}, ${createdConsultation.id}, ${`${execution ? "Execution request" : "Consultation"}: ${projectType}`}, ${workDay || "To be scheduled"}, ${"Pending"}, ${"PENDING"})
+      values (${appointmentId}, ${customer?.id || null}, ${createdConsultation.id}, ${appointmentTitle || `${execution ? "Execution request" : "Consultation"}: ${serviceName}`}, ${requestedDate || "To be scheduled"}, ${requestedTime || "Pending"}, ${"PENDING"})
       returning id
     `;
 
     await transaction`
       insert into projects (id, customer_id, consultation_id, title, service, stage, metadata)
-      values (${projectId}, ${customer?.id || null}, ${createdConsultation.id}, ${`${projectType} Request`}, ${projectType}, ${"NEW_LEAD"}, ${transaction.json(metadata)})
+      values (${projectId}, ${customer?.id || null}, ${createdConsultation.id}, ${`${serviceName} Request`}, ${serviceName}, ${"NEW_LEAD"}, ${transaction.json(metadata)})
     `;
 
-    await transaction`insert into crm_tasks (id,project_id,title,status) values (${crypto.randomUUID()},${projectId},${"Review " + projectType},'OPEN')`;
+    await transaction`insert into crm_tasks (id,project_id,title,status) values (${crypto.randomUUID()},${projectId},${"Review " + serviceName},'OPEN')`;
     return [{ ...createdConsultation, appointment: createdAppointment }];
   });
 
@@ -217,6 +294,13 @@ export async function getCustomerPortalData(email) {
     where customer_id = ${customer.id}
     order by created_at desc
   `;
+  const customerOrders = await sql`
+    select o.order_no as "orderNo",o.plan_name as "planName",o.billing_interval as "billingInterval",o.amount_cents as "amountCents",
+      o.currency,o.status,o.created_at as "createdAt",s.status as "subscriptionStatus"
+    from subscription_orders o left join subscriptions s on s.order_id=o.id
+    where o.customer_id=${customer.id} or lower(o.email)=${normalizedEmail}
+    order by o.created_at desc
+  `;
 
   const attachedAppointments = customerAppointments.map(formatAppointment);
   const pendingLooseAppointments = looseAppointments.map(formatAppointment);
@@ -227,6 +311,11 @@ export async function getCustomerPortalData(email) {
   const activeProjects = consultations.filter(
     (consultation) => !["COMPLETED", "CANCELLED"].includes(consultation.status)
   );
+  const orders = customerOrders.map((order)=>({
+    ...order,
+    amount: new Intl.NumberFormat("de-CH",{style:"currency",currency:order.currency || "CHF"}).format(order.amountCents/100),
+    statusLabel: readableStatus(order.subscriptionStatus || order.status)
+  }));
 
   return {
     customerProfile: {
@@ -237,13 +326,15 @@ export async function getCustomerPortalData(email) {
       nextAppointment: upcomingAppointments[0]?.date || "Not scheduled"
     },
     portalStats: [
-      { label: "Open Invoices", value: String(openInvoices.length), detail: openInvoices.length ? "Action may be needed" : "Nothing due" },
-      { label: "Upcoming Visits", value: String(upcomingAppointments.length), detail: upcomingAppointments[0]?.date || "No appointment set" },
-      { label: "Active Projects", value: String(activeProjects.length), detail: activeProjects.length ? "Consultation phase" : "No active project" },
-      { label: "Documents", value: String(invoices.length), detail: "Invoices and project records" }
+      { icon: "invoice", label: "Open Invoices", value: String(openInvoices.length), detail: openInvoices.length ? "Action may be needed" : "Nothing due" },
+      { icon: "calendar", label: "Upcoming Visits", value: String(upcomingAppointments.length), detail: upcomingAppointments[0]?.date || "No appointment set" },
+      { icon: "project", label: "Active Projects", value: String(activeProjects.length), detail: activeProjects.length ? "Consultation phase" : "No active project" },
+      { icon: "subscription", label: "Subscriptions", value: String(orders.length), detail: orders[0]?.statusLabel || "No active subscription" },
+      { icon: "documents", label: "Documents", value: String(invoices.length), detail: "Invoices and project records" }
     ],
     invoices,
-    appointments
+    appointments,
+    orders
   };
 }
 
@@ -274,6 +365,7 @@ function formatAppointment(appointment) {
 
   return {
     id: appointment.id,
+    reference: appointmentReference(appointment),
     title: appointment.title,
     date: scheduledDate || appointment.date,
     time: scheduledTime || appointment.time,

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { sendVerificationEmail } from "@/lib/offerCalculator/email";
 import { attachVerificationCode, createVerificationCode } from "@/lib/offerCalculator/store";
 import { validateEmailPayload } from "@/lib/offerCalculator/validation";
+import { enforceRateLimit, rateLimitResponse, requestClientKey } from "@/lib/rateLimit";
 
 export async function POST(request) {
   const payload = await request.json().catch(() => ({}));
@@ -15,6 +16,9 @@ export async function POST(request) {
   if (!validation.valid) {
     return NextResponse.json({ errors: validation.errors }, { status: 400 });
   }
+
+  const limit = await enforceRateLimit({ scope: "calculator-code", key: requestClientKey(request, validation.values.email), limit: 10, windowSeconds: 60 * 60 });
+  if (!limit.allowed) return rateLimitResponse(NextResponse, limit);
 
   const code = createVerificationCode();
   const session = await attachVerificationCode({

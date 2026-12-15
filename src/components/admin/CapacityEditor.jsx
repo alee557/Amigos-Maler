@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { swissToday } from "@/lib/workDates";
+import styles from "@/components/admin/Admin.module.css";
 
 export default function CapacityEditor() {
   const [status,setStatus] = useState("");
@@ -14,11 +15,13 @@ export default function CapacityEditor() {
       setStatus(res.ok?"Availability saved.":"Could not save availability.");
     } catch { setStatus("Could not save availability."); }
   }
-  return <form onSubmit={save}>
-    <h2>Execution dates</h2>
-    <p>Publish a day for customers to request. Staff confirm each request separately.</p>
-    <label>Day <input name="day" type="date" min={swissToday()} required/></label>{" "}
-    <label>Capacity <select name="availability"><option value="available">Available</option><option value="limited">Limited</option><option value="unavailable">Unavailable</option></select></label>{" "}
-    <button disabled={status==="Saving…"}>Save availability</button> <span role="status">{status}</span>
+  return <form className={styles.capacityForm} onSubmit={save}>
+    <div className={styles.capacityHeading}><div><h2>Execution dates</h2><p>Publish available workdays for customer requests.</p></div><span>Staff confirmation required</span></div>
+    <div className={styles.capacityFields}>
+      <label><span>Workday</span><input className={styles.control} name="day" type="date" min={swissToday()} required/></label>
+      <label><span>Capacity</span><select className={styles.control} name="availability"><option value="available">Available</option><option value="limited">Limited</option><option value="unavailable">Unavailable</option></select></label>
+      <button className={styles.primaryButton} disabled={status==="Saving…"}>Save availability</button>
+    </div>
+    <p className={styles.formNotice} role="status">{status}</p>
   </form>;
 }

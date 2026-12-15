@@ -20,8 +20,8 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="de">
-      <body>
+    <html lang="de" suppressHydrationWarning>
+      <body suppressHydrationWarning>
         {publicOrigin && <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify({
           "@context":"https://schema.org", "@type":"HousePainter", "@id":publicOrigin+"/#business",
           name:"Amigos Maler GmbH", url:publicOrigin, logo:publicOrigin+"/New-Logo.webp",

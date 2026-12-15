@@ -11,7 +11,7 @@ const imageHeroPaths = new Set([
   "/",
   "/about",
   "/appartment-renovation",
-  "/color-and-material",
+  "/dienstleistungen/farbe-und-tapete",
   "/Drywall",
   "/exterior-painting",
   "/Facade-Renovation",
@@ -28,7 +28,7 @@ const imageHeroPaths = new Set([
 const servicePaths = new Set([
   "/services",
   "/appartment-renovation",
-  "/color-and-material",
+  "/dienstleistungen/farbe-und-tapete",
   "/Drywall",
   "/exterior-painting",
   "/Facade-Renovation",
@@ -70,6 +70,8 @@ export default function Header() {
   const isHome = pathname === "/";
   const isAbout = pathname === "/about";
   const isContact = pathname === "/contact";
+  const isOnlineBooking = pathname === "/online-booking";
+  const isCheckout = pathname === "/bestellen";
   const isProjects = pathname === "/projects";
   const isInteriorPainting = pathname === "/interior-painting";
   const isExteriorPainting = pathname === "/exterior-painting";
@@ -78,7 +80,7 @@ export default function Header() {
   const isDrywall = pathname === "/Drywall";
   const isPlastering = pathname === "/Plastering";
   const isSprayPainting = pathname === "/spray-painting";
-  const isColorMaterial = pathname === "/color-and-material";
+  const isColorMaterial = pathname === "/dienstleistungen/farbe-und-tapete";
   const isMold = pathname === "/mold";
   const isWaterDamage = pathname === "/water-damage";
   const isPropertyValuePreservation = pathname === "/property-value-preservation";
@@ -265,7 +267,7 @@ export default function Header() {
   };
 
   return (
-      <header className={`site-header${isHome ? " home-initial" : ""}${isAbout || isProjects ? " about-header" : ""}${isContact ? " contact-header" : ""}${pathname === "/services" ? " services-overview-header" : ""}${isDamageService ? " damage-service-header" : ""}${isInteriorPainting ? " interior-painting-header" : ""}${isExteriorPainting ? " exterior-painting-header" : ""}${isFacadeRenovation ? " facade-renovation-header" : ""}${isAppartmentRenovation ? " appartment-renovation-header" : ""}${isDrywall ? " drywall-header" : ""}${isPlastering ? " plastering-header" : ""}${isSprayPainting ? " spray-painting-header" : ""}${isColorMaterial ? " color-material-header" : ""}${isMold ? " mold-header" : ""}${isWaterDamage ? " water-damage-header" : ""}${isPropertyValuePreservation ? " property-value-preservation-header" : ""}${hasImageHero ? " image-hero-header" : ""}`} id="siteHeader">
+      <header className={`site-header${isHome ? " home-initial" : ""}${isAbout || isProjects ? " about-header" : ""}${isContact ? " contact-header" : ""}${isOnlineBooking ? " online-booking-header" : ""}${isCheckout ? " checkout-header" : ""}${pathname === "/services" ? " services-overview-header" : ""}${isDamageService ? " damage-service-header" : ""}${isInteriorPainting ? " interior-painting-header" : ""}${isExteriorPainting ? " exterior-painting-header" : ""}${isFacadeRenovation ? " facade-renovation-header" : ""}${isAppartmentRenovation ? " appartment-renovation-header" : ""}${isDrywall ? " drywall-header" : ""}${isPlastering ? " plastering-header" : ""}${isSprayPainting ? " spray-painting-header" : ""}${isColorMaterial ? " color-material-header" : ""}${isMold ? " mold-header" : ""}${isWaterDamage ? " water-damage-header" : ""}${isPropertyValuePreservation ? " property-value-preservation-header" : ""}${hasImageHero ? " image-hero-header" : ""}`} id="siteHeader">
       <style dangerouslySetInnerHTML={{ __html: `
         @media (min-width: 1361px) {
           html body #siteHeader #sitePrimaryNavigation > a,

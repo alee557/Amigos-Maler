@@ -193,7 +193,7 @@ export default function ContactFormStepper({ initialCarePackage = "" }) {
       </aside>
       <div className={styles.formContent}>
         <p className={styles.formKicker}>{t("STEP")} {currentStep} {t("OF")} 3</p>
-        {carePackage && <p>{carePackage}</p>}
+        {carePackage && <p>{t(carePackage)}</p>}
         {renderStepContent()}
         {status && <p className={styles.formStatus} role="alert">{status}</p>}
         <div className={styles.stepActions}>

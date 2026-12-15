@@ -11,7 +11,11 @@
     "db:push": "node scripts/apply-migrations.mjs",
     "check:calculator": "node scripts/check-calculator-catalog.mjs",
     "check:pricing": "node scripts/check-pricing-updates.mjs",
-    "check:phase1": "node scripts/check-phase1.mjs"
+    "check:pricing-live": "node --env-file=.env.local scripts/check-pricing-live.mjs",
+    "check:phase1": "node scripts/check-phase1.mjs",
+    "check:launch": "node scripts/check-launch-readiness.mjs",
+    "check:live": "node scripts/check-live-flows.mjs",
+    "check:production": "node scripts/check-production-env.mjs"
   },
   "dependencies": {
     "jspdf": "^4.2.1",

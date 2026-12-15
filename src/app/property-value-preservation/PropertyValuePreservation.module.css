@@ -272,7 +272,17 @@
 .businessCard .cardKicker { color: #fff; }
 .cardSubtitle, .cardNote { color: rgba(255,255,255,.58); font-size: 15px; }
 .cardSubtitle { margin-top: 10px; }
-.businessCard .price { margin-top: 36px; color: #fff; }
+.businessPrice {
+  display: block;
+  width: 100%;
+  margin-top: 36px;
+  color: #fff;
+  font-size: clamp(18px, 1.35vw, 24px);
+  font-weight: 800;
+  line-height: 1.25;
+  text-align: left;
+  -webkit-text-fill-color: currentColor;
+}
 .businessCard ul { margin-top: 28px; }
 .businessCard li { color: rgba(255,255,255,.8); }
 
@@ -417,7 +427,7 @@
   box-shadow: 0 24px 50px rgba(230,36,83,.12);
 }
 :global(html[data-theme="amigos-light"]) .page .businessCard .cardKicker,
-:global(html[data-theme="amigos-light"]) .page .businessCard .price { color: var(--ink); }
+:global(html[data-theme="amigos-light"]) .page .businessCard .businessPrice { color: var(--ink); }
 :global(html[data-theme="amigos-light"]) .page .businessCard .cardSubtitle,
 :global(html[data-theme="amigos-light"]) .page .businessCard .cardNote,
 :global(html[data-theme="amigos-light"]) .page .businessCard li { color: var(--muted); }
@@ -568,4 +578,24 @@
 :global(html[data-theme="amigos-dark"] body #propertyAreaHeading) {
   color: #000 !important;
   -webkit-text-fill-color: #000 !important;
+}
+
+/* Keep the dark Home Care cards readable when the shared theme rules load later. */
+:global(html[data-theme="amigos-dark"] body:has(.property-page) #plans) .planCard .planName,
+:global(html[data-theme="amigos-dark"] body:has(.property-page) #plans) .planCard .price,
+:global(html[data-theme="amigos-dark"] body:has(.property-page) #plans) .planCard .price span,
+:global(html[data-theme="amigos-dark"] body:has(.property-page) #plans) .planCard .price strong {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+}
+
+:global(html[data-theme="amigos-dark"] body:has(.property-page) #plans) .planCard .price small,
+:global(html[data-theme="amigos-dark"] body:has(.property-page) #plans) .planCard li {
+  color: rgba(255, 255, 255, .94) !important;
+  -webkit-text-fill-color: rgba(255, 255, 255, .94) !important;
+}
+
+:global(html[data-theme="amigos-dark"] body:has(.property-page) #plans) .planCard li::before {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
 }

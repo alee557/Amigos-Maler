@@ -1,0 +1,310 @@
+.page {
+  --navy: #071b3a;
+  --blue: #0d2b57;
+  --paper: #f7f8fb;
+  --ink: #0a1d39;
+  --muted: #657087;
+  --yellow: #f8bd12;
+  --orange: #f47a2d;
+  --pink: #e62459;
+  min-height: 100vh;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(300px, .72fr) minmax(560px, 1.1fr);
+  gap: clamp(42px, 7vw, 110px);
+  align-items: center;
+  width: min(1360px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: clamp(150px, 13vw, 190px) 0 clamp(70px, 9vw, 120px);
+}
+
+.heroCopy { max-width: 600px; }
+.kicker, .formLabel { margin: 0 0 16px; color: #d55318; font-size: 14px; font-weight: 850; }
+:global(html body .booking-page-kicker) {
+  width: fit-content;
+  background: linear-gradient(100deg, var(--yellow) 0%, var(--orange) 52%, var(--pink) 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+}
+:global(html:not([data-theme="amigos-dark"]) body p#onlineBookingPageKicker),
+:global(html[data-theme="light"] body p#onlineBookingPageKicker),
+:global(html[data-theme="amigos-light"] body p#onlineBookingPageKicker) {
+  display: block;
+  width: fit-content;
+  background-color: transparent !important;
+  background-image: linear-gradient(100deg, #f8bd12 0%, #f47a2d 52%, #e62459 100%) !important;
+  background-clip: text !important;
+  -webkit-background-clip: text !important;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+}
+.heroCopy h1 { max-width: 600px; margin: 0; color: var(--ink); font-size: clamp(48px, 4.8vw, 68px); font-weight: 900; line-height: 1.02; letter-spacing: -.045em; text-wrap: balance; }
+.intro { max-width: 540px; margin: 28px 0 0; color: var(--muted); font-size: clamp(17px, 1.6vw, 21px); line-height: 1.58; }
+.promiseList { display: grid; gap: 13px; margin-top: 36px; }
+.promiseList span { display: flex; align-items: center; gap: 12px; color: #344057; font-size: 15px; font-weight: 750; }
+.promiseList i { display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 50%; color: #fff !important; -webkit-text-fill-color: #fff !important; background: linear-gradient(135deg, var(--yellow) 0%, var(--orange) 52%, var(--pink) 100%); box-shadow: 0 7px 18px rgba(230, 36, 89, .22); font-style: normal; font-size: 15px; font-weight: 950; }
+
+.formCard { box-sizing: border-box; width: 100%; padding: clamp(25px, 4vw, 48px); border-radius: 30px; background: var(--navy); box-shadow: 0 30px 90px rgba(7, 27, 58, .22); color: #fff; }
+.formHeading { display: flex; justify-content: space-between; gap: 24px; align-items: flex-start; }
+.formHeading h2, .formCard > h2 { margin: 0; color: #fff; font-size: clamp(30px, 3.4vw, 44px); line-height: 1.05; }
+.formLabel { color: #f8bd12; }
+.noPayment { flex: 0 0 auto; padding: 9px 13px; border: 1px solid rgba(255,255,255,.18); border-radius: 999px; color: rgba(255,255,255,.72); font-size: 12px; font-weight: 700; }
+
+.packageFieldset { margin: 30px 0 24px; padding: 0; border: 0; }
+.packageFieldset legend, .field > span { margin-bottom: 9px; color: rgba(255,255,255,.86); font-size: 13px; font-weight: 780; }
+.packageGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.packageOption { position: relative; display: grid; gap: 5px; min-height: 78px; padding: 15px 50px 15px 16px; border: 1px solid rgba(142, 177, 224, .32); border-radius: 15px; color: #fff; background: rgba(255,255,255,.055); text-align: left; cursor: pointer; }
+.packageOption span { font-size: 14px; font-weight: 850; }
+.packageOption small { color: rgba(255,255,255,.58); font-size: 12px; }
+.packageOption i { position: absolute; top: 50%; right: 16px; display: grid; place-items: center; width: 24px; height: 24px; transform: translateY(-50%); border: 1px solid rgba(255,255,255,.38); border-radius: 50%; font-style: normal; font-size: 12px; }
+.packageOption:hover, .packageOptionActive { border-color: var(--yellow); background: rgba(248, 189, 18, .1); }
+.packageOptionActive i { border-color: transparent; color: #fff; background: linear-gradient(135deg, var(--yellow), var(--orange) 52%, var(--pink)); }
+
+/* Protect booking-form contrast from legacy global typography and button rules. */
+.formCard .formLabel { color: #f8bd12 !important; -webkit-text-fill-color: #f8bd12 !important; }
+.formCard .formHeading h2,
+.formCard > h2,
+.formCard .packageFieldset legend,
+.formCard .field > span,
+.formCard .packageOption > span,
+.formCard .summary dd {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  opacity: 1 !important;
+}
+.formCard .packageOption > small,
+.formCard .noPayment,
+.formCard .timeNote,
+.formCard .successText,
+.formCard .summary dt {
+  color: #c8d5e8 !important;
+  -webkit-text-fill-color: #c8d5e8 !important;
+  opacity: 1 !important;
+}
+.formCard .packageOption > i { color: transparent !important; -webkit-text-fill-color: transparent !important; }
+.formCard .packageOptionActive > i { color: #fff !important; -webkit-text-fill-color: #fff !important; }
+.formCard .field input,
+.formCard .field select,
+.formCard .field textarea {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  color-scheme: dark;
+}
+.formCard .field input::placeholder,
+.formCard .field textarea::placeholder {
+  color: #9fb2ce !important;
+  -webkit-text-fill-color: #9fb2ce !important;
+  opacity: 1 !important;
+}
+.formCard .submitButton,
+.formCard .submitButton > span,
+.formCard .submitButton > i,
+.formCard .secondaryButton {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+}
+
+/* Stable booking hooks: these intentionally outrank the old site-wide theme rules. */
+:global(html body #onlineBookingForm .booking-form-kicker) {
+  width: fit-content;
+  background: linear-gradient(100deg, var(--yellow) 0%, var(--orange) 52%, var(--pink) 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+  opacity: 1 !important;
+}
+:global(html body #onlineBookingForm .booking-package-heading),
+:global(html body #onlineBookingForm .booking-field-label) {
+  display: inline-block;
+  width: fit-content;
+  background: linear-gradient(100deg, var(--yellow) 0%, var(--orange) 52%, var(--pink) 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+  opacity: 1 !important;
+}
+:global(html body #onlineBookingForm .booking-package-heading) {
+  margin: 0 0 9px;
+  font-size: 13px;
+  font-weight: 780;
+}
+:global(html body #onlineBookingForm .booking-accessible-legend) {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+:global(html body #onlineBookingForm button .booking-package-name) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  opacity: 1 !important;
+}
+:global(html body #onlineBookingForm .booking-time-note) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  opacity: 1 !important;
+}
+
+/* Prevent the legacy dark-theme button hover from whitening package-card children. */
+:global(html[data-theme*="dark"] body main #onlineBookingForm button[aria-pressed]:hover) > span,
+:global(html[data-theme*="dark"] body main #onlineBookingForm button[aria-pressed]:hover) > small {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+:global(html[data-theme*="dark"] body main #onlineBookingForm button[aria-pressed]:hover) > span {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+:global(html[data-theme*="dark"] body main #onlineBookingForm button[aria-pressed]:hover) > small {
+  color: #c8d5e8 !important;
+  -webkit-text-fill-color: #c8d5e8 !important;
+}
+:global(html[data-theme*="dark"] body main #onlineBookingForm button[aria-pressed="false"]:hover) > i {
+  border-color: rgba(255, 255, 255, .38) !important;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+:global(html[data-theme*="dark"] body main #onlineBookingForm button[aria-pressed="true"]:hover) > i {
+  border-color: transparent !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  background: linear-gradient(135deg, var(--yellow), var(--orange) 52%, var(--pink)) !important;
+}
+
+.fieldRow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+.field { display: grid; margin-bottom: 14px; }
+.field input, .field select, .field textarea { box-sizing: border-box; width: 100%; min-height: 50px; padding: 12px 14px; border: 1px solid rgba(142, 177, 224, .34); border-radius: 11px; outline: 0; color: #fff; background: #0b2851; font: inherit; font-size: 15px; }
+.field textarea { min-height: 86px; resize: vertical; }
+.field input::placeholder, .field textarea::placeholder { color: rgba(255,255,255,.42); }
+.field input:focus, .field select:focus, .field textarea:focus { border-color: var(--yellow); box-shadow: 0 0 0 3px rgba(248,189,18,.14); }
+.field select { color-scheme: dark; }
+.timeNote { margin: 1px 0 0; color: rgba(255,255,255,.55); font-size: 12px; line-height: 1.5; }
+.status { margin: 14px 0 0; color: #ffdb64; font-size: 14px; }
+
+.submitButton, .secondaryButton { border: 0; border-radius: 999px; color: #fff; font: inherit; font-weight: 850; cursor: pointer; }
+.submitButton { display: flex; align-items: center; justify-content: center; gap: 24px; width: 100%; min-height: 60px; margin-top: 22px; padding: 14px 28px; background: linear-gradient(100deg, var(--yellow), var(--orange) 52%, var(--pink)); font-size: 16px; }
+.submitButton i { font-style: normal; font-size: 24px; font-weight: 500; }
+.submitButton:disabled { cursor: wait; opacity: .7; }
+.secondaryButton { margin-top: 28px; padding: 14px 22px; background: linear-gradient(100deg, var(--yellow), var(--orange) 52%, var(--pink)); }
+.submitButton:focus-visible, .secondaryButton:focus-visible, .packageOption:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+.successMark { display: grid; place-items: center; width: 58px; height: 58px; margin-bottom: 26px; border-radius: 50%; color: var(--navy); background: var(--yellow); font-size: 28px; font-weight: 900; }
+.successText { max-width: 580px; color: rgba(255,255,255,.68); font-size: 16px; line-height: 1.55; }
+.summary { display: grid; gap: 0; margin: 28px 0 0; border-top: 1px solid rgba(255,255,255,.15); }
+.summary div { display: flex; justify-content: space-between; gap: 24px; padding: 15px 0; border-bottom: 1px solid rgba(255,255,255,.15); }
+.summary dt { color: rgba(255,255,255,.55); }
+.summary dd { margin: 0; font-weight: 800; text-align: right; }
+
+/* Light theme: bright booking surface. Dark theme below keeps the original navy card. */
+:global(html:not([data-theme="amigos-dark"]) body #onlineBookingForm) {
+  background: #ffffff;
+  color: #071b3a;
+  box-shadow: 0 26px 70px rgba(7, 27, 58, .16), 0 3px 12px rgba(7, 27, 58, .06);
+}
+:global(html:not([data-theme="amigos-dark"]) body #onlineBookingForm) .formHeading h2,
+:global(html:not([data-theme="amigos-dark"]) body #onlineBookingForm) > h2,
+:global(html:not([data-theme="amigos-dark"]) body #onlineBookingForm) .summary dd {
+  color: #071b3a !important;
+  -webkit-text-fill-color: #071b3a !important;
+}
+:global(html:not([data-theme="amigos-dark"]) body #onlineBookingForm) .noPayment {
+  border-color: #d5deea;
+  color: #435675 !important;
+  -webkit-text-fill-color: #435675 !important;
+  background: #f7f9fc;
+}
+:global(html:not([data-theme="amigos-dark"]) body #onlineBookingForm) .packageOption {
+  border-color: #cbd7e6;
+  color: #071b3a;
+  background: #f7f9fc;
+}
+:global(html:not([data-theme="amigos-dark"]) body #onlineBookingForm) .packageOption:hover,
+:global(html:not([data-theme="amigos-dark"]) body #onlineBookingForm) .packageOptionActive {
+  border-color: #f39125;
+  background: #fff8f1;
+}
+:global(html:not([data-theme="amigos-dark"]) body #onlineBookingForm button .booking-package-name) {
+  color: #071b3a !important;
+  -webkit-text-fill-color: #071b3a !important;
+}
+:global(html:not([data-theme="amigos-dark"]) body #onlineBookingForm) .packageOption > small,
+:global(html:not([data-theme="amigos-dark"]) body #onlineBookingForm) .successText,
+:global(html:not([data-theme="amigos-dark"]) body #onlineBookingForm) .summary dt {
+  color: #52657f !important;
+  -webkit-text-fill-color: #52657f !important;
+}
+:global(html:not([data-theme="amigos-dark"]) body #onlineBookingForm) .packageOption > i {
+  border-color: #8fa1b8;
+}
+:global(html:not([data-theme="amigos-dark"]) body #onlineBookingForm) .field input,
+:global(html:not([data-theme="amigos-dark"]) body #onlineBookingForm) .field select,
+:global(html:not([data-theme="amigos-dark"]) body #onlineBookingForm) .field textarea {
+  border-color: #c7d5e6;
+  color: #071b3a !important;
+  -webkit-text-fill-color: #071b3a !important;
+  background: #f7f9fc;
+  color-scheme: light;
+}
+:global(html:not([data-theme="amigos-dark"]) body #onlineBookingForm) .field input::placeholder,
+:global(html:not([data-theme="amigos-dark"]) body #onlineBookingForm) .field textarea::placeholder {
+  color: #788ba6 !important;
+  -webkit-text-fill-color: #788ba6 !important;
+}
+:global(html:not([data-theme="amigos-dark"]) body #onlineBookingForm .booking-time-note) {
+  color: #52657f !important;
+  -webkit-text-fill-color: #52657f !important;
+}
+:global(html:not([data-theme="amigos-dark"]) body #onlineBookingForm) .summary,
+:global(html:not([data-theme="amigos-dark"]) body #onlineBookingForm) .summary div {
+  border-color: #dbe3ed;
+}
+:global(html:not([data-theme="amigos-dark"]) body #onlineBookingForm) .status {
+  color: #a34812;
+}
+:global(html:not([data-theme="amigos-dark"]) body #onlineBookingForm) .submitButton:focus-visible,
+:global(html:not([data-theme="amigos-dark"]) body #onlineBookingForm) .secondaryButton:focus-visible,
+:global(html:not([data-theme="amigos-dark"]) body #onlineBookingForm) .packageOption:focus-visible {
+  outline-color: #071b3a;
+}
+
+:global(html[data-theme="amigos-dark"]) .page { background: #06172d; }
+:global(html[data-theme="amigos-dark"]) .heroCopy h1 { color: #fff; }
+:global(html[data-theme="amigos-dark"]) .intro, :global(html[data-theme="amigos-dark"]) .promiseList span { color: #c4d0e1; }
+:global(html[data-theme="amigos-dark"]) .promiseList i { border: 0; color: #fff !important; -webkit-text-fill-color: #fff !important; background: linear-gradient(135deg, var(--yellow), var(--orange) 52%, var(--pink)); }
+
+@media (max-width: 980px) {
+  .hero { grid-template-columns: 1fr; width: min(760px, calc(100% - 32px)); padding-top: 130px; }
+  .heroCopy { max-width: 680px; }
+}
+
+@media (max-width: 620px) {
+  .hero { width: calc(100% - 22px); gap: 34px; padding-top: 112px; }
+  .heroCopy h1 { font-size: clamp(44px, 14vw, 64px); }
+  .formCard { padding: 25px 17px; border-radius: 22px; }
+  .formHeading { display: block; }
+  .noPayment { display: inline-block; margin-top: 15px; }
+  .packageGrid, .fieldRow { grid-template-columns: 1fr; }
+  .summary div { display: grid; gap: 5px; }
+  .summary dd { text-align: left; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .packageOption, .submitButton, .secondaryButton { transition: none; }
+}

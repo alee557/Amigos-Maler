@@ -3,6 +3,7 @@ import PartnerControls from "@/components/admin/PartnerControls";
 import PropertyPublication from "@/components/admin/PropertyPublication";
 import AdminShell from "@/components/admin/AdminShell";
 import AdminStatusSelect from "@/components/admin/AdminStatusSelect";
+import AdminRequestSummary from "@/components/admin/AdminRequestSummary";
 import { getAdminEnquiries } from "@/lib/adminStore";
 import { getCurrentAdmin } from "@/lib/currentAdmin";
 import styles from "@/components/admin/Admin.module.css";
@@ -34,10 +35,9 @@ export default async function AdminEnquiriesPage() {
         <table className={styles.table}>
           <thead>
             <tr>
-              <th>Name</th>
-              <th>Email</th>
+              <th>Customer</th>
               <th>Project</th>
-              <th>Message</th>
+              <th>Request details</th>
               <th>Created</th>
               <th>Status</th>
             </tr>
@@ -45,10 +45,9 @@ export default async function AdminEnquiriesPage() {
           <tbody>
             {enquiries.map((enquiry) => (
               <tr key={enquiry.id}>
-                <td>{enquiry.customerName || enquiry.name}</td>
-                <td>{enquiry.email}</td>
+                <td className={styles.personCell}><strong>{enquiry.customerName || enquiry.name}</strong><span>{enquiry.email}</span></td>
                 <td>{enquiry.projectType}</td>
-                <td className={styles.messageCell}>{enquiry.message}{enquiry.metadata?.publicRequest && <RequestDelivery id={enquiry.id} staff={enquiry.metadata.staffSent} visitor={enquiry.metadata.visitorSent}/>} {enquiry.projectType === "Partner application" && enquiry.status === "APPROVED" && <PartnerControls id={enquiry.id} />}{enquiry.projectType === "Property listing" && <PropertyPublication id={enquiry.id} publication={enquiry.publication} />}{enquiry.hasAttachment && <p><a href={`/api/admin/enquiries/${enquiry.id}/attachment`}>Download attachment</a></p>}</td>
+                <td className={styles.messageCell}><AdminRequestSummary request={enquiry} /><details className={styles.requestDetails}><summary>Open request actions</summary><div>{enquiry.metadata?.publicRequest && <RequestDelivery id={enquiry.id} staff={enquiry.metadata.staffSent} visitor={enquiry.metadata.visitorSent}/>} {enquiry.projectType === "Partner application" && enquiry.status === "APPROVED" && <PartnerControls id={enquiry.id} />}{enquiry.projectType === "Property listing" && <PropertyPublication id={enquiry.id} publication={enquiry.publication} />}{enquiry.hasAttachment && <p><a href={`/api/admin/enquiries/${enquiry.id}/attachment`}>Download attachment</a></p>}</div></details></td>
                 <td>{enquiry.created}</td>
                 <td>
                   <AdminStatusSelect

@@ -52,6 +52,19 @@ function formatScheduledDateTime(value) {
   }).format(value);
 }
 
+function formatRequestedDate(value) {
+  if (!value || value === "To be scheduled") return value || "Not scheduled";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+
+  return new Intl.DateTimeFormat("en-GB", {
+    weekday: "short",
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    timeZone: "Europe/Zurich"
+  }).format(new Date(`${value}T12:00:00Z`));
+}
+
 function formatEstimateRange(project) {
   const min = Number(project.estimatedMinCents || 0);
   const max = Number(project.estimatedMaxCents || project.estimatedValueCents || 0);
@@ -169,22 +182,26 @@ export async function getAdminEnquiries({ limit } = {}) {
     ? await sql`
       select consultations.id, consultations.name, consultations.email, consultations.project_type as "projectType",
         consultations.message, consultations.status, consultations.created_at as "createdAt",
+        appointments.date as "requestedDate", appointments.time as "requestedTime",
         consultations.metadata, (select jsonb_build_object('title',pub.title,'location',pub.location,'details',pub.details,'region',pub.region,'offer',pub.offer,'price',pub.price,'published',pub.published,'hasPhoto',pub.photo_webp is not null,'extra',pub.extra) from property_publications pub where pub.consultation_id=consultations.id) as publication,
         exists(select 1 from property_listing_attachments where consultation_id = consultations.id) as "hasAttachment",
         customers.name as "customerName"
       from consultations
       left join customers on customers.id = consultations.customer_id
+      left join appointments on appointments.consultation_id = consultations.id
       order by consultations.created_at desc
       limit ${limit}
     `
     : await sql`
       select consultations.id, consultations.name, consultations.email, consultations.project_type as "projectType",
         consultations.message, consultations.status, consultations.created_at as "createdAt",
+        appointments.date as "requestedDate", appointments.time as "requestedTime",
         consultations.metadata, (select jsonb_build_object('title',pub.title,'location',pub.location,'details',pub.details,'region',pub.region,'offer',pub.offer,'price',pub.price,'published',pub.published,'hasPhoto',pub.photo_webp is not null,'extra',pub.extra) from property_publications pub where pub.consultation_id=consultations.id) as publication,
         exists(select 1 from property_listing_attachments where consultation_id = consultations.id) as "hasAttachment",
         customers.name as "customerName"
       from consultations
       left join customers on customers.id = consultations.customer_id
+      left join appointments on appointments.consultation_id = consultations.id
       order by consultations.created_at desc
     `;
 
@@ -225,7 +242,7 @@ export async function getAdminAppointments({ limit } = {}) {
     ...row,
     statusLabel: readableStatus(row.status),
     created: formatDate(row.createdAt),
-    scheduled: formatScheduledDateTime(row.scheduledAt)
+    scheduled: row.scheduledAt ? formatScheduledDateTime(row.scheduledAt) : formatRequestedDate(row.date)
   }));
 }
 
@@ -238,11 +255,13 @@ export async function getAdminCrmData() {
       projects.created_at as "createdAt",
       coalesce(customers.name, consultations.name) as "customerName",
       coalesce(customers.email, consultations.email) as email,
-      consultations.message,
+      consultations.message, consultations.metadata,
+      appointments.date as "requestedDate", appointments.time as "requestedTime",
       coalesce(photo_counts.photos, 0)::int as "photoCount"
     from projects
     left join customers on customers.id = projects.customer_id
     left join consultations on consultations.id = projects.consultation_id
+    left join appointments on appointments.consultation_id = consultations.id
     left join offer_calculator_sessions on offer_calculator_sessions.project_id = projects.id
     left join (
       select session_id, count(*)::int as photos

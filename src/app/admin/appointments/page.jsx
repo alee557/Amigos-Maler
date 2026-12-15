@@ -37,6 +37,7 @@ export default async function AdminAppointmentsPage() {
               <th>Customer</th>
               <th>Email</th>
               <th>Appointment</th>
+              <th>Booked on</th>
               <th>Date</th>
               <th>Time</th>
               <th>Schedule</th>
@@ -51,6 +52,7 @@ export default async function AdminAppointmentsPage() {
                 </td>
                 <td className={styles.emailCell}>{appointment.email}</td>
                 <td className={styles.titleCell}>{appointment.title}</td>
+                <td className={styles.bookedCell}>{appointment.created}</td>
                 <td className={styles.scheduledCell}>{appointment.scheduled}</td>
                 <td className={styles.timeCell}>{appointment.time}</td>
                 <td className={styles.scheduleCell}>

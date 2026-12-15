@@ -7,7 +7,7 @@ export default function DigitalToolsSection() {
           <h2>Built for people who<br /><span>want to see it first.</span></h2>
         </div>
         <div className="dtools-grid">
-          <a href="/color-and-material" className="dtools-card dtools-card-ai" id="dtoolsCardAI">
+          <a href="/dienstleistungen/farbe-und-tapete#amigos-design-studio" className="dtools-card dtools-card-ai" id="dtoolsCardAI">
             <div className="dtools-card-glow" />
             <div className="dtools-card-top">
               <span className="dtools-eyebrow">AI VISUALIZER</span>

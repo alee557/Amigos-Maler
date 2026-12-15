@@ -786,6 +786,113 @@
   color: #071A33 !important;
 }
 
+/* Booking page: always reserve a visible desktop slot for the shared four-dot menu. */
+:global(body #siteHeader.online-booking-header > .header-settings-menu) {
+  display: block !important;
+  flex: 0 0 42px !important;
+  width: 42px !important;
+  min-width: 42px !important;
+  margin-left: 10px !important;
+  overflow: visible !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+/* Checkout header: reserve the desktop slot for the existing display-options control. */
+:global(body #siteHeader.checkout-header > .header-settings-menu) {
+  display: block !important;
+  flex: 0 0 42px !important;
+  width: 42px !important;
+  min-width: 42px !important;
+  margin-left: 10px !important;
+  overflow: visible !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+:global(body #siteHeader.checkout-header #headerDisplaySettings) {
+  display: grid !important;
+  width: 38px !important;
+  height: 38px !important;
+  grid-template-columns: repeat(2, 6px) !important;
+  grid-template-rows: repeat(2, 6px) !important;
+  place-content: center !important;
+  gap: 5px !important;
+  padding: 0 !important;
+  border: 1px solid rgba(255, 255, 255, .42) !important;
+  border-radius: 50% !important;
+  background: rgba(255, 255, 255, .08) !important;
+  color: #fff !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+:global(body #siteHeader.checkout-header #headerDisplaySettings span) {
+  display: block !important;
+  width: 6px !important;
+  height: 6px !important;
+  border-radius: 50% !important;
+  background: #fff !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+:global(html:not([data-theme="amigos-dark"]) body #siteHeader.checkout-header #headerDisplaySettings) {
+  border-color: rgba(7, 26, 51, .28) !important;
+  background: rgba(7, 26, 51, .05) !important;
+  color: #071a33 !important;
+}
+
+:global(html:not([data-theme="amigos-dark"]) body #siteHeader.checkout-header #headerDisplaySettings span) {
+  background: #071a33 !important;
+}
+
+:global(body #siteHeader.online-booking-header #headerDisplaySettings) {
+  display: grid !important;
+  width: 38px !important;
+  height: 38px !important;
+  grid-template-columns: repeat(2, 6px) !important;
+  grid-template-rows: repeat(2, 6px) !important;
+  place-content: center !important;
+  gap: 5px !important;
+  padding: 0 !important;
+  border: 1px solid rgba(7, 26, 51, .28) !important;
+  border-radius: 50% !important;
+  background: #fff !important;
+  color: #071a33 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+:global(body #siteHeader.online-booking-header #headerDisplaySettings span) {
+  display: block !important;
+  width: 6px !important;
+  height: 6px !important;
+  border-radius: 50% !important;
+  background: #071a33 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+@media (min-width: 1361px) {
+  :global(body #siteHeader.online-booking-header > .site-nav) {
+    gap: clamp(10px, 1vw, 18px) !important;
+  }
+
+  :global(body #siteHeader.online-booking-header > .header-actions) {
+    flex: 0 0 auto !important;
+    transform: none !important;
+  }
+
+  :global(body #siteHeader.online-booking-header > .header-settings-menu > #headerDisplaySettings) {
+    top: 0 !important;
+  }
+
+  :global(body #siteHeader.checkout-header > .header-settings-menu > #headerDisplaySettings) {
+    top: 0 !important;
+  }
+}
+
 :global(body #headerDisplaySettings::-webkit-details-marker) {
   display: none !important;
 }

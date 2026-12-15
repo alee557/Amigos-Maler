@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import { useLanguage } from "./LanguageProvider";
 import styles from "./ServicesMegaMenu.module.css";
 
 const groups = [
@@ -17,7 +18,7 @@ const groups = [
       { href: "/interior-painting", icon: "roller", title: "Interior Rooms", description: "Walls, ceilings and doors, painted cleanly and precisely." },
       { href: "/exterior-painting", icon: "house", title: "Exterior", description: "Long-lasting protection in all weather conditions." },
       { href: "/spray-painting", icon: "roller", title: "Spray Painting", description: "Spray workshop" },
-      { href: "/color-and-material", icon: "palette", title: "Color Consultation", description: "Individual concepts and harmonious colors." },
+      { href: "/dienstleistungen/farbe-und-tapete", icon: "palette", title: "Color Consultation", description: "Individual concepts and harmonious colors." },
     ],
   },
   {
@@ -33,6 +34,22 @@ const groups = [
       { href: "/Plastering", icon: "trowel", title: "Plastering", description: "Fill, smooth and perfect." },
       { href: "/Drywall", icon: "wall", title: "Drywall", description: "Walls, ceilings and room solutions." },
       { href: "/Facade-Renovation", icon: "building", title: "Facade Renovations", description: "Protection and new radiance for your property." },
+    ],
+  },
+  {
+    id: "packages",
+    label: "Service Packages",
+    title: "Service packages & online booking",
+    description: "Choose a focused package for smaller jobs or reserve a preferred consultation time online.",
+    image: "/assets/plans/home-care-basic.png",
+    darkImage: "/assets/plans/home-care-basic.png",
+    imageAlt: "Modern residential property maintained by Amigos Maler",
+    action: { href: "/online-booking", label: "Book an appointment online" },
+    services: [
+      { href: "/services#express-service", icon: "wrench", title: "Express Service", description: "Three working hours for minor repairs and touch-ups." },
+      { href: "/schadensservice#mould-care", icon: "shield", title: "Mould Care", description: "On-site moisture inspection with documentation and recommendations." },
+      { href: "/interior-painting#express-refresh", icon: "roller", title: "Express Refresh", description: "A focused time package for selected painting work." },
+      { href: "/appartment-renovation#express-renovation", icon: "house", title: "Express Renovation", description: "A clear renovation starting point based on floor area." },
     ],
   },
 ];
@@ -56,13 +73,14 @@ function ServiceIcon({ name }) {
 }
 
 export default function ServicesMegaMenu({ isDark = false }) {
+  const { t } = useLanguage();
   const [activeId, setActiveId] = useState(groups[0].id);
   const activeGroup = groups.find((group) => group.id === activeId) || groups[0];
   const activeImage = isDark ? activeGroup.darkImage : activeGroup.image;
 
   return (
-    <div id="services-panel" className={styles.menu} aria-label="Services menu">
-      <div className={styles.tabs} role="tablist" aria-label="Service categories">
+    <div id="services-panel" className={styles.menu} aria-label={t("Services menu")}>
+      <div className={styles.tabs} role="tablist" aria-label={t("Service categories")}>
         {groups.map((group) => (
           <button
             key={group.id}
@@ -75,23 +93,24 @@ export default function ServicesMegaMenu({ isDark = false }) {
             onMouseEnter={() => setActiveId(group.id)}
             onFocus={() => setActiveId(group.id)}
           >
-            <span className={styles.tabLabel} style={{ color: isDark ? "#ffffff" : "#000000" }}>{group.label}</span>
+            <span className={styles.tabLabel} style={{ color: isDark ? "#ffffff" : "#000000" }}>{t(group.label)}</span>
           </button>
         ))}
       </div>
 
       <div className={styles.services} role="tabpanel">
         <div className={styles.intro}>
-          <strong>{activeGroup.title}</strong>
-          <span>{activeGroup.description}</span>
+          <strong>{t(activeGroup.title)}</strong>
+          <span>{t(activeGroup.description)}</span>
+          {activeGroup.action && <a className={styles.bookingLink} href={activeGroup.action.href}>{t(activeGroup.action.label)}</a>}
         </div>
         <div className={styles.serviceGrid}>
           {activeGroup.services.map((service) => (
             <a className={styles.service} href={service.href} key={service.title}>
               <span className={styles.icon}><ServiceIcon name={service.icon} /></span>
               <span className={styles.serviceCopy}>
-                <strong>{service.title}</strong>
-                <small>{service.description}</small>
+                <strong>{t(service.title)}</strong>
+                <small>{t(service.description)}</small>
               </span>
             </a>
           ))}
@@ -102,7 +121,7 @@ export default function ServicesMegaMenu({ isDark = false }) {
         <Image
           key={activeImage}
           src={activeImage}
-          alt={activeGroup.imageAlt}
+          alt={t(activeGroup.imageAlt)}
           fill
           sizes="340px"
         />

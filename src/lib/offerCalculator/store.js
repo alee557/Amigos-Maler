@@ -277,8 +277,8 @@ export async function verifySessionCode({ sessionId, code }) {
         where id = ${verified.projectId}
       `;
       await sql`
-        insert into crm_notes (id, project_id, author_name, note)
-        values (${crypto.randomUUID()}, ${verified.projectId}, 'System', 'E-mail verified, price shown')
+        insert into crm_notes (id, project_id, author_type, body)
+        values (${crypto.randomUUID()}, ${verified.projectId}, 'SYSTEM', 'E-mail verified, price shown')
       `;
     } catch (err) {
       console.error("Error updating verified project crm status:", err);
@@ -296,7 +296,7 @@ export async function getVerifiedSession(sessionId) {
     select id, mode, status, email, email_verified_at as "emailVerifiedAt",
       property_type as "propertyType", room_type as "roomType", components, services, quantities,
       project_notes as "projectNotes", estimated_min_cents as "minCents",
-      estimated_max_cents as "maxCents", currency, project_id as "projectId",
+      estimated_max_cents as "maxCents", currency, consultation_id as "consultationId", project_id as "projectId",
       condition, postal_code as "postalCode", city, source
     from offer_calculator_sessions
     where id = ${sessionId}

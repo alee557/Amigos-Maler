@@ -3,9 +3,11 @@ import { createConsultationRequest } from "@/lib/customerStore";
 import { notifyRequest } from "@/lib/requestNotifications";
 import { SESSION_COOKIE, verifyCustomerSession } from "@/lib/session";
 import { cleanText, validateConsultationInput } from "@/lib/validation";
+import { getOnlineBookingPackage } from "@/lib/onlineBooking";
 
 import { validWorkDate, validConsultationPreference } from "@/lib/workDates";
 import { requestDetails } from "@/lib/requestFields";
+import { enforceRateLimit, rateLimitResponse, requestClientKey } from "@/lib/rateLimit";
 
 export const runtime = "nodejs";
 
@@ -15,10 +17,19 @@ export async function POST(request) {
   }
   const formData = await request.formData().catch(() => null);
   if (!formData) return NextResponse.json({ error: "Form data is required." }, { status: 400 });
+  const source = typeof formData.get("source") === "string" ? formData.get("source").slice(0, 150) : null;
+  const bookingPackageId = cleanText(formData.get("bookingPackage"));
+  const bookingPackage = getOnlineBookingPackage(bookingPackageId);
+  if (bookingPackageId && !bookingPackage) {
+    return NextResponse.json({ error: "Select a valid service package." }, { status: 400 });
+  }
+  if (source === "/online-booking" && !bookingPackage) {
+    return NextResponse.json({ error: "Select a service package." }, { status: 400 });
+  }
   const validation = validateConsultationInput({
     name: formData.get("name") || formData.get("Name"),
     email: formData.get("email") || formData.get("Email"),
-    projectType: formData.get("projectType") || formData.get("Project type"),
+    projectType: bookingPackage?.projectType || formData.get("projectType") || formData.get("Project type"),
     message: formData.get("message") || formData.get("Message")
   });
 
@@ -26,9 +37,17 @@ export async function POST(request) {
     return NextResponse.json({ error: "Please fix the highlighted fields.", errors: validation.errors }, { status: 400 });
   }
 
+  const limit = await enforceRateLimit({ scope: "consultation", key: requestClientKey(request, validation.values.email), limit: 10, windowSeconds: 60 * 60 });
+  if (!limit.allowed) return rateLimitResponse(NextResponse, limit);
+
   const execution = formData.get("requestPurpose") === "Execution";
   const consultationDay = formData.get("consultationDay") || "";
   const consultationTime = formData.get("consultationTime") || "";
+  const propertyLocation = cleanText(formData.get("propertyLocation"));
+  const bookingNotes = cleanText(formData.get("bookingNotes"));
+  if (bookingPackage && (!consultationDay || !consultationTime || !propertyLocation || propertyLocation.length > 150)) {
+    return NextResponse.json({ error: "Complete the package, appointment, and property location fields." }, { status: 400 });
+  }
   if (!validConsultationPreference(consultationDay, consultationTime)) return NextResponse.json({error:"Invalid consultation date or time."}, {status:400});
   if (!execution && consultationDay) validation.values.message += `\nConsultation preference (Europe/Zurich): ${consultationDay} ${consultationTime}. Pending team confirmation.`;
   const workDay = execution ? formData.get("workDay") : "";
@@ -78,8 +97,21 @@ export async function POST(request) {
       workDay,
       execution,
       workEnd,
+      consultationDay,
+      consultationTime,
+      appointmentTitle: bookingPackage ? `Online booking: ${bookingPackage.name}` : undefined,
+      crmService: bookingPackage?.name,
       metadata: { publicRequest: true, locale: ["de","en","es"].includes(formData.get("locale")) ? formData.get("locale") : "de",
-        source: typeof formData.get("source") === "string" ? formData.get("source").slice(0,150) : null },
+        source,
+        ...(bookingPackage ? {
+          bookingPackage: bookingPackage.id,
+          bookingPackageName: bookingPackage.name,
+          propertyLocation,
+          preferredDate: consultationDay,
+          preferredTime: consultationTime,
+          timezone: "Europe/Zurich",
+          bookingNotes: bookingNotes || "No additional notes"
+        } : {}) },
       phone
     });
 

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import styles from "@/components/admin/Admin.module.css";
 
 export default function PartnerControls({id}) {
   const [notice,setNotice]=useState("");
@@ -18,11 +19,11 @@ export default function PartnerControls({id}) {
       router.refresh();
     } catch {setNotice(id?"Could not complete this action. Check approval, mail configuration and project reference.":"The code is invalid or expired for this account.");}
   }
-  return id ? <details><summary>Partner access and assignments</summary><form onSubmit={submit}>
-    <button value="invite" disabled={notice==="Saving…"}>Email activation code</button>
-    <label>Project ID <input name="project"/></label>
-    <label>Brief visible to the partner <textarea name="brief" maxLength={1500}/></label>
-    <button value="assign" disabled={notice==="Saving…"}>Assign project</button> <button value="remove" disabled={notice==="Saving…"}>Remove assignment</button>
+  return id ? <details className={styles.inlineDetails}><summary>Partner access and assignments</summary><form className={styles.inlineForm} onSubmit={submit}>
+    <button className={styles.outlineButton} value="invite" disabled={notice==="Saving…"}>Email activation code</button>
+    <label><span>Project ID</span><input className={styles.control} name="project"/></label>
+    <label><span>Brief visible to the partner</span><textarea className={styles.control} name="brief" maxLength={1500}/></label>
+    <div className={styles.formActions}><button className={styles.primaryButton} value="assign" disabled={notice==="Saving…"}>Assign project</button><button className={styles.outlineButton} value="remove" disabled={notice==="Saving…"}>Remove assignment</button></div>
     <p role="status">{notice}</p>
-  </form></details> : <form onSubmit={submit}><label>Activation code <input name="token" autoComplete="off" required minLength={48} maxLength={48}/></label> <button disabled={notice==="Saving…"}>Activate partner access</button><p role="status">{notice}</p></form>;
+  </form></details> : <form className={styles.inlineForm} onSubmit={submit}><label><span>Activation code</span><input className={styles.control} name="token" autoComplete="off" required minLength={48} maxLength={48}/></label><button className={styles.primaryButton} disabled={notice==="Saving…"}>Activate partner access</button><p role="status">{notice}</p></form>;
 }

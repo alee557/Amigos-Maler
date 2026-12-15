@@ -46,7 +46,7 @@ export default async function CustomerAppointmentsPage() {
             {appointments.map((appointment) => (
               <Fragment key={appointment.id}>
                 <tr>
-                  <td>{appointment.id}</td>
+                  <td>{appointment.reference}</td>
                   <td>{appointment.title}</td>
                   <td>{appointment.date}</td>
                   <td>{appointment.time}</td>

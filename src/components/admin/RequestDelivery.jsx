@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import styles from "@/components/admin/Admin.module.css";
 
 export default function RequestDelivery({ id, staff, visitor }) {
   const [status,setStatus]=useState("");
@@ -13,8 +14,8 @@ export default function RequestDelivery({ id, staff, visitor }) {
       router.refresh();
     } catch {setStatus("Delivery unavailable.");}
   }
-  return <div>Staff email {staff?"sent":"pending"} · Visitor email {visitor?"sent":"pending"}
-    {(!staff || !visitor) && <button disabled={status==="Sending…"} onClick={retry}>Retry pending emails</button>}
-    <p role="status">{status}</p>
+  return <div className={styles.deliveryStatus}><div><span data-complete={staff}>Staff email: {staff?"sent":"pending"}</span><span data-complete={visitor}>Customer email: {visitor?"sent":"pending"}</span></div>
+    {(!staff || !visitor) && <button className={styles.outlineButton} disabled={status==="Sending…"} onClick={retry}>Retry email delivery</button>}
+    {status && <p role="status">{status}</p>}
   </div>;
 }

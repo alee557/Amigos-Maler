@@ -1,4 +1,6 @@
 /* eslint-disable react/no-unescaped-entities */
+import ServicePackageDetail from "@/components/ServicePackageDetail";
+
 export default function ServicesContent() {
   return (
     <>
@@ -57,6 +59,8 @@ export default function ServicesContent() {
 
         </div>
     </section>
+
+    <ServicePackageDetail packageId="express-service" />
 
     {/* ================= SERVICE TICKER ================= */}
     <section className="service-ticker">
@@ -531,7 +535,7 @@ export default function ServicesContent() {
                             matching architecture and personal style.
                         </p>
 
-                        <a href="/color-and-material">
+                        <a href="/dienstleistungen/farbe-und-tapete">
                             Learn More →
                         </a>
 
@@ -1023,8 +1027,8 @@ export default function ServicesContent() {
 
 
             <p>
-                Whether it is a single room, apartment,
-                house or facade — tell us what you are planning.
+                For smaller jobs, choose one of our four focused service packages
+                or reserve your preferred consultation time online.
             </p>
 
 
@@ -1032,13 +1036,13 @@ export default function ServicesContent() {
             <div className="cta-buttons">
 
 
-                <a id="servicesFinalQuoteButton" href="/#quote">
-                    Request Free Quote
+                <a id="servicesFinalQuoteButton" href="/#servicepakete">
+                    View Service Packages
                 </a>
 
 
-                <a id="servicesFinalDiscussButton" href="/contact">
-                    Discuss Project
+                <a id="servicesFinalDiscussButton" href="/online-booking">
+                    Book online
                 </a>
 
 

@@ -1,4 +1,6 @@
 /* eslint-disable react/no-unescaped-entities */
+import ServicePackageDetail from "@/components/ServicePackageDetail";
+
 export default function AppartmentRenovationContent() {
   return (
     <>
@@ -18,6 +20,8 @@ export default function AppartmentRenovationContent() {
         </div>
         <div className="ren-floating-shape"></div>
     </section>
+
+    <ServicePackageDetail packageId="express-renovation" />
 
     <section className="ren-intro">
         <div className="ren-intro-wrapper">
@@ -177,7 +181,7 @@ export default function AppartmentRenovationContent() {
                     <span>↔</span>
                 </div>
             </div>
-            <input type="range" min="0" max="100" value="50" className="ba-range" />
+            <input type="range" min="0" max="100" defaultValue="50" className="ba-range" />
         </div>
     </section>
 

@@ -31,6 +31,34 @@ export async function sendVerificationEmail({ email, code }) {
   };
 }
 
+export async function sendCustomerRegistrationEmail({ email, code }) {
+  if (process.env.RESEND_API_KEY && process.env.OFFER_EMAIL_FROM) {
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        from: process.env.OFFER_EMAIL_FROM,
+        to: email,
+        subject: "Verify your AMIGOS MALER customer account",
+        html: `<p>Your AMIGOS MALER account verification code is <strong>${code}</strong>.</p><p>This code expires in 15 minutes.</p>`
+      })
+    });
+
+    if (!response.ok) throw new Error("Account verification e-mail could not be sent.");
+    return { delivered: true };
+  }
+
+  if (process.env.NODE_ENV !== "production") {
+    console.log(`[AMIGOS customer registration] Verification code for ${email}: ${code}`);
+    return { delivered: false, developmentCode: code };
+  }
+
+  return { delivered: false };
+}
+
 export async function sendProjectEnquiryEmail({ to, name, email, phone, projectType, message, deliveryKey }) {
   const target = to || process.env.CONTACT_NOTIFICATION_EMAIL || process.env.ADMIN_EMAIL;
 

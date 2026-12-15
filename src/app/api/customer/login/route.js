@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { authenticateCustomer } from "@/lib/customerStore";
 import { createCustomerSession, hasSessionSecret, SESSION_COOKIE, SESSION_DURATION_SECONDS } from "@/lib/session";
 import { validateLoginInput } from "@/lib/validation";
+import { enforceRateLimit, rateLimitResponse, requestClientKey } from "@/lib/rateLimit";
 
 export const runtime = "nodejs";
 
@@ -28,6 +29,9 @@ export async function POST(request) {
   if (!validation.valid) {
     return NextResponse.json({ error: "Please fix the highlighted fields.", errors: validation.errors }, { status: 400 });
   }
+
+  const limit = await enforceRateLimit({ scope: "customer-login", key: requestClientKey(request, validation.values.email), limit: 8, windowSeconds: 15 * 60 });
+  if (!limit.allowed) return rateLimitResponse(NextResponse, limit);
 
   let customer;
 

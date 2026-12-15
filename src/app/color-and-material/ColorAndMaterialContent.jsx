@@ -1,5 +1,6 @@
 /* eslint-disable react/no-unescaped-entities */
 import styles from "./ColorAndMaterial.module.css";
+import PropertyVisualizer from "@/components/home/PropertyVisualizer";
 
 export default function ColorAndMaterialContent() {
   return (
@@ -18,7 +19,7 @@ export default function ColorAndMaterialContent() {
                 usage and personal style.</p>
             <div className="color-hero-actions reveal-color">
                 <a id="colorHeroConsultationBtn" href="#consultation" className="color-btn color-btn-primary">Request a Consultation</a>
-                <a id="colorHeroExploreBtn" href="#color-experience" className="color-btn color-btn-light">Explore Colors</a>
+                <a id="colorHeroExploreBtn" href="#amigos-design-studio" className="color-btn color-btn-light">Explore Colors</a>
             </div>
         </div>
         <div className="color-hero-note">
@@ -109,49 +110,15 @@ export default function ColorAndMaterialContent() {
         </div>
     </section>
 
-    <section className="color-experience" id="color-experience">
+    <section className="color-experience" id="amigos-design-studio">
         <div className="color-experience-intro">
             <div>
-                <span className="color-kicker">INTERACTIVE COLOR EXPERIENCE</span>
-                <h2>Which color<br /><em>suits your room?</em></h2>
+                <span className="color-kicker">AMIGOS DESIGN STUDIO</span>
+                <h2>Visualize Your Property<br /><em>Before You Paint.</em></h2>
             </div>
-            <p>Explore different color directions and see how a single change can transform the atmosphere of a space.
-            </p>
+            <p>Upload a photo of your facade, living room, bedroom, office or kitchen and instantly explore different paint colors, materials and finishes before making a decision.</p>
         </div>
-        <div className="color-room-stage">
-            <div className="color-room-image">
-                <img src="/assets/external/appartment-renovation/photo-1600210492486-724fe5c67fb0.webp??auto=format&fit=crop&w=2200&q=90"
-                    alt="Interior room for interactive color selection" />
-                <div className="room-color-wall"></div>
-                <div className="room-color-glow"></div>
-            </div>
-            <div id="colorRoomInfo" className="color-room-info">
-                <span className="room-selection-label">SELECTED COLOR</span>
-                <h3 className="room-selected-name">Warm White</h3>
-                <p className="room-selected-description">A soft, timeless tone that keeps the room bright and calm.</p>
-            </div>
-            <div className="color-swatches" role="group" aria-label="Room color selection">
-                <button className="color-swatch active" style={{ "--swatch": "#E8E1D4" }} data-color="#E8E1D4" data-name="Warm White"
-                    data-description="A soft, timeless tone that keeps the room bright and calm."
-                    aria-label="Warm White"><span></span><small>Warm White</small></button>
-                <button className="color-swatch" style={{ "--swatch": "#C9B89D" }} data-color="#C9B89D" data-name="Sand"
-                    data-description="A warm natural shade that adds softness and depth to the space."
-                    aria-label="Sand"><span></span><small>Sand</small></button>
-                <button className="color-swatch" style={{ "--swatch": "#A89F92" }} data-color="#A89F92" data-name="Greige"
-                    data-description="A balanced neutral that works beautifully with contemporary interiors."
-                    aria-label="Greige"><span></span><small>Greige</small></button>
-                <button className="color-swatch" style={{ "--swatch": "#82927D" }} data-color="#82927D" data-name="Natural Tone"
-                    data-description="A muted natural tone that brings a calm connection to the room."
-                    aria-label="Natural Tone"><span></span><small>Natural Tone</small></button>
-                <button className="color-swatch" style={{ "--swatch": "#B59E84" }} data-color="#B59E84" data-name="Soft Clay"
-                    data-description="A soft clay shade that adds gentle warmth and depth."
-                    aria-label="Soft Clay"><span></span><small>Soft Clay</small></button>
-            </div>
-            <div className="color-experience-meta">
-                <span>LIVE PREVIEW</span>
-                <span>01 / 05</span>
-            </div>
-        </div>
+        <PropertyVisualizer />
     </section>
 
     {/* <section className="color-light" id="colorLight">

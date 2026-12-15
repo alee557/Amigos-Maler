@@ -5,6 +5,7 @@ import LogoutButton from "./LogoutButton";
 
 const navItems = [
   { href: "/customer/dashboard", label: "Dashboard" },
+  { href: "/customer/orders", label: "Orders & Subscriptions" },
   { href: "/customer/invoices", label: "Invoices" },
   { href: "/customer/appointments", label: "Appointments" }
 ];

@@ -34,11 +34,18 @@ const nextConfig = {
     return config;
   },
   async redirects() {
-    return legacyPages.map((page) => ({
+    return [
+      {
+        source: "/color-and-material",
+        destination: "/dienstleistungen/farbe-und-tapete",
+        permanent: true
+      },
+      ...legacyPages.map((page) => ({
       source: `/${page}.html`,
-      destination: `/${page}`,
+      destination: page === "color-and-material" ? "/dienstleistungen/farbe-und-tapete" : `/${page}`,
       permanent: true
-    }));
+      }))
+    ];
   },
   async headers() {
     return [
