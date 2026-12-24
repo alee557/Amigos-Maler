@@ -1,7 +1,10 @@
 import AssetPageShell from "@/components/AssetPageShell";
 import FacadeRenovationContent from "./FacadeRenovationContent";
 
+import { publicCanonical } from "@/lib/publicSite";
+
 export const metadata = {
+  alternates: publicCanonical("/Facade-Renovation"),
   title: "Facade Renovation | Amigos Maler"
 };
 

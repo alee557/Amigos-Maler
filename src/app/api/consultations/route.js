@@ -1,9 +1,12 @@
+import { amigosImmoEnabled } from "@/lib/amigosImmo";
 import { NextResponse } from "next/server";
 import { createConsultationRequest } from "@/lib/customerStore";
 import { notifyRequest } from "@/lib/requestNotifications";
 import { SESSION_COOKIE, verifyCustomerSession } from "@/lib/session";
 import { cleanText, validateConsultationInput } from "@/lib/validation";
 import { getOnlineBookingPackage } from "@/lib/onlineBooking";
+import { validExpressSlot } from "@/lib/expressBookingSlots";
+import { amountIncludingVat } from "@/lib/subscriptionCatalog";
 
 import { validWorkDate, validConsultationPreference } from "@/lib/workDates";
 import { requestDetails } from "@/lib/requestFields";
@@ -37,6 +40,10 @@ export async function POST(request) {
     return NextResponse.json({ error: "Please fix the highlighted fields.", errors: validation.errors }, { status: 400 });
   }
 
+  if (!amigosImmoEnabled && ["Property listing", "Property enquiry"].includes(validation.values.projectType)) {
+    return NextResponse.json({ error: "Property enquiries are currently unavailable." }, { status: 404 });
+  }
+
   const limit = await enforceRateLimit({ scope: "consultation", key: requestClientKey(request, validation.values.email), limit: 10, windowSeconds: 60 * 60 });
   if (!limit.allowed) return rateLimitResponse(NextResponse, limit);
 
@@ -47,6 +54,9 @@ export async function POST(request) {
   const bookingNotes = cleanText(formData.get("bookingNotes"));
   if (bookingPackage && (!consultationDay || !consultationTime || !propertyLocation || propertyLocation.length > 150)) {
     return NextResponse.json({ error: "Complete the package, appointment, and property location fields." }, { status: 400 });
+  }
+  if (bookingPackage && (execution || !validExpressSlot(consultationDay, consultationTime) || formData.get("privacyConsent") !== "yes" || !bookingNotes)) {
+    return NextResponse.json({ error: "Choose an available Express time, describe the work and accept the privacy notice." }, { status: 400 });
   }
   if (!validConsultationPreference(consultationDay, consultationTime)) return NextResponse.json({error:"Invalid consultation date or time."}, {status:400});
   if (!execution && consultationDay) validation.values.message += `\nConsultation preference (Europe/Zurich): ${consultationDay} ${consultationTime}. Pending team confirmation.`;
@@ -72,8 +82,11 @@ export async function POST(request) {
   const details = requestDetails(validation.values.projectType, formData);
   if (!details) return NextResponse.json({ error: "Invalid request details." }, { status: 400 });
   if (details.length) validation.values.message = [...details, validation.values.message].join("\n");
-  if (["Property listing", "Damage report", "Partner application", "Visualizer enquiry"].includes(validation.values.projectType)) {
+  if (bookingPackage || ["Property listing", "Damage report", "Partner application", "Visualizer enquiry"].includes(validation.values.projectType)) {
     const file = formData.get("upload");
+    if (bookingPackage && (!file?.size || !["image/jpeg", "image/png"].includes(file.type))) {
+      return NextResponse.json({ error: "Upload a JPG or PNG photo of the work area." }, { status: 400 });
+    }
     if (file?.size) {
       if (file.size > 3 * 1024 * 1024) return NextResponse.json({ error: "File too large." }, { status: 413 });
       const bytes = Buffer.from(await file.arrayBuffer());
@@ -110,7 +123,11 @@ export async function POST(request) {
           preferredDate: consultationDay,
           preferredTime: consultationTime,
           timezone: "Europe/Zurich",
-          bookingNotes: bookingNotes || "No additional notes"
+          bookingNotes,
+          durationMinutes: 240,
+          priceNetCents: 45000,
+          priceGrossCents: amountIncludingVat(45000),
+          privacyAcceptedAt: new Date().toISOString()
         } : {}) },
       phone
     });
@@ -121,6 +138,7 @@ export async function POST(request) {
       console.error("Consultation notification e-mail failed:", emailError);
     }
   } catch (error) {
+    if (error.code === "EXPRESS_SLOT_UNAVAILABLE") return NextResponse.json({ error: error.message }, { status: 409 });
     if (error.code === "WORK_DAY_UNAVAILABLE") return NextResponse.json({error:"This date is no longer available."},{status:409});
     console.error("Consultation request failed:", error);
     return NextResponse.json({ error: "Unable to save your enquiry right now." }, { status: 500 });

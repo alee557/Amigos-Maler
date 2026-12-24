@@ -1,11 +1,11 @@
-import { publicOrigin } from "@/lib/publicSite";
+import { publicCanonical } from "@/lib/publicSite";
 import AssetPageShell from "@/components/AssetPageShell";
 import PartnersContent from "./PartnersContent";
 
 export const metadata = {
   title: "Partner werden | Amigos Maler",
   description: "Bewerben Sie sich als Fachpartner für gemeinsame Projekte in der Region Olten.",
-  alternates: publicOrigin ? {canonical:publicOrigin + "/partners"} : undefined
+  alternates: publicCanonical("/partners")
 };
 
 const forcedPartnersThemeCss = `

@@ -35,9 +35,9 @@ html body .hero-content .hero-buttons {
   gap: 18px !important;
 }
 
-#homeHeroCreatingLastingValue,
-html body #homeHeroCreatingLastingValue,
-html body .hero-content h2#homeHeroCreatingLastingValue {
+#homeHeroWelcome,
+html body #homeHeroWelcome,
+html body .hero-content h2#homeHeroWelcome {
   font-size: clamp(34px, 7vw, 64px) !important;
   font-weight: 800 !important;
   line-height: 1.15 !important;
@@ -246,14 +246,67 @@ html body[data-page="home"] section[data-home-hero] .intro-title {
   mix-blend-mode: normal !important;
 }
 
-html body[data-page="home"] #homeHero #homeIntroCta {
+@keyframes homeHeroScrollCue {
+  0%, 100% { transform: translateY(0); opacity: .72; }
+  50% { transform: translateY(8px); opacity: 1; }
+}
+
+html body[data-page="home"] #homeHero #homeIntroScrollHint {
   position: absolute !important;
   left: 50% !important;
-  width: min(360px, calc(100% - 32px)) !important;
-  max-width: 360px !important;
+  top: auto !important;
+  bottom: clamp(28px, 5vh, 58px) !important;
+  display: inline-flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 8px !important;
+  width: min(440px, calc(100% - 32px)) !important;
   margin: 0 !important;
   transform: translateX(-50%) !important;
-  z-index: 2 !important;
+  z-index: 32 !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  font-size: clamp(13px, 1.15vw, 17px) !important;
+  font-weight: 600 !important;
+  line-height: 1.3 !important;
+  text-align: center !important;
+  text-decoration: none !important;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, .55) !important;
+  pointer-events: auto !important;
+}
+
+html body[data-page="home"] #homeHero #homeIntroScrollHint.is-disabled {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* Once the finish picker is visible, the opening scroll cue must not retain
+   an invisible hit area above its wallpaper, colour or texture controls. */
+html body[data-page="home"] #homeHero:has(.paint-icons.show) #homeIntroScrollHint {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+html body[data-page="home"] #homeHero .hero-scroll-arrow {
+  display: grid !important;
+  place-items: center !important;
+  width: 42px !important;
+  height: 34px !important;
+  animation: homeHeroScrollCue 1.8s ease-in-out infinite !important;
+}
+
+html body[data-page="home"] #homeHero .hero-scroll-arrow svg {
+  width: 34px !important;
+  height: 34px !important;
+  overflow: visible !important;
+}
+
+html body[data-page="home"] #homeHero .hero-scroll-arrow path {
+  fill: none !important;
+  stroke: currentColor !important;
+  stroke-width: 2.4 !important;
+  stroke-linecap: round !important;
+  stroke-linejoin: round !important;
 }
 
 
@@ -278,9 +331,6 @@ html body[data-page="home"] #homeHero #homeIntroCta {
     margin: 24px auto 0 !important;
     font-size: clamp(15px, 1.35vw, 20px) !important;
     line-height: 1.55 !important;
-  }
-  html body[data-page="home"] #homeHero #homeIntroCta {
-    top: calc(max(110px, 13vh) + clamp(190px, 18vw, 280px)) !important;
   }
 }
 
@@ -324,13 +374,18 @@ html body[data-page="home"] #homeHero #homeIntroCta {
     margin: 0 auto !important;
     pointer-events: auto !important;
   }
-  html body[data-page="home"] #homeHero #homeIntroCta {
-    position: relative !important;
-    top: auto !important;
-    left: auto !important;
-    transform: none !important;
-    margin: 0 auto !important;
-    pointer-events: auto !important;
+  html body[data-page="home"] #homeHero #homeIntroScrollHint {
+    position: absolute !important;
+    left: 50% !important;
+    bottom: max(86px, calc(env(safe-area-inset-bottom) + 64px)) !important;
+    transform: translateX(-50%) !important;
+    font-size: 14px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body[data-page="home"] #homeHero .hero-scroll-arrow {
+    animation: none !important;
   }
 }
 `;
@@ -338,12 +393,12 @@ html body[data-page="home"] #homeHero #homeIntroCta {
 export default function Page() {
   return (
     <AssetPageShell
-      css={["/style.css?v=surface-gradient-20261203"]}
-      scripts={["/script.js?v=refined-travertine-20261203"]}
+      css={["/style.css?v=home-hero-20261222f"]}
+      scripts={["/script.js?v=home-hero-20261222f"]}
       shell
     >
       <HomeBeforeOffer />
-      <OfferCalculatorHomeCta />
+      <OfferCalculatorHomeCta enabled={process.env.QUICK_QUOTE_APPROVED === "true"} />
       <HomeBeforeProjects />
       <HomeProjectsAndAfter />
       <style dangerouslySetInnerHTML={{ __html: forcedHomeHeroButtonCss }} data-home-hero-button-force />

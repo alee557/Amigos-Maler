@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { sql } from "@/lib/db";
 import { normalizeEmail } from "@/lib/validation";
+import { reserveExpressSlot } from "@/lib/expressBookingSlots";
 
 const PASSWORD_ITERATIONS = 210000;
 const PASSWORD_KEY_LENGTH = 32;
@@ -237,6 +238,10 @@ export async function createConsultationRequest({ customerEmail, name, email, ph
       returning id
     `;
 
+    if (metadata.bookingPackage === "express-service") {
+      await reserveExpressSlot(transaction, { day: consultationDay, time: consultationTime, appointmentId });
+    }
+
     await transaction`
       insert into projects (id, customer_id, consultation_id, title, service, stage, metadata)
       values (${projectId}, ${customer?.id || null}, ${createdConsultation.id}, ${`${serviceName} Request`}, ${serviceName}, ${"NEW_LEAD"}, ${transaction.json(metadata)})
@@ -296,8 +301,19 @@ export async function getCustomerPortalData(email) {
   `;
   const customerOrders = await sql`
     select o.order_no as "orderNo",o.plan_name as "planName",o.billing_interval as "billingInterval",o.amount_cents as "amountCents",
-      o.currency,o.status,o.created_at as "createdAt",s.status as "subscriptionStatus"
+      o.currency,o.status,o.created_at as "createdAt",s.status as "subscriptionStatus", balance.record as balance
     from subscription_orders o left join subscriptions s on s.order_id=o.id
+    left join lateral (
+      select jsonb_build_object(
+        'periodStart', b.period_start, 'periodEnd', b.period_end,
+        'allowanceMinutes', b.allowance_minutes, 'reservedMinutes', b.reserved_minutes,
+        'usedMinutes', b.used_minutes, 'availableMinutes', b.allowance_minutes - b.reserved_minutes - b.used_minutes,
+        'unusedPaidCreditCents', b.unused_paid_credit_cents, 'reportReference', b.report_reference
+      ) as record
+      from subscription_balance_records b
+      where b.subscription_id = s.id and (now() at time zone 'Europe/Zurich')::date between b.period_start and b.period_end
+      order by b.id desc limit 1
+    ) balance on true
     where o.customer_id=${customer.id} or lower(o.email)=${normalizedEmail}
     order by o.created_at desc
   `;

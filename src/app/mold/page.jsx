@@ -1,6 +1,9 @@
 import ServicePageShell from "@/components/ServicePageShell";
 
+import { publicCanonical } from "@/lib/publicSite";
+
 export const metadata = {
+  alternates: publicCanonical("/mold"),
   title: "Mold Remediation & Prevention | Amigos Maler GmbH",
   description: "Professional mold detection, certified remediation, and breathable anti-mold coating systems for healthy indoor living in Olten and surrounding regions."
 };

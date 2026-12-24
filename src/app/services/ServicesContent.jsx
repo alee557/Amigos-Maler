@@ -1,4 +1,5 @@
 /* eslint-disable react/no-unescaped-entities */
+import styles from "./ServicesContent.module.css";
 import ServicePackageDetail from "@/components/ServicePackageDetail";
 
 export default function ServicesContent() {
@@ -39,7 +40,7 @@ export default function ServicesContent() {
                     </a>
 
 
-                    <a id="servicesHeroWorkButton" href="/projects" className="secondary-btn">
+                    <a id="servicesHeroWorkButton" href="#baSlider" className="secondary-btn">
                         View Our Work
                     </a>
 
@@ -589,7 +590,7 @@ export default function ServicesContent() {
 
     {/* ================= COLOUR SECTION ================= */}
 
-    <section className="colour-section">
+    <section className={`colour-section ${styles.insetSection}`}>
 
 
         <div className="section-heading reveal">
@@ -819,7 +820,7 @@ export default function ServicesContent() {
     </section>
 
     {/* ================= WHY AMIGOS ================= */}
-    <section className="why-section">
+    <section className={`why-section ${styles.insetSection}`}>
 
 
         <div className="section-heading dark reveal">

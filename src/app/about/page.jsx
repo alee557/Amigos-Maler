@@ -1,11 +1,11 @@
-import { publicOrigin } from "@/lib/publicSite";
+import { publicCanonical } from "@/lib/publicSite";
 import AssetPageShell from "@/components/AssetPageShell";
 import AboutRedesign from "./AboutRedesign";
 
 export const metadata = {
   title: "Über uns | Amigos Maler",
   description: "Die Geschichte von Amigos Maler GmbH und Patricio Arias. Lernen Sie unser Handwerk und unsere Arbeit in der Region Olten kennen.",
-  alternates: publicOrigin ? {canonical:publicOrigin + "/about"} : undefined
+  alternates: publicCanonical("/about")
 };
 
 const forcedAboutDarkThemeCss = `

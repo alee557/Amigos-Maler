@@ -1,4 +1,4 @@
-import { publicOrigin } from "@/lib/publicSite";
+import { publicCanonical } from "@/lib/publicSite";
 import SharedPageShell from "@/components/SharedPageShell";
 import { carePackages } from "@/lib/carePackages";
 import ContactHero from "./ContactHero";
@@ -8,7 +8,7 @@ import styles from "./ContactPage.module.css";
 export const metadata = {
   title: "Kontakt | Amigos Maler in Olten",
   description: "Kontaktieren Sie Amigos Maler für eine Beratung, eine Besichtigung oder einen gewünschten Ausführungstermin.",
-  alternates: publicOrigin ? {canonical:publicOrigin + "/contact"} : undefined
+  alternates: publicCanonical("/contact")
 };
 
 export default async function Page({ searchParams }) {

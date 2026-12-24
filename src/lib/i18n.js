@@ -19,7 +19,13 @@ const messages = {
     Panels: "Panels",
     Combed: "Combed",
     Damask: "Damask",
-    "Discover what wallpaper can change.": "Discover what wallpaper can change.",
+    "Discover what wallpaper can change.": "Discover the beauty of wallpaper.",
+    "Professional painting, renovations and real estate solutions.": "Professional painting, renovations and real estate solutions.",
+    "Scroll down and step inside.": "Scroll down and step inside.",
+    "Welcome to": "Welcome to",
+    "Amigos Home": "Amigos Home",
+    "Your home. Our passion.": "Your home. Our passion.",
+    "Discover services": "Discover services",
     "Choose a wallpaper design and experience the room anew.": "Choose a wallpaper design and experience the room anew.",
     "Explore texture and depth.": "Explore texture and depth.",
     "Choose a surface texture and experience the room anew.": "Choose a surface texture and experience the room anew.",
@@ -122,7 +128,13 @@ const messages = {
     Panels: "Paneele",
     Combed: "Gekämmt",
     Damask: "Damast",
-    "Discover what wallpaper can change.": "Entdecken Sie die Kraft der Tapete.",
+    "Discover what wallpaper can change.": "Entdecken Sie die Schönheit der Tapeten.",
+    "Professional painting, renovations and real estate solutions.": "Professionelle Malerarbeiten, Renovationen und Immobilienlösungen.",
+    "Scroll down and step inside.": "Scrollen Sie nach unten und treten Sie ein.",
+    "Welcome to": "Willkommen bei",
+    "Amigos Home": "Amigos Home",
+    "Your home. Our passion.": "Ihr Zuhause. Unsere Leidenschaft.",
+    "Discover services": "Dienstleistungen entdecken",
     "Choose a wallpaper design and experience the room anew.": "Wählen Sie ein Tapeten-Design und erleben Sie den Raum neu.",
     "Explore texture and depth.": "Entdecken Sie Struktur und Tiefe.",
     "Choose a surface texture and experience the room anew.": "Wählen Sie eine Oberflächenstruktur und erleben Sie den Raum neu.",
@@ -565,7 +577,13 @@ const messages = {
     Panels: "Paneles",
     Combed: "Peinado",
     Damask: "Damasco",
-    "Discover what wallpaper can change.": "Descubra lo que puede transformar el papel pintado.",
+    "Discover what wallpaper can change.": "Descubra la belleza del papel pintado.",
+    "Professional painting, renovations and real estate solutions.": "Trabajos profesionales de pintura, renovaciones y soluciones inmobiliarias.",
+    "Scroll down and step inside.": "Desplácese hacia abajo y entre.",
+    "Welcome to": "Bienvenido a",
+    "Amigos Home": "Amigos Hogar",
+    "Your home. Our passion.": "Su hogar. Nuestra pasión.",
+    "Discover services": "Descubrir servicios",
     "Choose a wallpaper design and experience the room anew.": "Elija un diseño de papel pintado y redescubra la habitación.",
     "Explore texture and depth.": "Explore la textura y la profundidad.",
     "Choose a surface texture and experience the room anew.": "Elija una textura de superficie y redescubra la habitación.",
@@ -3918,6 +3936,10 @@ const auditTranslations = {
     "Express-Service",
     "Servicio exprés"
   ],
+  "Amigos Express Service": [
+    "Amigos Express-Service",
+    "Servicio exprés Amigos"
+  ],
   "Well-maintained modern residential property": [
     "Gepflegte moderne Wohnimmobilie",
     "Inmueble residencial moderno y bien cuidado"
@@ -3925,6 +3947,10 @@ const auditTranslations = {
   "3 working hours": [
     "3 Arbeitsstunden",
     "3 horas de trabajo"
+  ],
+  "3 working hours by a qualified painter EFZ": [
+    "3 Arbeitsstunden durch einen qualifizierten Maler EFZ",
+    "3 horas de trabajo por un pintor cualificado EFZ"
   ],
   "Drill holes and minor damage": [
     "Bohrlöcher und kleine Schäden",
@@ -3937,6 +3963,30 @@ const auditTranslations = {
   "Standard small materials included": [
     "Standard-Kleinmaterial inklusive",
     "Material menor estándar incluido"
+  ],
+  "Return travel up to 10 km as the crow flies included": [
+    "An- und Rückfahrt bis 10 km Luftlinie inklusive",
+    "Desplazamiento de ida y vuelta hasta 10 km en línea recta incluido"
+  ],
+  "One-time package price": [
+    "Einmaliger Paketpreis",
+    "Precio único del paquete"
+  ],
+  "VAT included": [
+    "Inkl. MwSt.",
+    "IVA incluido"
+  ],
+  "CHF 461.61 excl. VAT": [
+    "CHF 461.61 exkl. MwSt.",
+    "CHF 461.61 sin IVA"
+  ],
+  "CHF 499.– incl. VAT": [
+    "CHF 499.– inkl. MwSt.",
+    "CHF 499.– IVA incluido"
+  ],
+  "Three working hours by a qualified painter EFZ for minor repairs and touch-ups.": [
+    "Drei Arbeitsstunden durch einen qualifizierten Maler EFZ für kleine Reparaturen und Ausbesserungen.",
+    "Tres horas de trabajo por un pintor cualificado EFZ para pequeñas reparaciones y retoques."
   ],
   "For minor repairs.": [
     "Für kleine Reparaturen.",
@@ -4410,6 +4460,18 @@ const auditTranslations = {
     "Zusätzliche Angaben (optional)",
     "Notas adicionales (opcional)"
   ],
+  "Work description": ["Beschreibung der Arbeiten", "Descripción del trabajo"],
+  "Photo of the work area (JPG or PNG, max. 3 MB)": ["Foto des Arbeitsbereichs (JPG oder PNG, max. 3 MB)", "Foto de la zona de trabajo (JPG o PNG, máx. 3 MB)"],
+  "I accept the": ["Ich akzeptiere die", "Acepto la"],
+  "Privacy Policy": ["Datenschutzerklärung", "política de privacidad"],
+  "Checking availability…": ["Verfügbarkeit wird geprüft …", "Comprobando disponibilidad…"],
+  "No Express appointments are available on this day.": ["An diesem Tag sind keine Express-Termine verfügbar.", "No hay citas Express disponibles ese día."],
+  "The booking calendar is temporarily unavailable.": ["Der Buchungskalender ist vorübergehend nicht verfügbar.", "El calendario de reservas no está disponible temporalmente."],
+  "This Express Service time is no longer available.": ["Dieser Express-Termin ist nicht mehr verfügbar.", "Este horario de Express ya no está disponible."],
+  "Additional work or travel is confirmed separately.": ["Zusätzliche Arbeiten oder Fahrtkosten bestätigen wir separat.", "Los trabajos o desplazamientos adicionales se confirman por separado."],
+  "Upload a JPG or PNG photo of the work area.": ["Laden Sie ein JPG- oder PNG-Foto des Arbeitsbereichs hoch.", "Suba una foto JPG o PNG de la zona de trabajo."],
+  "Choose an available Express time, describe the work and accept the privacy notice.": ["Wählen Sie einen verfügbaren Express-Termin, beschreiben Sie die Arbeiten und akzeptieren Sie die Datenschutzerklärung.", "Elija un horario Express disponible, describa el trabajo y acepte el aviso de privacidad."],
+  "Please provide your phone, property address and a photo, and accept the privacy notice.": ["Geben Sie Ihre Telefonnummer und die Objektadresse an, laden Sie ein Foto hoch und akzeptieren Sie die Datenschutzerklärung.", "Indique su teléfono y la dirección del inmueble, suba una foto y acepte el aviso de privacidad."],
   "Briefly describe the work or access details.": [
     "Beschreiben Sie kurz die Arbeiten oder Zugangshinweise.",
     "Describa brevemente el trabajo o los detalles de acceso."
@@ -4468,6 +4530,297 @@ const auditTranslations = {
   ]
 };
 for (const [source, [de, es]] of Object.entries(auditTranslations)) { messages.de[source] = de; messages.es[source] = es; }
+
+const homeCalculatorTranslations = {
+  "QUICK & NON-BINDING": ["SCHNELL & UNVERBINDLICH", "RÁPIDO Y SIN COMPROMISO"],
+  "Your estimate, step by step.": ["Ihre Kostenschätzung – Schritt für Schritt.", "Su estimación, paso a paso."],
+  "Choose your package, location, size and condition. We will then show your estimated price range.": ["Wählen Sie Paket, Standort, Grösse und Zustand. Anschliessend zeigen wir Ihnen die geschätzte Preisspanne.", "Elija el paquete, la ubicación, el tamaño y el estado. Después le mostraremos el rango de precio estimado."],
+  "No wall measurements required": ["Keine Wandvermessung erforderlich", "No es necesario medir las paredes"],
+  "Secure e-mail verification": ["Sichere E-Mail-Verifizierung", "Verificación segura por correo electrónico"],
+  "Personal review by the Amigos team": ["Persönliche Prüfung durch das Amigos-Team", "Revisión personal por el equipo de Amigos"],
+  "Your Painting Package at a Glance": ["Ihr Malerpaket auf einen Blick", "Su paquete de pintura de un vistazo"],
+  "Your estimated quote in just a few steps": ["In wenigen Schritten zu Ihrer Kostenschätzung", "Su presupuesto estimado en pocos pasos"],
+  "Simple. Fast. No obligation. Receive your price after entering your e-mail address.": ["Einfach. Schnell. Unverbindlich. Erhalten Sie Ihren Preis nach Eingabe Ihrer E-Mail-Adresse.", "Sencillo. Rápido. Sin compromiso. Reciba su precio después de introducir su correo electrónico."],
+  "Choose Package": ["Paket wählen", "Elegir paquete"],
+  "Size": ["Grösse", "Tamaño"],
+  "Condition & Photos": ["Zustand & Fotos", "Estado y fotos"],
+  "Your Details": ["Ihre Angaben", "Sus datos"],
+  "Verify E-Mail": ["E-Mail bestätigen", "Verificar correo"],
+  "Price": ["Preis", "Precio"],
+  "01 Choose Painting Package": ["01 Malerpaket wählen", "01 Elegir paquete de pintura"],
+  "Choose your Painting Package.": ["Wählen Sie Ihr Malerpaket.", "Elija su paquete de pintura."],
+  "Select the apartment package that best matches your home.": ["Wählen Sie das Wohnungspaket, das am besten zu Ihrem Zuhause passt.", "Seleccione el paquete de apartamento que mejor se adapte a su hogar."],
+  "Painting Package": ["Malerpaket", "Paquete de pintura"],
+  "1.5-room apartment": ["1,5-Zimmer-Wohnung", "Apartamento de 1,5 habitaciones"],
+  "2.5-room apartment": ["2,5-Zimmer-Wohnung", "Apartamento de 2,5 habitaciones"],
+  "3.5-room apartment": ["3,5-Zimmer-Wohnung", "Apartamento de 3,5 habitaciones"],
+  "4.5-room apartment": ["4,5-Zimmer-Wohnung", "Apartamento de 4,5 habitaciones"],
+  "5.5-room apartment": ["5,5-Zimmer-Wohnung", "Apartamento de 5,5 habitaciones"],
+  "6.5-room apartment": ["6,5-Zimmer-Wohnung", "Apartamento de 6,5 habitaciones"],
+  "1.5-Room Package": ["1,5-Zimmer-Paket", "Paquete de 1,5 habitaciones"],
+  "2.5-Room Package": ["2,5-Zimmer-Paket", "Paquete de 2,5 habitaciones"],
+  "3.5-Room Package": ["3,5-Zimmer-Paket", "Paquete de 3,5 habitaciones"],
+  "4.5-Room Package": ["4,5-Zimmer-Paket", "Paquete de 4,5 habitaciones"],
+  "5.5-Room Package": ["5,5-Zimmer-Paket", "Paquete de 5,5 habitaciones"],
+  "6.5-Room Package": ["6,5-Zimmer-Paket", "Paquete de 6,5 habitaciones"],
+  "Standard wall and ceiling painting for apartments up to 30m².": ["Standardanstrich von Wänden und Decken für Wohnungen bis 30 m².", "Pintura estándar de paredes y techos para apartamentos de hasta 30 m²."],
+  "Standard wall and ceiling painting for apartments up to 50m².": ["Standardanstrich von Wänden und Decken für Wohnungen bis 50 m².", "Pintura estándar de paredes y techos para apartamentos de hasta 50 m²."],
+  "Standard wall and ceiling painting for apartments up to 70m².": ["Standardanstrich von Wänden und Decken für Wohnungen bis 70 m².", "Pintura estándar de paredes y techos para apartamentos de hasta 70 m²."],
+  "Standard wall and ceiling painting for apartments up to 90m².": ["Standardanstrich von Wänden und Decken für Wohnungen bis 90 m².", "Pintura estándar de paredes y techos para apartamentos de hasta 90 m²."],
+  "Standard wall and ceiling painting for apartments up to 115m².": ["Standardanstrich von Wänden und Decken für Wohnungen bis 115 m².", "Pintura estándar de paredes y techos para apartamentos de hasta 115 m²."],
+  "Standard wall and ceiling painting for apartments up to 140m².": ["Standardanstrich von Wänden und Decken für Wohnungen bis 140 m².", "Pintura estándar de paredes y techos para apartamentos de hasta 140 m²."],
+  "02 Location": ["02 Standort", "02 Ubicación"],
+  "Where is the property located?": ["Wo befindet sich die Immobilie?", "¿Dónde se encuentra el inmueble?"],
+  "Enter the address for the apartment you would like us to paint.": ["Geben Sie die Adresse der Wohnung ein, die wir streichen sollen.", "Introduzca la dirección del apartamento que desea que pintemos."],
+  "Street and house number": ["Strasse und Hausnummer", "Calle y número"],
+  "Postal Code (PLZ)": ["Postleitzahl (PLZ)", "Código postal"],
+  "City / Town": ["Ort", "Ciudad"],
+  "03 Size": ["03 Grösse", "03 Tamaño"],
+  "How large is the living space?": ["Wie gross ist die Wohnfläche?", "¿Qué superficie tiene la vivienda?"],
+  "Enter the approximate living space in square metres.": ["Geben Sie die ungefähre Wohnfläche in Quadratmetern ein.", "Introduzca la superficie aproximada en metros cuadrados."],
+  "Living space (m²)": ["Wohnfläche (m²)", "Superficie habitable (m²)"],
+  "04 Condition & Photos": ["04 Zustand & Fotos", "04 Estado y fotos"],
+  "What condition is the apartment in?": ["In welchem Zustand befindet sich die Wohnung?", "¿En qué estado se encuentra el apartamento?"],
+  "Tell us what needs to be prepared before painting.": ["Teilen Sie uns mit, welche Vorarbeiten vor dem Anstrich nötig sind.", "Indíquenos qué preparación se necesita antes de pintar."],
+  "Good Condition": ["Guter Zustand", "Buen estado"],
+  "No major preparation work needed.": ["Keine grösseren Vorarbeiten erforderlich.", "No se necesitan trabajos importantes de preparación."],
+  "Minor Repairs": ["Kleine Reparaturen", "Reparaciones menores"],
+  "Small filling work or hairline cracks.": ["Kleine Spachtelarbeiten oder Haarrisse.", "Pequeños trabajos de relleno o fisuras finas."],
+  "Renovation Required": ["Renovation erforderlich", "Renovación necesaria"],
+  "More extensive preparation or remediation is needed.": ["Umfangreichere Vorarbeiten oder Sanierungen sind erforderlich.", "Se requiere una preparación o reparación más amplia."],
+  "Nicotine contamination": ["Nikotinbelastung", "Contaminación por nicotina"],
+  "Cracks / filling work": ["Risse / Spachtelarbeiten", "Grietas / trabajos de relleno"],
+  "Wallpaper removal": ["Tapeten entfernen", "Retirada de papel pintado"],
+  "Special substrate preparation": ["Spezielle Untergrundvorbereitung", "Preparación especial del soporte"],
+  "Notes or other information": ["Hinweise oder weitere Angaben", "Notas u otra información"],
+  "Tell us anything else about the apartment or project.": ["Teilen Sie uns weitere wichtige Informationen zur Wohnung oder zum Projekt mit.", "Cuéntenos cualquier otro detalle sobre el apartamento o el proyecto."],
+  "Photos": ["Fotos", "Fotos"],
+  "Upload photos (JPG, PNG, max. 10 MB)": ["Fotos hochladen (JPG, PNG, max. 10 MB)", "Subir fotos (JPG, PNG, máx. 10 MB)"],
+  "05 Your Details": ["05 Ihre Kontaktdaten", "05 Sus datos"],
+  "Your estimated quote is ready.": ["Ihre Kostenschätzung ist bereit.", "Su presupuesto estimado está listo."],
+  "Enter your contact details to receive your personal AMIGOS estimated quotation.": ["Geben Sie Ihre Kontaktdaten ein, um Ihre persönliche AMIGOS-Kostenschätzung zu erhalten.", "Introduzca sus datos de contacto para recibir su presupuesto estimado personal de AMIGOS."],
+  "First Name *": ["Vorname *", "Nombre *"],
+  "Last Name *": ["Nachname *", "Apellidos *"],
+  "Phone (optional)": ["Telefon (optional)", "Teléfono (opcional)"],
+  "E-Mail Address *": ["E-Mail-Adresse *", "Correo electrónico *"],
+  "GET MY ESTIMATED QUOTE →": ["KOSTENSCHÄTZUNG ERHALTEN →", "RECIBIR MI PRESUPUESTO →"],
+  "06 OTP & Quote Reveal": ["06 E-Mail bestätigen", "06 Verificar correo"],
+  "Check your e-mail": ["Prüfen Sie Ihre E-Mails", "Revise su correo electrónico"],
+  "Enter the four-digit code we sent to": ["Geben Sie den vierstelligen Code ein, den wir gesendet haben an", "Introduzca el código de cuatro dígitos que enviamos a"],
+  "VERIFY E-MAIL": ["E-MAIL BESTÄTIGEN", "VERIFICAR CORREO"],
+  "Didn't receive the code? Send again": ["Keinen Code erhalten? Erneut senden", "¿No recibió el código? Enviar de nuevo"],
+  "E-mail successfully verified": ["E-Mail erfolgreich bestätigt", "Correo verificado correctamente"],
+  "Your personal estimated quotation": ["Ihre persönliche Kostenschätzung", "Su presupuesto estimado personal"],
+  "Your project summary": ["Ihre Projektübersicht", "Resumen de su proyecto"],
+  "Property": ["Immobilie", "Inmueble"],
+  "Living space": ["Wohnfläche", "Superficie habitable"],
+  "Scope": ["Leistungsumfang", "Alcance"],
+  "Rooms": ["Räume", "Habitaciones"],
+  "Condition": ["Zustand", "Estado"],
+  "Location": ["Standort", "Ubicación"],
+  "Travel costs": ["Anfahrtskosten", "Gastos de desplazamiento"],
+  "Included": ["Inbegriffen", "Incluidos"],
+  "Estimated price incl. VAT": ["Geschätzter Preis inkl. MWST", "Precio estimado IVA incluido"],
+  "This estimate is non-binding and based on your project details. The final price may vary after review or an on-site inspection.": ["Diese Schätzung ist unverbindlich und basiert auf Ihren Projektangaben. Der endgültige Preis kann nach Prüfung oder Besichtigung vor Ort abweichen.", "Esta estimación no es vinculante y se basa en los datos de su proyecto. El precio final puede variar tras la revisión o una visita in situ."],
+  "REQUEST OFFER": ["OFFERTANFRAGE SENDEN", "SOLICITAR OFERTA"],
+  "DOWNLOAD PDF QUOTE": ["PDF-OFFERTE HERUNTERLADEN", "DESCARGAR PRESUPUESTO PDF"],
+  "REQUEST SITE VISIT": ["BESICHTIGUNG ANFRAGEN", "SOLICITAR VISITA"],
+  "CONTACT VIA WHATSAPP": ["ÜBER WHATSAPP KONTAKTIEREN", "CONTACTAR POR WHATSAPP"],
+  "SUBMITTING…": ["WIRD GESENDET …", "ENVIANDO…"],
+  "Estimated price locked": ["Geschätzter Preis gesperrt", "Precio estimado bloqueado"],
+  "Verify your e-mail to reveal the estimate.": ["Bestätigen Sie Ihre E-Mail-Adresse, um die Schätzung anzuzeigen.", "Verifique su correo para ver la estimación."],
+  "Offer request received. It is now in the AMIGOS CRM.": ["Ihre Offertanfrage wurde übermittelt und im AMIGOS CRM erfasst.", "Su solicitud de oferta se ha recibido y registrado en el CRM de AMIGOS."],
+  "Site visit request received. Our team will contact you to confirm the appointment.": ["Ihre Besichtigungsanfrage wurde übermittelt. Unser Team kontaktiert Sie zur Terminbestätigung.", "Su solicitud de visita se ha recibido. Nuestro equipo le contactará para confirmar la cita."],
+  "room(s)": ["Räume", "habitaciones"],
+  "small": ["kleine", "pequeño"],
+  "medium": ["mittlere", "mediano"],
+  "large": ["grosse", "grande"],
+  "size": ["Grösse", "tamaño"],
+  "Upload photos of your project (optional)": ["Projektfotos hochladen (optional)", "Subir fotos del proyecto (opcional)"],
+  "Choose photos or a PDF document": ["Fotos oder PDF-Dokument auswählen", "Seleccionar fotos o un documento PDF"],
+  "Choose photos": ["Fotos auswählen", "Seleccionar fotos"],
+  "Choose a painting package.": ["Wählen Sie ein Malerpaket.", "Seleccione un paquete de pintura."],
+  "Enter the property address.": ["Geben Sie die Objektadresse ein.", "Introduzca la dirección del inmueble."],
+  "Enter a valid 4-digit Swiss postal code.": ["Geben Sie eine gültige vierstellige Schweizer Postleitzahl ein.", "Introduzca un código postal suizo válido de cuatro dígitos."],
+  "Enter the city.": ["Geben Sie den Ort ein.", "Introduzca la localidad."],
+  "Enter a floor area greater than 0 and up to 10,000 m².": ["Geben Sie eine Wohnfläche über 0 und bis 10'000 m² ein.", "Introduzca una superficie mayor que 0 y de hasta 10.000 m²."],
+  "Select the property condition.": ["Wählen Sie den Zustand des Objekts.", "Seleccione el estado del inmueble."],
+  "Upload at least one JPG or PNG photo under 10 MB.": ["Laden Sie mindestens ein JPG- oder PNG-Foto bis 10 MB hoch.", "Suba al menos una foto JPG o PNG de hasta 10 MB."],
+  "Choose a property type.": ["Wählen Sie einen Objekttyp.", "Seleccione un tipo de inmueble."],
+  "Select the work you need.": ["Wählen Sie die gewünschten Arbeiten.", "Seleccione el trabajo que necesita."],
+  "Select at least one surface or component.": ["Wählen Sie mindestens eine Fläche oder ein Bauteil.", "Seleccione al menos una superficie o elemento."],
+  "Select at least one service.": ["Wählen Sie mindestens eine Dienstleistung.", "Seleccione al menos un servicio."],
+  "Enter a quantity greater than zero for each selected item.": ["Geben Sie für jede Auswahl eine Menge grösser als null ein.", "Introduzca una cantidad mayor que cero para cada elemento seleccionado."],
+  "First name is required.": ["Geben Sie Ihren Vornamen ein.", "Introduzca su nombre."],
+  "Last name is required.": ["Geben Sie Ihren Nachnamen ein.", "Introduzca su apellido."],
+  "Enter a valid e-mail address.": ["Geben Sie eine gültige E-Mail-Adresse ein.", "Introduzca una dirección de correo válida."],
+  "Enter your phone number.": ["Geben Sie Ihre Telefonnummer ein.", "Introduzca su número de teléfono."],
+  "Accept the privacy notice.": ["Akzeptieren Sie die Datenschutzerklärung.", "Acepte el aviso de privacidad."],
+  "Room overview": ["Raumübersicht", "Vista general de la habitación"],
+  "Walls": ["Wände", "Paredes"],
+  "Ceiling": ["Decke", "Techo"],
+  "Damage": ["Schäden", "Daños"],
+  "Mold": ["Schimmel", "Moho"],
+  "Water damage": ["Wasserschäden", "Daños por agua"],
+  "Facade": ["Fassade", "Fachada"],
+  "Windows": ["Fenster", "Ventanas"],
+  "Doors": ["Türen", "Puertas"],
+  "Other": ["Sonstiges", "Otros"],
+  "05 Price": ["05 Preis", "05 Precio"],
+  "Your estimated package price": ["Ihr geschätzter Paketpreis", "Precio estimado de su paquete"],
+  "Non-binding estimate excluding VAT. Final pricing depends on the apartment and requested work.": ["Unverbindliche Schätzung exkl. MWST. Der endgültige Preis richtet sich nach der Wohnung und den gewünschten Arbeiten.", "Estimación no vinculante sin IVA. El precio final depende de la vivienda y del trabajo solicitado."],
+  "GET YOUR PRICE": ["PREIS BERECHNEN", "CALCULAR PRECIO"],
+  "CONTINUE": ["WEITER", "CONTINUAR"],
+  "Next": ["Weiter", "Siguiente"],
+  "BACK": ["ZURÜCK", "ATRÁS"]
+};
+for (const [source, [de, es]] of Object.entries(homeCalculatorTranslations)) { messages.de[source] = de; messages.es[source] = es; }
+
+Object.assign(messages.en, {
+  "Professionelle Pflege. Nachhaltiger Werterhalt.": "Professional care. Sustainable value preservation.",
+  "Vorausschauende Pflege. Nachhaltiger Werterhalt.": "Proactive care. Sustainable value preservation.",
+  "Pro Monat, exkl. MwSt.": "Per month, excl. VAT",
+  "CHF 583.75 pro Jahr, inkl. MwSt.": "CHF 583.75 per year, incl. VAT",
+  "CHF 2’970.60 pro Jahr, inkl. MwSt.": "CHF 2’970.60 per year, incl. VAT",
+  "1 jährlicher Serviceeinsatz": "1 annual service visit",
+  "1 Stunde Begutachtung und Beratung": "1 hour of inspection and consultation",
+  "4 Stunden handwerkliche Leistungen": "4 hours of skilled work",
+  "Standard-Pflegematerial inklusive": "Standard care materials included",
+  "An- und Rückfahrt bis 10 km Luftlinie inklusive": "Return travel up to 10 km as the crow flies included",
+  "Ausserhalb des Servicegebiets: zusätzliche Fahrtkosten werden separat berechnet.": "Outside the service area, additional travel costs are charged separately.",
+  "2–4 Objektkontrollen pro Jahr": "2–4 property inspections per year",
+  "16 flexible Arbeitsstunden pro Jahr": "16 flexible working hours per year",
+  "Begutachtung, Beratung und Feuchtigkeitscheck": "Inspection, consultation and moisture check",
+  "Saisonale Unterhaltsplanung": "Seasonal maintenance planning",
+  "Kleinere Unterhalts- und Ausbesserungsarbeiten": "Minor maintenance and touch-up work",
+  "1 Entfeuchtungsgeräteeinsatz bis 20 Stunden inklusive": "1 dehumidifier deployment up to 20 hours included",
+  "Längere Gerätemietzeiten und zusätzliche Fahrtkosten ausserhalb des Servicegebiets werden separat berechnet.": "Longer equipment rental periods and additional travel costs outside the service area are charged separately."
+  ,"1–2 Objektkontrollen pro Jahr": "1–2 property inspections per year"
+  ,"1 Stunde Begutachtung und Beratung pro Jahr": "1 hour of inspection and consultation per year"
+  ,"5 Stunden flexible handwerkliche Leistungen pro Jahr": "5 flexible hours of skilled work per year"
+  ,"Kleinere Maler-, Feuchtigkeits- und Ausbesserungsarbeiten": "Minor painting, moisture and touch-up work"
+  ,"Umfassende Betreuung. Nachhaltiger Schutz Ihrer Immobilie.": "Comprehensive care. Sustainable protection for your property."
+  ,"4–6 Objektkontrollen pro Jahr": "4–6 property inspections per year"
+  ,"28 flexible Arbeitsstunden pro Jahr": "28 flexible working hours per year"
+  ,"Erweiterte Begutachtung und Feuchtigkeitsmessung": "Extended inspection and moisture measurement"
+  ,"Lüftungs- und Entfeuchtungsarbeiten": "Ventilation and dehumidification work"
+  ,"Unterhalts- und Wiederherstellungsarbeiten": "Maintenance and restoration work"
+  ,"1 Entfeuchtungsgeräteeinsatz bis 7 Tage inklusive": "1 dehumidifier deployment up to 7 days included"
+  ,"Dokumentation der ausgeführten Leistungen": "Documentation of completed work"
+  ,"Kontrollen und Gerätebetreuung im Stundenkontingent. Längere Gerätemiete und Fahrt ausserhalb des Servicegebiets separat.": "Inspections and equipment support count toward the hourly allowance. Longer rentals and travel outside the service area are charged separately."
+  ,"Kontrollen und Gerätebetreuung im Kontingent. Zusätzliche Gerätemiettage und Fahrt ausserhalb separat.": "Inspections and equipment support count toward the allowance. Additional rental days and travel outside the service area are charged separately."
+  ,"pro Jahr, exkl. MwSt.": "per year, excl. VAT"
+  ,"pro Monat": "per month"
+  ,"pro Jahr": "per year"
+  ,"Endpreis inkl. MwSt.": "Final price incl. VAT"
+  ,"Basic auswählen": "Select Basic"
+  ,"Plus auswählen": "Select Plus"
+  ,"Premium auswählen": "Select Premium"
+  ,"Für KMU, Büros und Gewerbeobjekte.": "For SMEs, offices and commercial properties."
+  ,"Für Unternehmen, Verwaltungen und grössere Gewerbeobjekte.": "For companies, property managers and larger commercial properties."
+  ,"pro Monat, exkl. MwSt.": "per month, excl. VAT"
+  ,"pro Jahr bei Monatszahlung, exkl. MwSt.": "per year with monthly payments, excl. VAT"
+  ,"bei Jahresvorauszahlung, exkl. MwSt.": "with annual prepayment, excl. VAT"
+  ,"Ersparnis pro Jahr, exkl. MwSt.": "saving per year, excl. VAT"
+  ,"EXKLUSIVBONUS": "EXCLUSIVE BONUS"
+  ,"1 kostenloses öffentliches Immobilieninserat pro Jahr für eigene Büro-, Gewerbe- oder Geschäftsflächen.": "1 free public property listing per year for your own office, commercial or business premises."
+  ,"1 kostenloses öffentliches Immobilieninserat pro Jahr plus exklusiver Off-Market-Zugang zu nicht öffentlichen Angeboten, diskreter Inserierung und Partnernetzwerk.": "1 free public property listing per year plus exclusive off-market access to non-public offers, discreet listings and the partner network."
+  ,"Kontrollen im Kontingent. Zusätzliche Fahrtkosten separat; Immobilienbonus ab Freischaltung.": "Inspections count toward the allowance. Additional travel is charged separately; the property bonus starts after activation."
+  ,"Einsätze nach Verfügbarkeit. Zusätzliche Fahrtkosten separat; Immobilienbonus ab Freischaltung.": "Assignments are subject to availability. Additional travel is charged separately; the property bonus starts after activation."
+  ,"Servicebedingungen": "Service conditions"
+  ,"Weitere Leistungen und Konditionen": "More benefits and service conditions"
+  ,"Flex auswählen": "Select Flex"
+  ,"Partner auswählen": "Select Partner"
+});
+
+Object.assign(messages.es, {
+  "Professionelle Pflege. Nachhaltiger Werterhalt.": "Cuidado profesional. Conservación sostenible del valor.",
+  "Vorausschauende Pflege. Nachhaltiger Werterhalt.": "Cuidado preventivo. Conservación sostenible del valor.",
+  "Pro Monat, exkl. MwSt.": "Al mes, sin IVA",
+  "CHF 583.75 pro Jahr, inkl. MwSt.": "CHF 583.75 al año, IVA incluido",
+  "CHF 2’970.60 pro Jahr, inkl. MwSt.": "CHF 2’970.60 al año, IVA incluido",
+  "1 jährlicher Serviceeinsatz": "1 visita de servicio anual",
+  "1 Stunde Begutachtung und Beratung": "1 hora de inspección y asesoramiento",
+  "4 Stunden handwerkliche Leistungen": "4 horas de trabajos profesionales",
+  "Standard-Pflegematerial inklusive": "Material de mantenimiento estándar incluido",
+  "An- und Rückfahrt bis 10 km Luftlinie inklusive": "Desplazamiento de ida y vuelta hasta 10 km en línea recta incluido",
+  "Ausserhalb des Servicegebiets: zusätzliche Fahrtkosten werden separat berechnet.": "Fuera de la zona de servicio se cobrarán por separado los gastos de desplazamiento adicionales.",
+  "2–4 Objektkontrollen pro Jahr": "2–4 inspecciones al año",
+  "16 flexible Arbeitsstunden pro Jahr": "16 horas de trabajo flexibles al año",
+  "Begutachtung, Beratung und Feuchtigkeitscheck": "Inspección, asesoramiento y control de humedad",
+  "Saisonale Unterhaltsplanung": "Planificación estacional del mantenimiento",
+  "Kleinere Unterhalts- und Ausbesserungsarbeiten": "Pequeños trabajos de mantenimiento y retoque",
+  "1 Entfeuchtungsgeräteeinsatz bis 20 Stunden inklusive": "1 uso de deshumidificador de hasta 20 horas incluido",
+  "Längere Gerätemietzeiten und zusätzliche Fahrtkosten ausserhalb des Servicegebiets werden separat berechnet.": "Los periodos de alquiler más largos y los gastos de desplazamiento adicionales fuera de la zona de servicio se cobrarán por separado."
+  ,"1–2 Objektkontrollen pro Jahr": "1–2 inspecciones al año"
+  ,"1 Stunde Begutachtung und Beratung pro Jahr": "1 hora anual de inspección y asesoramiento"
+  ,"5 Stunden flexible handwerkliche Leistungen pro Jahr": "5 horas flexibles de trabajos profesionales al año"
+  ,"Kleinere Maler-, Feuchtigkeits- und Ausbesserungsarbeiten": "Pequeños trabajos de pintura, humedad y retoque"
+  ,"Umfassende Betreuung. Nachhaltiger Schutz Ihrer Immobilie.": "Atención integral. Protección sostenible de su propiedad."
+  ,"4–6 Objektkontrollen pro Jahr": "4–6 inspecciones al año"
+  ,"28 flexible Arbeitsstunden pro Jahr": "28 horas de trabajo flexibles al año"
+  ,"Erweiterte Begutachtung und Feuchtigkeitsmessung": "Inspección ampliada y medición de humedad"
+  ,"Lüftungs- und Entfeuchtungsarbeiten": "Trabajos de ventilación y deshumidificación"
+  ,"Unterhalts- und Wiederherstellungsarbeiten": "Trabajos de mantenimiento y restauración"
+  ,"1 Entfeuchtungsgeräteeinsatz bis 7 Tage inklusive": "1 uso de deshumidificador de hasta 7 días incluido"
+  ,"Dokumentation der ausgeführten Leistungen": "Documentación de los trabajos realizados"
+  ,"Kontrollen und Gerätebetreuung im Stundenkontingent. Längere Gerätemiete und Fahrt ausserhalb des Servicegebiets separat.": "Las inspecciones y el uso de equipos cuentan dentro del contingente. Los alquileres más largos y desplazamientos fuera de la zona se cobran por separado."
+  ,"Kontrollen und Gerätebetreuung im Kontingent. Zusätzliche Gerätemiettage und Fahrt ausserhalb separat.": "Las inspecciones y el uso de equipos cuentan dentro del contingente. Los días adicionales y desplazamientos se cobran por separado."
+  ,"pro Jahr, exkl. MwSt.": "al año, sin IVA"
+  ,"pro Monat": "al mes"
+  ,"pro Jahr": "al año"
+  ,"Endpreis inkl. MwSt.": "Importe final con IVA"
+  ,"Basic auswählen": "Elegir Basic"
+  ,"Plus auswählen": "Elegir Plus"
+  ,"Premium auswählen": "Elegir Premium"
+  ,"Für KMU, Büros und Gewerbeobjekte.": "Para pymes, oficinas y propiedades comerciales."
+  ,"Für Unternehmen, Verwaltungen und grössere Gewerbeobjekte.": "Para empresas, administradores y propiedades comerciales grandes."
+  ,"pro Monat, exkl. MwSt.": "al mes, sin IVA"
+  ,"pro Jahr bei Monatszahlung, exkl. MwSt.": "al año con pagos mensuales, sin IVA"
+  ,"bei Jahresvorauszahlung, exkl. MwSt.": "con pago anual anticipado, sin IVA"
+  ,"Ersparnis pro Jahr, exkl. MwSt.": "ahorro anual, sin IVA"
+  ,"EXKLUSIVBONUS": "BONO EXCLUSIVO"
+  ,"1 kostenloses öffentliches Immobilieninserat pro Jahr für eigene Büro-, Gewerbe- oder Geschäftsflächen.": "1 anuncio público gratuito al año para sus propias oficinas o locales comerciales."
+  ,"1 kostenloses öffentliches Immobilieninserat pro Jahr plus exklusiver Off-Market-Zugang zu nicht öffentlichen Angeboten, diskreter Inserierung und Partnernetzwerk.": "1 anuncio público gratuito al año más acceso exclusivo fuera de mercado, anuncios discretos y la red de socios."
+  ,"Kontrollen im Kontingent. Zusätzliche Fahrtkosten separat; Immobilienbonus ab Freischaltung.": "Las inspecciones cuentan dentro del contingente. Los desplazamientos adicionales se cobran por separado; el bono inmobiliario se activa tras la aprobación."
+  ,"Einsätze nach Verfügbarkeit. Zusätzliche Fahrtkosten separat; Immobilienbonus ab Freischaltung.": "Los trabajos están sujetos a disponibilidad. Los desplazamientos adicionales se cobran por separado; el bono inmobiliario se activa tras la aprobación."
+  ,"Servicebedingungen": "Condiciones del servicio"
+  ,"Weitere Leistungen und Konditionen": "Más prestaciones y condiciones del servicio"
+  ,"Flex auswählen": "Elegir Flex"
+  ,"Partner auswählen": "Elegir Partner"
+});
+
+Object.assign(messages.de, {
+  "Excl. VAT": "Exkl. MwSt.",
+  "Final price incl. VAT: CHF 486.45": "Endpreis inkl. MwSt.: CHF 486.45",
+  "4 working hours on site by a qualified painter EFZ": "4 Arbeitsstunden vor Ort durch einen qualifizierten Maler EFZ",
+  "Paint, special materials and additional travel outside the service area are charged separately.": "Farbe, Spezialmaterial und zusätzliche Fahrtkosten ausserhalb des Servicegebiets werden separat berechnet.",
+  "Enquiry only": "Nur auf Anfrage",
+  "Individual quote": "Individuelle Offerte",
+  "Visual inspection, moisture measurement and initial assessment": "Sichtkontrolle, Feuchtigkeitsmessung und erste Einschätzung",
+  "Treatment, laboratory analysis, major water damage and remediation are quoted separately after assessment.": "Behandlung, Laboranalyse, grössere Wasserschäden und Sanierung werden nach Befund separat offeriert.",
+  "Send enquiry": "Anfrage senden",
+  "Scope and price confirmed after review": "Umfang und Preis werden nach Prüfung bestätigt",
+  "Calculated after floor area, condition and scope are confirmed": "Berechnung nach bestätigter Bodenfläche, Zustand und Leistungsumfang",
+  "CHF 450.– excl. VAT": "CHF 450.– exkl. MwSt.",
+  "Four working hours by a qualified painter EFZ for minor repairs and touch-ups.": "Vier Arbeitsstunden durch einen qualifizierten Maler EFZ für kleine Reparaturen und Ausbesserungen."
+});
+
+Object.assign(messages.es, {
+  "Excl. VAT": "Sin IVA",
+  "Final price incl. VAT: CHF 486.45": "Importe final con IVA: CHF 486.45",
+  "4 working hours on site by a qualified painter EFZ": "4 horas de trabajo in situ por un pintor cualificado EFZ",
+  "Paint, special materials and additional travel outside the service area are charged separately.": "La pintura, los materiales especiales y los desplazamientos adicionales fuera de la zona se cobran por separado.",
+  "Enquiry only": "Solo bajo consulta",
+  "Individual quote": "Oferta individual",
+  "Visual inspection, moisture measurement and initial assessment": "Inspección visual, medición de humedad y evaluación inicial",
+  "Treatment, laboratory analysis, major water damage and remediation are quoted separately after assessment.": "El tratamiento, los análisis, los daños importantes por agua y la reparación se cotizan por separado tras la evaluación.",
+  "Send enquiry": "Enviar consulta",
+  "Scope and price confirmed after review": "El alcance y el precio se confirman tras la revisión",
+  "Calculated after floor area, condition and scope are confirmed": "Se calcula tras confirmar la superficie, el estado y el alcance",
+  "CHF 450.– excl. VAT": "CHF 450.– sin IVA",
+  "Four working hours by a qualified painter EFZ for minor repairs and touch-ups.": "Cuatro horas de trabajo por un pintor cualificado EFZ para pequeñas reparaciones y retoques."
+});
 
 const normalizeMessage = (text) => text.replace(/\s+/g, " ").trim().toLowerCase();
 const messageSources = new Map();

@@ -28,6 +28,10 @@ const LIVING_AREA_ROOM_FACTORS = {
 };
 
 export async function POST(request) {
+  if (process.env.QUICK_QUOTE_APPROVED !== "true") {
+    return NextResponse.json({ error: "Online estimates are currently unavailable. Please request an individual quotation." }, { status: 503 });
+  }
+
   try {
     const payload = await request.json().catch(() => ({}));
     let rawPropertyType = payload.propertyType || "apartment";
@@ -39,6 +43,10 @@ export async function POST(request) {
       propertyType = "apartment";
     }
     const livingArea = String(payload.livingArea || "");
+    const floorAreaM2 = payload.floorAreaM2;
+    if (floorAreaM2 !== undefined && (typeof floorAreaM2 !== "number" || !Number.isFinite(floorAreaM2) || floorAreaM2 <= 0 || floorAreaM2 > 10000)) {
+      return NextResponse.json({ error: "Enter a valid residential floor area in m²." }, { status: 400 });
+    }
     const roomCountFromArea = LIVING_AREA_ROOM_FACTORS[livingArea];
     const roomCount = Math.max(1, Math.min(20, roomCountFromArea || Number(payload.roomCount) || 1));
     const roomSize = ["small", "medium", "large"].includes(payload.roomSize) ? payload.roomSize : "medium";
@@ -127,6 +135,7 @@ export async function POST(request) {
       quantities,
       projectNotes: [
         `Quick Estimate: ${roomCount} room(s), size: ${roomSize}, scope: ${workScope}, condition: ${condition}`,
+        floorAreaM2 ? `Residential floor area: ${floorAreaM2} m²` : "",
         postalCode ? `Location: ${postalCode} ${locationCity}` : "",
         projectNotes
       ].filter(Boolean).join(" | ")
@@ -137,22 +146,20 @@ export async function POST(request) {
       return NextResponse.json({ errors: validation.errors }, { status: 400 });
     }
 
-    // The estimated surfaces above describe the scope for the CRM record and the PDF, but
-    // the price itself comes from the admin-editable reference values keyed on the raw
-    // property type (2½-room, 3½-room, house, …) rather than from derived square metres.
+    // The estimated surfaces describe scope. Measured quick quotes are priced from
+    // the submitted floor area, while older callers retain reference prices.
     const result = await createOrUpdateCalculation(validation.values, {
       condition,
       postalCode,
       locationCity,
       source: "QUICK_QUOTE",
-      quickQuote: { propertyType: rawPropertyType, workScope, condition, postalCode, livingArea, specialWork }
+      quickQuote: { propertyType: rawPropertyType, workScope, condition, postalCode, livingArea, floorAreaM2, specialWork }
     });
 
     return NextResponse.json({
       sessionId: result.sessionId,
       status: result.status,
       currency: result.currency,
-      priceRange: new Intl.NumberFormat("de-CH", { style: "currency", currency: result.currency }).format(result.quickPriceCents / 100),
       estimatedSurfaces: {
         wallArea: totalWallArea,
         ceilingArea: totalCeilingArea,

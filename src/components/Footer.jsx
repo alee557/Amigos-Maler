@@ -1,5 +1,6 @@
 "use client";
 
+import { amigosImmoEnabled } from "@/lib/amigosImmo";
 import { whatsapp, facebook, instagram } from "@/lib/publicLinks";
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
@@ -73,7 +74,7 @@ export default function Footer() {
               <a href="/services">{t("Services")}</a>
               <a href="/schadensservice">{t("Claims and Services")}</a>
               <a href="/property-value-preservation">{t("Werterhalt")}</a>
-              <a href="/projects">Amigos Immo</a>
+              {amigosImmoEnabled && <a href="/projects">Amigos Immo</a>}
               <a href="/partners">{t("Become a Partner")}</a>
               <a href="/contact">{t("Contact")}</a>
             </div>

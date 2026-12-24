@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
 import postgres from "postgres";
+import { randomBytes, randomUUID, pbkdf2Sync } from "node:crypto";
+import { swissToday } from "../src/lib/workDates.js";
 
 async function loadEnv(file) {
   try {
@@ -17,6 +19,11 @@ async function loadEnv(file) {
 
 await loadEnv(".env.local");
 const base = process.env.TEST_BASE_URL || "http://localhost:3001";
+assert.ok(["localhost", "127.0.0.1"].includes(new URL(base).hostname), "Run this write-and-clean-up test only against a local app.");
+assert.ok(["localhost", "127.0.0.1"].includes(new URL(process.env.DATABASE_URL).hostname), "Use a local database for the live-flow test.");
+assert.ok(!process.env.RESEND_API_KEY && !process.env.WHATSAPP_ACCESS_TOKEN, "Disable real email and WhatsApp delivery for this test.");
+const quoteEnabled = process.env.QUICK_QUOTE_APPROVED === "true";
+const photo = new Blob([Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/5XcAAAAASUVORK5CYII=", "base64")], { type: "image/png" });
 const marker = `${Date.now()}-${Math.random().toString(16).slice(2)}`;
 const email = `launch-test-${marker}@example.com`;
 const password = "LaunchTest2026";
@@ -30,6 +37,8 @@ async function jsonRequest(route, options = {}) {
 
 let orderNo;
 let calculatorSessionId;
+let testCapacityDay;
+let testAdminId;
 
 try {
   const protectedAdmin = await fetch(`${base}/admin/dashboard`, { redirect: "manual" });
@@ -81,12 +90,87 @@ try {
   const consultation = await jsonRequest("/api/consultations", { method: "POST", body: consultationForm });
   assert.equal(consultation.response.status, 200, JSON.stringify(consultation.body));
 
-  const tomorrow = new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  const [testDay] = await sql`
+    with free_day as (
+      select candidate::date as day from generate_series(current_date + 10, current_date + 60, interval '1 day') candidate
+      where not exists (select 1 from execution_capacity where work_day = candidate::date)
+      order by candidate limit 1
+    )
+    insert into execution_capacity (work_day, availability)
+    select day, 'available' from free_day on conflict do nothing
+    returning to_char(work_day, 'YYYY-MM-DD') as day
+  `;
+  assert.ok(testDay, "Could not reserve a test calendar day.");
+  testCapacityDay = testDay.day;
   const bookingForm = new FormData();
-  Object.entries({ name: "Launch Test", email, phone: "+41 79 000 00 00", bookingPackage: "express-refresh", consultationDay: tomorrow, consultationTime: "10:00", propertyLocation: "Teststrasse 1, 8000 Zurich", message: "Automated online booking request.", source: "/online-booking", locale: "en" })
+  Object.entries({ name: "Launch Test", email, phone: "+41 79 000 00 00", bookingPackage: "express-service", consultationDay: testCapacityDay, consultationTime: "08:00", propertyLocation: "Teststrasse 1, 8000 Zurich", bookingNotes: "Test surface repair.", privacyConsent: "yes", message: "Automated online booking request.", source: "/online-booking", locale: "en" })
     .forEach(([key, value]) => bookingForm.set(key, value));
-  const booking = await jsonRequest("/api/consultations", { method: "POST", body: bookingForm });
-  assert.equal(booking.response.status, 200, `Online booking failed: ${JSON.stringify(booking.body)}`);
+  bookingForm.set("upload", photo, "test.png");
+  const book = () => jsonRequest("/api/consultations", { method: "POST", body: bookingForm, headers: { cookie: customerCookie } });
+  const concurrentBookings = await Promise.all([book(), book()]);
+  assert.deepEqual(concurrentBookings.map(({ response }) => response.status).sort(), [200, 409],
+    JSON.stringify(concurrentBookings.map(({ body }) => body)));
+  const calendar = await jsonRequest(`/api/capacity/express?day=${testCapacityDay}`);
+  assert.deepEqual(calendar.body.times, ["13:00"]);
+  const [bookingLead] = await sql`
+    select count(*)::integer as count from consultations c join projects p on p.consultation_id = c.id
+    join property_listing_attachments a on a.consultation_id = c.id
+    where c.email = ${email} and c.metadata ->> 'bookingPackage' = 'express-service'
+  `;
+  assert.equal(bookingLead.count, 1, "The accepted Express request must create one CRM lead with its photo.");
+
+  {
+    const adminEmail = `admin-${email}`;
+    const adminPassword = randomBytes(24).toString("hex");
+    const salt = randomBytes(16).toString("hex");
+    const hash = pbkdf2Sync(adminPassword, salt, 210000, 32, "sha256").toString("hex");
+    testAdminId = randomUUID();
+    await sql`
+      insert into admins (id, name, email, password_hash, password_salt)
+      values (${testAdminId}, 'Local Launch Test', ${adminEmail}, ${hash}, ${salt})
+    `;
+    const adminForm = new FormData();
+    adminForm.set("email", adminEmail);
+    adminForm.set("password", adminPassword);
+    const adminLogin = await jsonRequest("/api/admin/login", { method: "POST", body: adminForm });
+    assert.equal(adminLogin.response.status, 200, "Local admin credentials must match the test database.");
+    const adminCookie = adminLogin.response.headers.get("set-cookie")?.split(";")[0];
+    const appointment = concurrentBookings.find(({ response }) => response.ok).body.consultation.appointmentId;
+    const schedule = await jsonRequest(`/api/admin/appointments/${appointment}/schedule`, {
+      method: "PATCH", headers: { cookie: adminCookie, "Content-Type": "application/json" },
+      body: JSON.stringify({ scheduledAt: `${testCapacityDay}T08:00` })
+    });
+    assert.equal(schedule.response.status, 200, JSON.stringify(schedule.body));
+    const [held] = await sql`select held_until from express_booking_slots where appointment_id = ${appointment}`;
+    assert.equal(held.held_until, null, "A confirmed slot must not expire.");
+    const cancel = await jsonRequest(`/api/admin/appointments/${appointment}`, {
+      method: "PATCH", headers: { cookie: adminCookie, "Content-Type": "application/json" },
+      body: JSON.stringify({ status: "CANCELLED" })
+    });
+    assert.equal(cancel.response.status, 200, JSON.stringify(cancel.body));
+    const reopened = await jsonRequest(`/api/capacity/express?day=${testCapacityDay}`);
+    assert.deepEqual(reopened.body.times, ["08:00", "13:00"], "Cancellation must release capacity.");
+
+    const [subscription] = await sql`
+      select s.id from subscriptions s join subscription_orders o on o.id = s.order_id where o.order_no = ${orderNo}
+    `;
+    const date = swissToday();
+    const balanceEndpoint = `/api/admin/subscriptions/${subscription.id}/balance`;
+    const contract = {
+      periodStart: date, periodEnd: testCapacityDay, usedMinutes: 240, reservedMinutes: 120,
+      unusedPaidCreditCents: 12500, reportReference: "Local work report test"
+    };
+    const recordBalance = (cookie, payload) => jsonRequest(balanceEndpoint, {
+      method: "POST", headers: { cookie, "Content-Type": "application/json" }, body: JSON.stringify(payload)
+    });
+    assert.equal((await recordBalance(customerCookie, contract)).response.status, 401);
+    assert.equal((await recordBalance(adminCookie, { ...contract, reservedMinutes: 1000 })).response.status, 400);
+    assert.equal((await recordBalance(adminCookie, contract)).response.status, 201);
+    const updatedOrders = await fetch(`${base}/customer/orders`, { headers: { cookie: customerCookie } });
+    const html = await updatedOrders.text();
+    assert.ok(html.includes("Local work report test"), "The verified report should be visible in the customer portal.");
+    assert.ok(html.includes("10 h available"), "Six hours used or reserved should leave ten available.");
+  }
 
   const damageForm = new FormData();
   Object.entries({ name: "Launch Test", email, phone: "+41 79 000 00 00", projectType: "Damage report", message: "Automated damage report submission.", damage: "Water damage", urgency: "Inspection requested", address: "Teststrasse 1, 8000 Zurich", inspection: "Please review my report first", source: "/schadensservice", locale: "en" })
@@ -104,7 +188,7 @@ try {
   Object.entries({ name: "Launch Test", email, phone: "+41 79 000 00 00", projectType: "Property listing", message: "Automated property listing submission.", propertyType: "Apartment", purpose: "Rent", region: "Zurich", source: "/partners", locale: "en" })
     .forEach(([key, value]) => listingForm.set(key, value));
   const listing = await jsonRequest("/api/consultations", { method: "POST", body: listingForm });
-  assert.equal(listing.response.status, 200, `Property listing failed: ${JSON.stringify(listing.body)}`);
+  assert.equal(listing.response.status, process.env.NEXT_PUBLIC_AMIGOS_IMMO_ENABLED === "true" ? 200 : 404, `Unexpected property listing response: ${JSON.stringify(listing.body)}`);
 
   const visualizerForm = new FormData();
   Object.entries({ name: "Launch Test", email, phone: "+41 79 000 00 00", projectType: "Visualizer enquiry", message: "Automated visualizer enquiry submission.", source: "/dienstleistungen/farbe-und-tapete", locale: "en" })
@@ -115,16 +199,26 @@ try {
   const calculation = await jsonRequest("/api/offer-calculator/quick-calculate", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ propertyType: "2_5_apartment", livingArea: "51_70", workScope: "walls_ceilings", condition: "good", postalCode: "8000", locationCity: "Zurich" })
+    body: JSON.stringify({ propertyType: "2_5_apartment", floorAreaM2: 60.5, workScope: "walls_ceilings", condition: "good", postalCode: "8000", locationCity: "Zurich" })
   });
+  if (!quoteEnabled) {
+    assert.equal(calculation.response.status, 503, "Draft estimates must be unavailable by default.");
+  } else {
   assert.equal(calculation.response.status, 200, JSON.stringify(calculation.body));
   calculatorSessionId = calculation.body.sessionId;
 
-  const calculatorCode = await jsonRequest("/api/offer-calculator/send-code", {
+  const sendCalculatorCode = () => jsonRequest("/api/offer-calculator/send-code", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ sessionId: calculatorSessionId, email, firstName: "Launch", lastName: "Test", phone: "+41 79 000 00 00" })
+    body: JSON.stringify({ sessionId: calculatorSessionId, email, firstName: "Launch", lastName: "Test", phone: "+41 79 000 00 00", address: "Teststrasse 1", consent: true })
   });
+  assert.equal((await sendCalculatorCode()).response.status, 400, "A photo must be required before verification.");
+  const photoForm = new FormData();
+  photoForm.set("sessionId", calculatorSessionId);
+  photoForm.set("photo", photo, "test.png");
+  const photoUpload = await jsonRequest("/api/offer-calculator/photos", { method: "POST", body: photoForm });
+  assert.equal(photoUpload.response.status, 200, JSON.stringify(photoUpload.body));
+  const calculatorCode = await sendCalculatorCode();
   assert.equal(calculatorCode.response.status, 200, JSON.stringify(calculatorCode.body));
   assert.match(calculatorCode.body.developmentCode || "", /^\d{4}$/);
 
@@ -157,8 +251,9 @@ try {
   assert.equal(leadCount.count, 1, "Calculator created duplicate CRM consultations.");
   const [noteCount] = await sql`select count(*)::int as count from crm_notes where project_id = ${submitted.body.projectId}`;
   assert.ok(noteCount.count >= 2, "Calculator verification and submission CRM notes were not saved.");
+  }
 
-  console.log("Live flow checks passed: route protection, auth, verified account linking, contact, online booking, damage, partner, listing, visualizer, subscription, calculator verification, and single CRM lead.");
+  console.log(`Local flow checks passed: account linking, subscription balances, Express collision, confirmation and cancellation, CRM photo, and ${quoteEnabled ? "calculator verification and CRM reuse" : "draft pricing lock"}.`);
 } finally {
   try {
     const consultations = await sql`select id from consultations where email = ${email}`;
@@ -176,12 +271,14 @@ try {
       await sql`delete from projects where consultation_id in ${sql(consultationIds)}`;
       await sql`delete from consultations where id in ${sql(consultationIds)}`;
     }
+    if (testCapacityDay) await sql`delete from execution_capacity where work_day = ${testCapacityDay}::date`;
     if (propertyIds.length) await sql`delete from properties where id in ${sql(propertyIds)}`;
     if (calculatorSessionId) await sql`delete from offer_calculator_sessions where id = ${calculatorSessionId}`;
     await sql`delete from subscriptions where order_id in (select id from subscription_orders where email = ${email})`;
     await sql`delete from subscription_orders where email = ${email}`;
     await sql`delete from customer_registration_codes where email = ${email}`;
     await sql`delete from customers where email = ${email}`;
+    if (testAdminId) await sql`delete from admins where id = ${testAdminId}`;
   } finally {
     await sql.end();
   }

@@ -1,12 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLanguage } from "@/components/LanguageProvider";
 import { ONLINE_BOOKING_PACKAGES } from "@/lib/onlineBooking";
 import { swissToday, validConsultationPreference } from "@/lib/workDates";
 import styles from "./OnlineBooking.module.css";
-
-const appointmentTimes = ["08:00", "09:00", "10:00", "11:00", "13:00", "14:00", "15:00", "16:00"];
 
 export default function BookingForm({ initialPackage = "" }) {
   const { t } = useLanguage();
@@ -18,17 +16,39 @@ export default function BookingForm({ initialPackage = "" }) {
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [notes, setNotes] = useState("");
+  const [photo, setPhoto] = useState(null);
+  const [consent, setConsent] = useState(false);
+  const [times, setTimes] = useState([]);
+  const [calendarStatus, setCalendarStatus] = useState("");
+  const [calendarRevision, refreshCalendar] = useState(0);
   const [sending, setSending] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [status, setStatus] = useState("");
 
   const selectedPackage = useMemo(() => ONLINE_BOOKING_PACKAGES.find((item) => item.id === packageId), [packageId]);
 
+  useEffect(() => {
+    if (!date) return;
+    const controller = new AbortController();
+    fetch(`/api/capacity/express?day=${encodeURIComponent(date)}`, { signal: controller.signal, cache: "no-store" })
+      .then(async (response) => {
+        if (!response.ok) throw new Error();
+        const data = await response.json();
+        if (controller.signal.aborted) return;
+        setTimes(data.times);
+        setCalendarStatus(data.times.length ? "" : "No Express appointments are available on this day.");
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setCalendarStatus("The booking calendar is temporarily unavailable.");
+      });
+    return () => controller.abort();
+  }, [date, calendarRevision]);
+
   async function submitBooking(event) {
     event.preventDefault();
     setStatus("");
 
-    if (!selectedPackage || !location.trim() || name.trim().length < 2 || !/\S+@\S+\.\S+/.test(email) || !validConsultationPreference(date, time) || !date || !time) {
+    if (!selectedPackage || !location.trim() || name.trim().length < 2 || !/\S+@\S+\.\S+/.test(email) || !validConsultationPreference(date, time) || !times.includes(time) || !notes.trim() || !photo || !consent) {
       setStatus(t("Please complete all required booking details."));
       return;
     }
@@ -42,6 +62,8 @@ export default function BookingForm({ initialPackage = "" }) {
     payload.set("bookingPackage", selectedPackage.id);
     payload.set("propertyLocation", location.trim());
     payload.set("bookingNotes", notes.trim());
+    payload.set("privacyConsent", "yes");
+    payload.set("upload", photo);
     payload.set("projectType", selectedPackage.projectType);
     payload.set("consultationDay", date);
     payload.set("consultationTime", time);
@@ -57,7 +79,15 @@ export default function BookingForm({ initialPackage = "" }) {
 
     try {
       const response = await fetch("/api/consultations", { method: "POST", body: payload });
-      if (!response.ok) throw new Error(t("Unable to send your appointment request right now."));
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        if (response.status === 409) {
+          setTime("");
+          setTimes([]);
+          refreshCalendar((value) => value + 1);
+        }
+        throw new Error(t(data.error || "Unable to send your appointment request right now."));
+      }
       setSubmitted(true);
       setStatus("");
     } catch (error) {
@@ -121,16 +151,22 @@ export default function BookingForm({ initialPackage = "" }) {
       <div className={styles.fieldRow}>
         <label className={styles.field}>
           <span className="booking-field-label">{t("Preferred date")}</span>
-          <input type="date" min={swissToday()} value={date} onChange={(event) => setDate(event.target.value)} required />
+          <input type="date" min={swissToday()} value={date} onChange={(event) => {
+            setDate(event.target.value);
+            setTime("");
+            setTimes([]);
+            setCalendarStatus(event.target.value ? "Checking availability…" : "");
+          }} required />
         </label>
         <label className={styles.field}>
           <span className="booking-field-label">{t("Preferred time")}</span>
-          <select value={time} onChange={(event) => setTime(event.target.value)} required>
+          <select value={time} onChange={(event) => setTime(event.target.value)} required disabled={!times.length}>
             <option value="">{t("Select a time")}</option>
-            {appointmentTimes.map((value) => <option value={value} key={value}>{value}</option>)}
+            {times.map((value) => <option value={value} key={value}>{value}</option>)}
           </select>
         </label>
       </div>
+      {calendarStatus && <p role="status">{t(calendarStatus)}</p>}
 
       <label className={styles.field}>
         <span className="booking-field-label">{t("Property location")}</span>
@@ -154,10 +190,19 @@ export default function BookingForm({ initialPackage = "" }) {
       </label>
 
       <label className={styles.field}>
-        <span className="booking-field-label">{t("Additional notes (optional)")}</span>
-        <textarea value={notes} onChange={(event) => setNotes(event.target.value)} rows="3" placeholder={t("Briefly describe the work or access details.")} />
+        <span className="booking-field-label">{t("Work description")}</span>
+        <textarea value={notes} onChange={(event) => setNotes(event.target.value)} rows="3" placeholder={t("Briefly describe the work or access details.")} required />
       </label>
 
+      <label className={styles.field}>
+        <span>{t("Photo of the work area (JPG or PNG, max. 3 MB)")}</span>
+        <input type="file" accept="image/jpeg,image/png" onChange={(event) => setPhoto(event.target.files?.[0] || null)} required />
+      </label>
+      <label>
+        <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} required />
+        {" "}{t("I accept the")} <a href="/datenschutz" target="_blank" rel="noreferrer">{t("Privacy Policy")}</a>.
+      </label>
+      <p className={styles.timeNote}>{t("Final price incl. VAT: CHF 486.45")}. {t("Additional work or travel is confirmed separately.")}</p>
       <p className={`${styles.timeNote} booking-time-note`}>{t("Times are in Switzerland. Your appointment is confirmed personally by our team.")}</p>
       {status && <p className={styles.status} role="alert">{status}</p>}
 

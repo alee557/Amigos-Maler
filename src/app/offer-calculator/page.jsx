@@ -1,4 +1,4 @@
-import OfferCalculator from "@/components/offer-calculator/OfferCalculator";
+import { redirect } from "next/navigation";
 
 export const metadata = {
   title: "Offer Calculator & Request | Amigos Maler",
@@ -6,5 +6,5 @@ export const metadata = {
 };
 
 export default function OfferCalculatorPage() {
-  return <OfferCalculator defaultFlow="DETAILED" />;
+  redirect("/#quote");
 }

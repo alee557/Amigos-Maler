@@ -1,6 +1,5 @@
 /* eslint-disable react/no-unescaped-entities */
 import { reviews } from "@/lib/publicLinks";
-import { SellRentCta } from "../../app/projects/ProjectsContent";
 import HomePropertyPlans from "./HomePropertyPlans";
 import OnlineBookingCta from "./OnlineBookingCta";
 
@@ -44,8 +43,6 @@ export default function HomeProjectsAndAfter() {
                 <button className="dock-tab" data-filter="facade" type="button">Facade Restoration</button>
                 <button className="dock-tab" data-filter="drywall" type="button">Drywall</button>
             </div>
-
-            <SellRentCta />
 
             {/*1797*/}
             <HomePropertyPlans />

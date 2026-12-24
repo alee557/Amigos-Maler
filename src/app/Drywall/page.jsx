@@ -1,7 +1,10 @@
 import AssetPageShell from "@/components/AssetPageShell";
 import DrywallContent from "./DrywallContent";
 
+import { publicCanonical } from "@/lib/publicSite";
+
 export const metadata = {
+  alternates: publicCanonical("/Drywall"),
   title: "Drywall | Amigos Maler"
 };
 

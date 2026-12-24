@@ -19,7 +19,7 @@ const video = document.getElementById("heroVideo");
 const colors = document.querySelectorAll(".color");
 
 const intro = document.querySelector(".intro-title");
-const introCta = document.querySelector(".desktop-intro-btn");
+const introCta = document.querySelector(".hero-scroll-cue");
 let header = null; // populated once the header partial is injected — see "partials:loaded" below
 const content = document.querySelector(".hero-content");
 const glow = document.querySelector(".content-glow");
@@ -27,6 +27,24 @@ const glow = document.querySelector(".content-glow");
 let swapped = false;
 
 let iconsVisible = false;
+
+document.querySelectorAll("[data-open-live-chat]").forEach((button) => {
+    button.addEventListener("click", (event) => {
+        event.preventDefault();
+        const widget = document.getElementById("chatbotWidget");
+        const toggle = document.getElementById("chatbotToggle");
+        const input = document.getElementById("chatbotInput");
+
+        if (!widget?.classList.contains("open")) toggle?.click();
+        window.requestAnimationFrame(() => input?.focus());
+    });
+});
+
+introCta?.addEventListener("click", (event) => {
+    event.preventDefault();
+    if (introCta.classList.contains("is-disabled")) return;
+    window.scrollBy({ top: Math.max(window.innerHeight * 1.2, 760), behavior: "smooth" });
+});
 
 function triggerPaintWall(mask, col) {
     if (typeof paintWall === "function") {
@@ -36,7 +54,7 @@ function triggerPaintWall(mask, col) {
     } else if (!window.__appJsLoaded) {
         window.__appJsLoaded = true;
         const s = document.createElement("script");
-        s.src = "/legacy/scripts/app.js?v=refined-travertine-20261203";
+        s.src = "/legacy/scripts/app.js?v=home-hero-20261222d";
         s.onload = () => {
             if (typeof paintWall === "function") paintWall(mask, col);
             else if (window.paintWall) window.paintWall(mask, col);
@@ -162,14 +180,26 @@ if (document.querySelector(".hero")) {
 
         trigger: ".hero",
         start: "top top",
-        end: "+=3500",
+        end: () => `+=${window.innerWidth <= 768 ? 5800 : 6800}`,
         scrub: 1,
         pin: true,
         anticipatePin: 1,
+        invalidateOnRefresh: true,
 
         onUpdate(self) {
 
             const p = self.progress;
+
+            // The exterior scroll cue is only interactive during the opening scene.
+            // Its page-level CSS uses !important, so relying on GSAP's inline
+            // pointerEvents value leaves an invisible anchor above later controls.
+            // Disable it explicitly before the welcome and surface-picker scenes.
+            if (introCta) {
+                const introCueEnabled = p < .18;
+                introCta.classList.toggle("is-disabled", !introCueEnabled);
+                introCta.setAttribute("aria-hidden", introCueEnabled ? "false" : "true");
+                introCta.tabIndex = introCueEnabled ? 0 : -1;
+            }
 
 
 
@@ -179,7 +209,7 @@ if (document.querySelector(".hero")) {
 
             if (videoReady && video && !video.seeking) {
 
-                const videoProgress = Math.min(p / 0.80, 1);
+                const videoProgress = Math.min(p / 0.62, 1);
                 const targetTime = video.duration * videoProgress;
                 if (Number.isFinite(targetTime) && Math.abs(video.currentTime - targetTime) > 0.03) {
                     video.currentTime = targetTime;
@@ -223,18 +253,22 @@ if (document.querySelector(".hero")) {
             // CONTENT REVEAL
             //-----------------------------------
 
-            const cp = (p - .72) / .08;
+            const cp = (p - .58) / .07;
 
-            if (content) gsap.set(content, { opacity: gsap.utils.clamp(0, 1, cp) });
+            if (content) gsap.set(content, {
+                y: 0,
+                opacity: gsap.utils.clamp(0, 1, cp),
+                pointerEvents: p >= .58 && p < .82 ? "auto" : "none"
+            });
             if (glow)    gsap.set(glow,    { opacity: gsap.utils.clamp(0, 1, cp) });
 
             //-----------------------------------
             // CONTENT EXIT
             //-----------------------------------
 
-            if (p > .84) {
+            if (p > .80) {
 
-                const exit = (p - .84) / .10;
+                const exit = gsap.utils.clamp(0, 1, (p - .80) / .07);
 
                 if (content) gsap.set(content, { y: -220 * exit, opacity: 1 - exit, pointerEvents: "none" });
                 if (glow)    gsap.set(glow, { opacity: 1 - exit });
@@ -246,7 +280,7 @@ if (document.querySelector(".hero")) {
             // VIDEO -> CANVAS
             //-----------------------------------
 
-            if (p >= 0.94 && !swapped) {
+            if (p >= 0.86 && !swapped) {
 
                 swapped = true;
 
@@ -255,7 +289,7 @@ if (document.querySelector(".hero")) {
 
             }
 
-            if (p < 0.94 && swapped) {
+            if (p < 0.86 && swapped) {
 
                 swapped = false;
 
@@ -269,20 +303,20 @@ if (document.querySelector(".hero")) {
             //-----------------------------------
 
             if (paintIcons) {
-                if (p >= .85 && !window.__appJsLoaded) {
+                if (p >= .80 && !window.__appJsLoaded) {
                     window.__appJsLoaded = true;
                     const s = document.createElement("script");
-                    s.src = "/legacy/scripts/app.js?v=refined-travertine-20261203";
+                    s.src = "/legacy/scripts/app.js?v=home-hero-20261222d";
                     s.defer = true;
                     document.body.appendChild(s);
                 }
 
-                if (p >= .95 && !iconsVisible) {
+                if (p >= .87 && !iconsVisible) {
                     paintIcons.classList.add("show");
                     iconsVisible = true;
                 }
 
-                if (p < .95 && iconsVisible) {
+                if (p < .87 && iconsVisible) {
                     paintIcons.classList.remove("show");
                     iconsVisible = false;
                 }

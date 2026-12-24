@@ -1,7 +1,9 @@
 import AssetPageShell from "@/components/AssetPageShell";
 import SprayPaintingContent from "./SprayPaintingContent";
 
-export const metadata = { title: "Spray Painting | Amigos Maler" };
+import { publicCanonical } from "@/lib/publicSite";
+
+export const metadata = { alternates: publicCanonical("/spray-painting"), title: "Spray Painting | Amigos Maler" };
 
 export default function Page() {
   return (

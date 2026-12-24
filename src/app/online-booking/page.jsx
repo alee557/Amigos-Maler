@@ -3,7 +3,7 @@ import { publicOrigin } from "@/lib/publicSite";
 import BookingForm from "./BookingForm";
 import styles from "./OnlineBooking.module.css";
 
-const bookablePackages = new Set(["express-service", "mould-care", "express-refresh", "express-renovation"]);
+const bookablePackages = new Set(["express-service"]);
 
 export const metadata = {
   title: "Online-Termin buchen | Amigos Maler",

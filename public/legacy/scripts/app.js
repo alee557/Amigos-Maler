@@ -452,17 +452,17 @@ function applySurfaceValue(value, mode) {
 
 const surfaceBannerCopy = {
     en: {
-        wallpaper: ['Discover what <span id="homeHeroColorAccent" class="hero-color-accent">wallpaper</span> can change.', "Choose a wallpaper design and experience the room anew."],
+        wallpaper: ['Discover the beauty of <span id="homeHeroColorAccent" class="hero-color-accent">wallpaper.</span>', "Choose a wallpaper design and experience the room anew."],
         color: ['Discover the <span id="homeHeroColorAccent" class="hero-color-accent">power of color.</span>', "Choose a color and experience the room anew."],
         texture: ['Explore <span id="homeHeroColorAccent" class="hero-color-accent">texture</span> and depth.', "Choose a surface texture and experience the room anew."]
     },
     de: {
-        wallpaper: ['Entdecken Sie die Kraft der <span id="homeHeroColorAccent" class="hero-color-accent">Tapete.</span>', "Wählen Sie ein Tapeten-Design und erleben Sie den Raum neu."],
+        wallpaper: ['Entdecken Sie die Schönheit der <span id="homeHeroColorAccent" class="hero-color-accent">Tapeten.</span>', "Wählen Sie ein Tapeten-Design und erleben Sie den Raum neu."],
         color: ['Entdecken Sie die <span id="homeHeroColorAccent" class="hero-color-accent">Kraft der Farbe.</span>', "Wählen Sie eine Farbe und erleben Sie den Raum neu."],
         texture: ['Entdecken Sie <span id="homeHeroColorAccent" class="hero-color-accent">Struktur</span> und Tiefe.', "Wählen Sie eine Oberflächenstruktur und erleben Sie den Raum neu."]
     },
     es: {
-        wallpaper: ['Descubra lo que puede transformar el <span id="homeHeroColorAccent" class="hero-color-accent">papel pintado.</span>', "Elija un diseño de papel pintado y redescubra la habitación."],
+        wallpaper: ['Descubra la belleza del <span id="homeHeroColorAccent" class="hero-color-accent">papel pintado.</span>', "Elija un diseño de papel pintado y redescubra la habitación."],
         color: ['Descubra el <span id="homeHeroColorAccent" class="hero-color-accent">poder del color.</span>', "Elija un color y redescubra la habitación."],
         texture: ['Explore la <span id="homeHeroColorAccent" class="hero-color-accent">textura</span> y la profundidad.', "Elija una textura de superficie y redescubra la habitación."]
     }
@@ -534,8 +534,46 @@ function createSurfacePanel() {
         </div>
     `;
 
+    // The selector lives inside a GSAP-pinned hero. Browsers can try to scroll a
+    // focused button back to its unpinned document position, which makes a
+    // wallpaper/colour click appear to push the whole page down. Preserve the
+    // current hero position for every pointer interaction while keeping normal
+    // keyboard focus behaviour intact.
+    let interactionScrollY = null;
+    let interactionStartedAt = 0;
+    let restoreFrame = 0;
+
+    const restoreInteractionScroll = () => {
+        if (interactionScrollY === null) return;
+        const expectedY = interactionScrollY;
+        cancelAnimationFrame(restoreFrame);
+        restoreFrame = requestAnimationFrame(() => {
+            if (Math.abs(window.scrollY - expectedY) > 1) {
+                window.scrollTo({ top: expectedY, left: window.scrollX, behavior: "auto" });
+            }
+        });
+    };
+
+    panel.addEventListener("pointerdown", (event) => {
+        if (!event.target.closest("button, input, label")) return;
+        interactionScrollY = window.scrollY;
+        interactionStartedAt = performance.now();
+
+        // Prevent mouse clicks from moving focus to the pinned element. Keyboard
+        // users can still tab to and activate every control normally.
+        if (event.pointerType === "mouse") event.preventDefault();
+    }, { passive: false });
+
+    panel.addEventListener("focusin", () => {
+        if (performance.now() - interactionStartedAt < 500) {
+            restoreInteractionScroll();
+        }
+    });
+
     panel.addEventListener("click", (event) => {
+        event.preventDefault();
         event.stopPropagation();
+        restoreInteractionScroll();
     });
 
     panel.querySelectorAll(".surface-mode-btn").forEach((button) => {

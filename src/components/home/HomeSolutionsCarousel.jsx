@@ -28,7 +28,7 @@ const slides = [
     description: "Tailored renovation solutions for architects, construction companies, developers and investors, with expertise and long-term value in mind.",
     image: "/assets/home/solutions-investors.webp",
     imageAlt: "Modern glass office building lit at blue hour",
-    href: "/projects",
+    href: "/services",
   },
 ];
 
