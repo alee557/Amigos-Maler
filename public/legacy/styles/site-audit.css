@@ -710,9 +710,9 @@ html[data-theme="amigos-dark"] body main :is(.partner-cta, .new-final-cta, .prop
     -webkit-text-fill-color: #000 !important;
 }
 
-html[data-theme="amigos-dark"] body main :is(a, button):hover>*,
-html[data-theme="amigos-dark"] body main :is(a, button):hover svg,
-html[data-theme="amigos-dark"] body main :is(a, button):hover svg path {
+html[data-theme="amigos-dark"] body main :is(a, button):not(:where([data-calculator-progress] *)):hover>*,
+html[data-theme="amigos-dark"] body main :is(a, button):not(:where([data-calculator-progress] *)):hover svg,
+html[data-theme="amigos-dark"] body main :is(a, button):not(:where([data-calculator-progress] *)):hover svg path {
     color: #000 !important;
     -webkit-text-fill-color: #000 !important;
     stroke: #000 !important;
@@ -733,9 +733,9 @@ html[data-theme*="dark"] body main :is(a, button):where([class*="btn" i],
 html[data-theme*="dark"] body main :is(a, button):where([class*="btn" i],
     [class*="button" i],
     [class*="cta" i]):hover::before,
-html[data-theme*="dark"] body main :is(a, button):hover>*,
-html[data-theme*="dark"] body main :is(a, button):hover svg,
-html[data-theme*="dark"] body main :is(a, button):hover svg path {
+html[data-theme*="dark"] body main :is(a, button):not(:where([data-calculator-progress] *)):hover>*,
+html[data-theme*="dark"] body main :is(a, button):not(:where([data-calculator-progress] *)):hover svg,
+html[data-theme*="dark"] body main :is(a, button):not(:where([data-calculator-progress] *)):hover svg path {
     background-color: #fff !important;
     color: #000 !important;
     -webkit-text-fill-color: #000 !important;
@@ -1028,6 +1028,8 @@ html[data-theme="amigos-dark"] body[data-page="home"] #surfacePanel.surface-pane
     gap: 12px !important;
     padding: 14px !important;
     border-radius: 28px !important;
+    overscroll-behavior: contain !important;
+    touch-action: manipulation !important;
 }
 
 /* Lift the centre wall control and its swatches clear of the main selector. */
@@ -2649,23 +2651,29 @@ html[data-theme="amigos-light"] body #siteHeader.property-value-preservation-hea
                 visibility: visible !important;
             }
 
-            /* Homepage trust statistics: keep all four cards in one row. */
+            /* Homepage trust statistics: four columns only while every label has room. */
             section.why-amigos .stats-column {
                 grid-column: 1 / -1 !important;
                 display: grid !important;
-                grid-template-columns: repeat(4, minmax(190px, 1fr)) !important;
+                grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
                 width: 100% !important;
                 gap: clamp(18px, 3vw, 48px) !important;
-                overflow-x: auto !important;
-                overflow-y: hidden !important;
+                overflow: visible !important;
             }
 
             section.why-amigos .stat {
                 position: relative !important;
-                min-width: 190px !important;
+                min-width: 0 !important;
                 padding: 28px 0 34px !important;
                 border: 0 !important;
                 text-align: left !important;
+            }
+
+            section.why-amigos .stat span {
+                max-width: 18ch !important;
+                overflow-wrap: break-word !important;
+                hyphens: auto !important;
+                text-wrap: balance !important;
             }
 
             section.why-amigos .stat:hover {
@@ -2680,6 +2688,33 @@ html[data-theme="amigos-light"] body #siteHeader.property-value-preservation-hea
                 height: 4px !important;
                 border-radius: 999px !important;
                 background: linear-gradient(90deg, #f6be10 0%, #f39125 46%, #e62453 100%) !important;
+            }
+
+            @media (max-width: 1320px) {
+                section.why-amigos .stats-column {
+                    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                    column-gap: clamp(28px, 6vw, 72px) !important;
+                    row-gap: 26px !important;
+                }
+
+                section.why-amigos .stat span {
+                    font-size: clamp(22px, 3vw, 28px) !important;
+                }
+            }
+
+            @media (max-width: 640px) {
+                section.why-amigos .stats-column {
+                    grid-template-columns: 1fr !important;
+                    gap: 18px !important;
+                }
+
+                section.why-amigos .stat {
+                    padding: 22px 0 28px !important;
+                }
+
+                section.why-amigos .stat:hover {
+                    transform: none !important;
+                }
             }
 
             /* Homepage care plans: tablet and phone layout. */

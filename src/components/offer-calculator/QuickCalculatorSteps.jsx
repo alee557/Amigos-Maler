@@ -34,9 +34,7 @@ export function QuickCalculatorStep1({ packages, selectedId, onSelect }) {
                 <div className={cx(styles.quickPackageFace, styles.quickPackageBack)} aria-hidden="true">
                   <strong>{option.packageBackTitle}</strong>
                   <div className={styles.quickPackagePricing}>
-                    <span className={styles.quickPackagePrice}>{option.packageDetails[0]}</span>
-                    <span className={styles.quickPackageSize}>{option.packageDetails[1]}</span>
-                    <p>{option.packageDetails[2]}</p>
+                    <p>Estimate based on the actual floor area and project details.</p>
                   </div>
                 </div>
               </div>
@@ -76,7 +74,9 @@ export function QuickCalculatorStep3({ livingArea, onChange }) {
         <div>
           <input
             type="number"
-            min="1"
+            min="0.01"
+            max="10000"
+            step="0.01"
             inputMode="decimal"
             value={livingArea}
             placeholder="e.g. 50"
@@ -121,6 +121,7 @@ export function QuickCalculatorStep4({
               checked={selectedSpecialWork.includes(option.id)}
               onChange={() => onSpecialWorkToggle(option.id)}
             />
+            <span className={styles.quickSpecialWorkCheck} aria-hidden="true" />
             <span>{option.title}</span>
           </label>
         ))}
@@ -138,12 +139,15 @@ export function QuickCalculatorStep4({
 
         <div className={styles.uploadPanel}>
           <h3>Photos</h3>
-          <label className={styles.photoDrop}>
-            <span>Upload photos (JPG, PNG, max. 10 MB)</span>
-            <input type="file" accept="image/jpeg,image/png" multiple onChange={onPhotosChange} />
+          <label className={cx(styles.photoDrop, styles.quickPhotoDrop)}>
+            <span>Upload at least one photo (JPG, PNG, max. 10 MB)</span>
+            <span className={styles.quickPhotoButton}>
+              Choose photos
+              <input type="file" accept="image/jpeg,image/png" multiple onChange={onPhotosChange} />
+            </span>
           </label>
           {pendingPhotoCount > 0 && (
-            <p className={styles.notice} style={{ marginTop: "10px" }}>
+            <p className={styles.notice} role="status" style={{ marginTop: "10px" }}>
               {pendingPhotoCount} photo{pendingPhotoCount === 1 ? "" : "s"} ready to attach.
             </p>
           )}

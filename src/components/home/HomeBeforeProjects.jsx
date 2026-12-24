@@ -1,13 +1,11 @@
-import DigitalToolsSection from "./DigitalToolsSection";
+import styles from "./HomeBeforeProjects.module.css";
 
 export default function HomeBeforeProjects() {
   return (
     <>
 
-    <DigitalToolsSection />
-
     {/*7115*/}
-    <section className="why-amigos">
+    <section id="why-amigos" className={`why-amigos ${styles.whyAmigos}`}>
         <div className="why-container">
             <div className="why-content reveal">
                 <span className="section-tag">Why Amigos?</span>

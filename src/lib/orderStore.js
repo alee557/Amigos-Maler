@@ -57,9 +57,10 @@ export async function createSubscriptionOrder({ customerEmail, planId, billingIn
 
 export async function getAdminSubscriptionOrders() {
   const rows = await sql`
-    select order_no as "orderNo",name,email,phone,property_address as "propertyAddress",plan_name as "planName",
-      billing_interval as "billingInterval",amount_cents as "amountCents",currency,status,created_at as "createdAt"
-    from subscription_orders order by created_at desc
+    select o.order_no as "orderNo",o.name,o.email,o.phone,o.property_address as "propertyAddress",o.plan_name as "planName",
+      o.billing_interval as "billingInterval",o.amount_cents as "amountCents",o.currency,o.status,o.created_at as "createdAt",
+      s.id as "subscriptionId", s.status as "subscriptionStatus"
+    from subscription_orders o left join subscriptions s on s.order_id = o.id order by o.created_at desc
   `;
   return rows.map(formatOrder);
 }

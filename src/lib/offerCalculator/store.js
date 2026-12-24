@@ -101,6 +101,11 @@ export async function createOrUpdateCalculation(project, options = {}) {
 export async function attachVerificationCode({ sessionId, email, code, customerInfo }) {
   const memorySession = memorySessions.get(sessionId);
   if (memorySession) {
+    if (memorySession.source === "QUICK_QUOTE") {
+      const hasPhoto = (memoryPhotos.get(sessionId) || []).some((photo) => photo.isImage);
+      const error = quickQuoteVerificationError(customerInfo, hasPhoto);
+      if (error) return { error };
+    }
     memorySession.email = email;
     memorySession.customerInfo = { ...(memorySession.customerInfo || {}), ...(customerInfo || {}) };
     memorySession.codeHash = hashCode(code, sessionId);
@@ -112,12 +117,17 @@ export async function attachVerificationCode({ sessionId, email, code, customerI
   }
 
   const [curr] = await sql`
-    select updated_at as "updatedAt", verification_expires_at as "expiresAt"
-    from offer_calculator_sessions
-    where id = ${sessionId}
+    select source, verification_expires_at as "expiresAt",
+      exists (select 1 from offer_calculator_photos where session_id = s.id and file_type like 'image/%') as "hasPhoto"
+    from offer_calculator_sessions s
+    where s.id = ${sessionId}
   `;
 
   if (!curr) return null;
+  if (curr.source === "QUICK_QUOTE") {
+    const error = quickQuoteVerificationError(customerInfo, curr.hasPhoto);
+    if (error) return { error };
+  }
 
   // Rate limit: 1 code per 60 seconds (spec §3.4)
   if (curr.expiresAt && new Date(curr.expiresAt).getTime() - Date.now() > 14 * 60 * 1000) {
@@ -146,6 +156,18 @@ export async function attachVerificationCode({ sessionId, email, code, customerI
   }
 
   return session;
+}
+
+function quickQuoteVerificationError(customerInfo, hasPhoto) {
+  if (process.env.QUICK_QUOTE_APPROVED !== "true") return "Online estimates are currently unavailable.";
+  if (!hasPhoto || !customerInfo?.phone || !customerInfo?.address || !customerInfo?.privacyAcceptedAt) {
+    return "Please provide your phone, property address and a photo, and accept the privacy notice.";
+  }
+  return null;
+}
+
+function quoteAvailable(session) {
+  return session.source !== "QUICK_QUOTE" || process.env.QUICK_QUOTE_APPROVED === "true";
 }
 
 async function createProvisionalCrmLead(session) {
@@ -223,6 +245,7 @@ async function createProvisionalCrmLead(session) {
 export async function verifySessionCode({ sessionId, code }) {
   const memorySession = memorySessions.get(sessionId);
   if (memorySession) {
+    if (!quoteAvailable(memorySession)) return { error: "Online estimates are currently unavailable." };
     if (memorySession.verificationAttempts >= 5) return { error: "Too many attempts. Please resend a new code." };
     if (!memorySession.expiresAt || new Date(memorySession.expiresAt).getTime() < Date.now()) return { error: "This code expired. Please resend it." };
 
@@ -241,12 +264,13 @@ export async function verifySessionCode({ sessionId, code }) {
   const [session] = await sql`
     select id, verification_code_hash as "codeHash", verification_expires_at as "expiresAt",
       verification_attempts as "attempts", estimated_min_cents as "minCents",
-      estimated_max_cents as "maxCents", currency, email, project_id as "projectId"
+      estimated_max_cents as "maxCents", currency, email, project_id as "projectId", source
     from offer_calculator_sessions
     where id = ${sessionId}
   `;
 
   if (!session) return { error: "Calculation session not found." };
+  if (!quoteAvailable(session)) return { error: "Online estimates are currently unavailable." };
   if (session.attempts >= 5) return { error: "Too many attempts. Please resend a new code." };
   if (!session.expiresAt || new Date(session.expiresAt).getTime() < Date.now()) return { error: "This code expired. Please resend it." };
 
@@ -290,7 +314,7 @@ export async function verifySessionCode({ sessionId, code }) {
 
 export async function getVerifiedSession(sessionId) {
   const memorySession = memorySessions.get(sessionId);
-  if (memorySession) return memorySession.emailVerifiedAt ? memorySession : null;
+  if (memorySession) return memorySession.emailVerifiedAt && quoteAvailable(memorySession) ? memorySession : null;
 
   const [session] = await sql`
     select id, mode, status, email, email_verified_at as "emailVerifiedAt",
@@ -302,14 +326,14 @@ export async function getVerifiedSession(sessionId) {
     where id = ${sessionId}
   `;
 
-  if (!session || !session.emailVerifiedAt) return null;
+  if (!session || !session.emailVerifiedAt || !quoteAvailable(session)) return null;
 
   return session;
 }
 
 export async function addProjectPhoto({ sessionId, category, file }) {
   if (memorySessions.has(sessionId)) {
-    const photo = { id: crypto.randomUUID(), category, fileName: file.name };
+    const photo = { id: crypto.randomUUID(), category, fileName: file.name, isImage: file.type.startsWith("image/") };
     const current = memoryPhotos.get(sessionId) || [];
     memoryPhotos.set(sessionId, [...current, photo]);
     return { photo };

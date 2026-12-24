@@ -46,7 +46,7 @@ const groups = [
     imageAlt: "Modern residential property maintained by Amigos Maler",
     action: { href: "/online-booking", label: "Book an appointment online" },
     services: [
-      { href: "/services#express-service", icon: "wrench", title: "Express Service", description: "Three working hours for minor repairs and touch-ups." },
+      { href: "/services#express-service", icon: "wrench", title: "Express Service", description: "Four working hours by a qualified painter EFZ for minor repairs and touch-ups." },
       { href: "/schadensservice#mould-care", icon: "shield", title: "Mould Care", description: "On-site moisture inspection with documentation and recommendations." },
       { href: "/interior-painting#express-refresh", icon: "roller", title: "Express Refresh", description: "A focused time package for selected painting work." },
       { href: "/appartment-renovation#express-renovation", icon: "house", title: "Express Renovation", description: "A clear renovation starting point based on floor area." },

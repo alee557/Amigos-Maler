@@ -1,0 +1,10 @@
+/* The homepage theme gives this section a navy surface in dark mode. */
+:global(html[data-theme="amigos-dark"] #why-amigos).whyAmigos :global(:is(.why-content h2, .stat h3)) {
+  color: #fff !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+:global(html[data-theme="amigos-dark"] #why-amigos).whyAmigos :global(:is(.why-content p, .stat > span)) {
+  color: #d5dfec !important;
+  -webkit-text-fill-color: currentColor !important;
+}

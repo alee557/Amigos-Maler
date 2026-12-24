@@ -25,3 +25,16 @@
     --home-calculator-header-height: 86px;
   }
 }
+.manualQuote {
+  display: grid;
+  justify-items: center;
+  padding: 48px 24px;
+  scroll-margin-top: 90px;
+}
+
+.manualQuote a {
+  color: inherit;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: .25em;
+}

@@ -1,3 +1,4 @@
+import { amigosImmoEnabled } from "@/lib/amigosImmo";
 import { notFound } from "next/navigation";
 import { sql } from "@/lib/db";
 import { publicOrigin } from "@/lib/publicSite";
@@ -6,15 +7,18 @@ import styles from "./property.module.css";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }) {
+  if (!amigosImmoEnabled) return { robots: { index: false, follow: false } };
   const {id} = await params;
   const [property] = await sql`select title,location from property_publications where consultation_id=${id} and published`;
   return {
+    robots: { index: false, follow: false },
     title:property ? `${property.title} | Amigos Immo` : "Property details | Amigos Immo",
     description:property ? `${property.title} in ${property.location}. View approved property details and arrange a viewing with Amigos Immo.` : undefined,
     alternates:publicOrigin ? {canonical:`${publicOrigin}/projects/${encodeURIComponent(id)}`} : undefined
   };
 }
 export default async function PropertyPage({params}) {
+  if (!amigosImmoEnabled) notFound();
   const {id} = await params;
   const [property] = await sql`select consultation_id as id,title,location,details,price,offer,extra,photo_webp is not null as has_photo from property_publications where consultation_id=${id} and published`;
   if (!property) notFound();

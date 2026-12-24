@@ -1,5 +1,6 @@
 "use client";
 
+import { amigosImmoEnabled } from "@/lib/amigosImmo";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useAmigosAudio } from "@/lib/useAmigosAudio";
@@ -155,7 +156,8 @@ export default function Header() {
         });
       }
 
-      const chevronColor = useBlackHeaderActions ? "#000000" : "#ffffff";
+      const mobileDrawer = drawerOpen && window.matchMedia("(max-width: 1360px)").matches;
+      const chevronColor = (mobileDrawer ? isLightMode : useBlackHeaderActions) ? "#000000" : "#ffffff";
       const chevrons = header.querySelectorAll(
         ".servicesToggle svg, .sectionMenu button svg, [class*='servicesToggle'] svg, [class*='sectionMenu'] button svg, .navChevron, [class*='navChevron']"
       );
@@ -205,7 +207,7 @@ export default function Header() {
       window.removeEventListener("resize", updateHeaderState);
       observer.disconnect();
     };
-  }, [hasImageHero, isHome, isMold, isServicesPage, isSprayPainting, isWaterDamage, pathname]);
+  }, [drawerOpen, hasImageHero, isHome, isMold, isServicesPage, isSprayPainting, isWaterDamage, pathname]);
 
   useEffect(() => {
     let active = true;
@@ -366,8 +368,12 @@ export default function Header() {
 
         <div
           className={`nav-dropdown${isServicesOpen ? " open" : ""}`}
-          onMouseEnter={()=>{if (!drawerOpen) openServicesMenu();}}
-          onMouseLeave={closeServicesMenuSoon}
+          onPointerEnter={(event) => {
+            if (event.pointerType === "mouse") openServicesMenu();
+          }}
+          onPointerLeave={(event) => {
+            if (event.pointerType === "mouse") closeServicesMenuSoon();
+          }}
           onFocus={event=>{if (!drawerOpen && event.target.tagName !== "BUTTON") openServicesMenu();}}
           onBlur={(event) => {
             if (!event.currentTarget.contains(event.relatedTarget)) closeServicesMenuSoon();
@@ -380,7 +386,10 @@ export default function Header() {
           >
             {t("Services")}
           </a>
-          <button className={styles.servicesToggle} type="button" aria-label={t("Services")} aria-controls="services-panel" aria-expanded={isServicesOpen} onClick={()=>setIsServicesOpen(!isServicesOpen)}><NavChevron /></button>
+          <button className={styles.servicesToggle} type="button" aria-label={t("Services")} aria-controls="services-panel" aria-expanded={isServicesOpen} onClick={() => {
+            clearTimeout(servicesCloseTimer.current);
+            setIsServicesOpen((open) => !open);
+          }}><NavChevron /></button>
           <ServicesMegaMenu isDark={isDarkTheme} />
         </div>
 
@@ -394,12 +403,14 @@ export default function Header() {
           <a href="/property-value-preservation#plans">{t("Home Care – private clients")}<small>Basic · Plus · Premium</small></a>
           <a href="/property-value-preservation#business-care">{t("Business Care – business clients")}<small>Flex · Partner</small></a>
         </SectionMenu>
-        <SectionMenu href="/projects" label="Amigos Immo" active={isProjects}
-          open={openSection === "/projects"} setOpen={setOpenSection}>
-          <a href="/projects#objekte">{t("Swiss properties")}</a>
-          <a href="/projects#punta-cana">{t("Punta Cana – investments")}</a>
-          <a href="/projects#list-property">{t("List Your Property")}</a>
-        </SectionMenu>
+        {amigosImmoEnabled && (
+          <SectionMenu href="/projects" label="Amigos Immo" active={isProjects}
+            open={openSection === "/projects"} setOpen={setOpenSection}>
+            <a href="/projects#objekte">{t("Swiss properties")}</a>
+            <a href="/projects#punta-cana">{t("Punta Cana – investments")}</a>
+            <a href="/projects#list-property">{t("List Your Property")}</a>
+          </SectionMenu>
+        )}
         <a href="/partners" data-page="partners" className={isActive("/partners") ? "is-active" : undefined} aria-current={isActive("/partners") ? "page" : undefined}>
           {t("Become a Partner")}
         </a>

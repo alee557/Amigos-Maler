@@ -1738,6 +1738,16 @@
   :global(#siteHeader) .navigation:global(.open) a { opacity:1; transform:none; }
   .navigation :global(.nav-dropdown) {position:relative; width:100%;}
   .servicesToggle {position:absolute;top:0;right:0;min-width:44px;min-height:44px;}
+
+  :global(#sitePrimaryNavigation.open .nav-dropdown > .dropdown-trigger)::before {
+    right: 48px;
+  }
+
+  :global(#sitePrimaryNavigation.open) :is(a, button):focus-visible {
+    outline: 2px solid #f6be10;
+    outline-offset: -2px;
+    border-radius: 8px;
+  }
 }
 
 /* Transparent light header sits over imagery, so every control stays white. */
@@ -1785,3 +1795,72 @@
   background-color: #000 !important;
 }
 
+@media (max-width: 1360px) {
+  /* The hamburger margin owns the gap between the two mobile controls. */
+  :global(#siteHeader.site-header) {
+    column-gap: 0;
+  }
+
+  /* Keep the open drawer anchored to the viewport during the homepage intro. */
+  :global(html body[data-page="home"] #siteHeader.site-header.home-initial:has(nav.site-nav.open)) {
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: none !important;
+    pointer-events: auto;
+  }
+
+  :global(html:not([data-theme="amigos-dark"]) body #siteHeader.site-header > .hamburger) {
+    background: #f4f6f8 !important;
+    border-color: rgba(7, 26, 51, .3) !important;
+  }
+
+  :global(html:not([data-theme="amigos-dark"]) body #siteHeader.site-header > .hamburger > span) {
+    background: #071a33 !important;
+  }
+
+  :global(#siteHeader .site-nav.open) {
+    --drawer-active-color: #925000;
+  }
+
+  :global(html[data-theme="amigos-dark"] #siteHeader .site-nav.open) {
+    --drawer-active-color: #ffd21f;
+  }
+
+  :global(html[data-theme] body #siteHeader.site-header nav.site-nav.open a.is-active),
+  :global(html[data-theme] body #siteHeader.site-header nav.site-nav.open a.is-active::before) {
+    color: var(--drawer-active-color) !important;
+    -webkit-text-fill-color: var(--drawer-active-color) !important;
+  }
+
+  :global(#siteHeader .site-nav.open) > a::after,
+  :global(#siteHeader .site-nav.open) :is(.sectionMenu > a, .sectionLinks > a, :global(.dropdown-trigger))::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    width: 100%;
+    height: 1px;
+    background-image: linear-gradient(120deg, #f6be10, #f39125 34%, #c73b8e 68%, #e62453) !important;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .3s ease;
+    pointer-events: none;
+  }
+
+  :global(#siteHeader .site-nav.open) a:focus-visible::after {
+    transform: scaleX(1);
+  }
+}
+
+@media (max-width: 1360px) and (hover: hover) {
+  :global(#siteHeader .site-nav.open) a:hover::after {
+    transform: scaleX(1);
+  }
+
+  :global(#siteHeader .site-nav.open) :is(a, button):hover {
+    background-color: rgba(7, 26, 51, .055) !important;
+  }
+
+  :global(html[data-theme="amigos-dark"] #siteHeader .site-nav.open) :is(a, button):hover {
+    background-color: rgba(255, 255, 255, .07) !important;
+  }
+}

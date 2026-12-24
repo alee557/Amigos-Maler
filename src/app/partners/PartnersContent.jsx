@@ -1,3 +1,4 @@
+import { amigosImmoEnabled } from "@/lib/amigosImmo";
 import ClientRequestForm from "@/components/ClientRequestForm";
 import OwnerListingForm from "./OwnerListingForm";
 /* eslint-disable react/no-unescaped-entities */
@@ -222,17 +223,19 @@ export default function PartnersContent() {
   </section>
 
   <ClientRequestForm kind="Partner application" id="partner-application" heading="Apply as a partner" />
-  <section id="list-property" className="partner-listing">
-    <div className="partners-shell partner-listing-grid">
-      <div className="partner-listing-image" role="img" aria-label="Modern property beside a lake"></div>
-      <div className="partner-listing-copy">
-        <p className="partners-kicker">LIST YOUR PROPERTY</p>
-        <h2>Your Property.<br />Our Network.</h2>
-        <p>Reach the right people with a clear, focused property listing.</p>
+  {amigosImmoEnabled && (
+    <section id="list-property" className="partner-listing">
+      <div className="partners-shell partner-listing-grid">
+        <div className="partner-listing-image" role="img" aria-label="Modern property beside a lake"></div>
+        <div className="partner-listing-copy">
+          <p className="partners-kicker">LIST YOUR PROPERTY</p>
+          <h2>Your Property.<br />Our Network.</h2>
+          <p>Reach the right people with a clear, focused property listing.</p>
+        </div>
+        <OwnerListingForm />
       </div>
-      <OwnerListingForm />
-    </div>
-  </section>
+    </section>
+  )}
 
 </main>
 

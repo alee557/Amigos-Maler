@@ -672,7 +672,7 @@ html[data-theme="light"] body[data-page="home"] .home-solutions-pause {
 }
 
 /* Keep the hero accent isolated from the legacy global heading color rules. */
-html body .hero-content h1 .hero-title-accent {
+html body .hero-content h2 .hero-title-accent {
     background: linear-gradient(100deg, #f6be10 0%, #f36b35 48%, #ef168e 100%) !important;
     background-clip: text !important;
     -webkit-background-clip: text !important;
@@ -680,7 +680,7 @@ html body .hero-content h1 .hero-title-accent {
     -webkit-text-fill-color: transparent !important;
 }
 
-#homeHeroCreatingLastingValue .hero-title-accent {
+#homeHeroWelcome .hero-title-accent {
     font-weight: 800 !important;
     background: linear-gradient(100deg, #f6be10 0%, #f36b35 48%, #ef168e 100%) !important;
     background-clip: text !important;
@@ -689,7 +689,7 @@ html body .hero-content h1 .hero-title-accent {
     -webkit-text-fill-color: transparent !important;
 }
 
-#homeHeroCreatingLastingValue {
+#homeHeroWelcome {
     font-weight: 800 !important;
 }
 

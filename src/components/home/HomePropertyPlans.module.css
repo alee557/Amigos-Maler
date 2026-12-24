@@ -1,7 +1,7 @@
 .section {
   position: relative;
   width: 100%;
-  padding: clamp(76px, 8vw, 132px) 0 clamp(88px, 9vw, 148px);
+  padding: clamp(36px, 6svh, 64px) 0 clamp(44px, 7svh, 78px);
   overflow: hidden;
   color: #fff;
   background:
@@ -16,7 +16,7 @@
 
 .header {
   width: min(1060px, 100%);
-  margin: 0 auto clamp(42px, 5vw, 72px);
+  margin: 0 auto clamp(20px, 3svh, 32px);
   text-align: center;
 }
 
@@ -31,7 +31,7 @@
 
 .header h2 {
   max-width: 1200px;
-  margin: 0 auto 18px;
+  margin: 0 auto 10px;
   color: #fff;
   font-size: clamp(38px, 4vw, 68px);
   font-weight: 800;
@@ -57,6 +57,10 @@
 }
 
 .card {
+  --card-heading: #fff;
+  --card-copy: #edf2fa;
+  --card-muted: #cdd7e8;
+  --card-check: #67e6a3;
   display: flex;
   min-width: 0;
   flex-direction: column;
@@ -110,7 +114,7 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  padding: clamp(22px, 1.8vw, 30px) clamp(20px, 1.65vw, 28px) clamp(20px, 1.8vw, 28px);
+  padding: clamp(16px, 1.4vw, 22px);
   background:
     radial-gradient(circle at 100% 0%, rgba(255, 86, 119, 0.1), transparent 36%),
     linear-gradient(180deg, rgba(18, 22, 61, 0.98), #0c1435);
@@ -119,8 +123,7 @@
 .content h3 {
   min-height: 0;
   margin: 0;
-  color: #fff;
-  font-size: clamp(23px, 1.75vw, 31px);
+  font-size: clamp(21px, 1.65vw, 28px);
   font-weight: 800;
   line-height: 1.06;
   letter-spacing: -0.025em;
@@ -129,25 +132,22 @@
 }
 
 .tagline {
-  min-height: 2.8em;
-  margin: 9px 0 0;
-  color: rgba(255, 255, 255, 0.72);
+  margin: 7px 0 0;
   font-size: clamp(14px, 1vw, 17px);
   line-height: 1.35;
 }
 
 .rule {
   width: 100%;
-  height: 5px;
-  margin: 18px 0 24px;
+  height: 4px;
+  margin: 13px 0 14px;
   border-radius: 999px;
   background: linear-gradient(90deg, #ffce19, #ff8d39 48%, #ff2d9d 100%);
 }
 
 .lead {
   display: block;
-  margin: 0 0 22px;
-  color: #fff;
+  margin: 0 0 18px;
   font-size: clamp(19px, 1.4vw, 24px);
   font-weight: 800;
   line-height: 1.2;
@@ -156,43 +156,82 @@
 .features {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  margin: 0 0 28px;
+  gap: 8px;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .features li {
   display: grid;
-  grid-template-columns: 30px minmax(0, 1fr);
-  gap: 10px;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 8px;
   align-items: start;
-  color: rgba(255, 255, 255, 0.94);
-  font-size: clamp(15px, 1vw, 18px);
+  font-size: clamp(14px, 1vw, 16px);
   font-weight: 650;
   line-height: 1.28;
 }
 
 .note {
-  min-height: 2.7em;
-  margin: auto 0 24px;
-  color: rgba(255, 255, 255, 0.7);
-  font-size: 15px;
+  margin: 12px 0 0;
+  font-size: 14px;
   line-height: 1.4;
 }
 
 .check {
-  color: #fff;
-  font-size: 25px;
+  font-size: 20px;
   font-weight: 900;
   line-height: 0.92;
 }
+
+/* Legacy theme styles also set text fill on headings and list copy. Keep
+   the foreground tied to the package card's own surface in both themes. */
+:global(#servicepakete) .card .content :is(h3, .lead) {
+  color: var(--card-heading) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+:global(#servicepakete) .card .features li > span:not(.check) {
+  color: var(--card-copy) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+:global(#servicepakete) .card .content :is(.tagline, .note) {
+  color: var(--card-muted) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+:global(#servicepakete) .card .features .check {
+  color: var(--card-check) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+:global(html[data-theme="amigos-light"]) .section {
+  color: #071a33;
+  background:
+    radial-gradient(circle at 9% 0%, rgba(0, 98, 177, 0.08), transparent 32%),
+    radial-gradient(circle at 92% 8%, rgba(199, 59, 142, 0.08), transparent 34%),
+    #f7f9fc;
+}
+:global(html[data-theme="amigos-light"]) .header h2 { color: #071a33; }
+:global(html[data-theme="amigos-light"]) .header p { color: #566579; }
+
+:global(html[data-theme="amigos-dark"]) .card {
+  --card-heading: #0d2038;
+  --card-copy: #0d2038;
+  --card-muted: #34455e;
+  --card-check: #087f49;
+  background:
+    linear-gradient(#fff, #fff) padding-box,
+    linear-gradient(135deg, #ffbe1b 0%, #ff8d39 46%, #ff5677 72%, #e624a9 100%) border-box;
+}
+:global(html[data-theme="amigos-dark"]) .content { background: #fff; }
 
 .cta {
   position: relative;
   display: inline-flex;
   width: 100%;
-  min-height: 62px;
+  min-height: 48px;
   align-items: center;
   justify-content: center;
   margin-top: auto;
@@ -210,7 +249,11 @@
 
 :global(#servicepakete) .cta {
   gap: 0 !important;
-  padding: 14px 18px 14px 68px !important;
+  padding: 10px 14px 10px 55px !important;
+}
+
+.content :is(.features, .note):has(+ .cta) {
+  margin-bottom: 16px;
 }
 
 .cta > span:last-child {
@@ -228,8 +271,8 @@
   position: absolute !important;
   left: 12px !important;
   display: inline-grid;
-  width: 40px;
-  height: 40px;
+  width: 32px;
+  height: 32px;
   flex: 0 0 auto;
   place-items: center;
   border-radius: 50%;
@@ -242,8 +285,8 @@
 }
 
 .section .grid .card .content .cta > .ctaIcon svg {
-  width: 22px;
-  height: 22px;
+  width: 18px;
+  height: 18px;
   fill: none;
   stroke: #071a33;
   stroke-width: 2.4;
@@ -260,6 +303,13 @@
 .cta:focus-visible {
   outline: 3px solid #fff;
   outline-offset: 4px;
+}
+
+@media (min-width: 1241px) {
+  .imageWrap {
+    height: clamp(92px, 18svh, 152px);
+    aspect-ratio: auto;
+  }
 }
 
 @media (max-width: 1240px) {

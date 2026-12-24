@@ -3,14 +3,12 @@ import { verifySessionCode } from "@/lib/offerCalculator/store";
 import { validateCodePayload } from "@/lib/offerCalculator/validation";
 
 function formatChfRange(session) {
-  const formatter = new Intl.NumberFormat("de-CH");
-  const min = Math.round((session.minCents || session.estimated_min_cents || 0) / 100);
-  const max = Math.round((session.maxCents || session.estimated_max_cents || 0) / 100);
-
-  // Both Quick Quote and Detailed Quote render a single estimated price figure (spec §12/1.4): CHF X'XXX.–
-  const amount = max || min;
+  const cents = session.maxCents || session.estimated_max_cents || session.minCents || session.estimated_min_cents || 0;
+  const hasRappen = cents % 100 !== 0;
+  const formatter = new Intl.NumberFormat("de-CH", { minimumFractionDigits: hasRappen ? 2 : 0 });
+  const amount = cents / 100;
   const formatted = formatter.format(amount).replace(/’/g, "'");
-  return `CHF ${formatted}.–`;
+  return `CHF ${formatted}${hasRappen ? "" : ".–"}`;
 }
 
 export async function POST(request) {

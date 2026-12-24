@@ -377,6 +377,17 @@
 }
 
 @media (max-width: 1360px) {
+  /* The inline drawer needs no hover bridge between the row and panel. */
+  .menu::before,
+  :global(.nav-dropdown)::after {
+    content: none;
+  }
+
+  :global(.nav-dropdown:not(.open)) .menu {
+    visibility: hidden;
+    pointer-events: none;
+  }
+
   .menu {
     position: static;
     display: block;

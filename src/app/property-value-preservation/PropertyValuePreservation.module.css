@@ -217,19 +217,41 @@
 .planVisual img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .badge { position: absolute; z-index: 2; top: 14px; right: 14px; display: inline-flex; min-height: 32px; align-items: center; justify-content: center; padding: 7px 14px; border-radius: 999px; background: linear-gradient(110deg, #ffc400 0%, #ff8b22 34%, #ef315a 68%, #e6009a 100%); color: #fff; font-size: 12px; font-weight: 900; line-height: 1; letter-spacing: .035em; white-space: nowrap; box-shadow: 0 8px 22px rgba(7,26,51,.22); }
 .planBody { display: flex; flex: 1; flex-direction: column; padding: clamp(24px, 2.2vw, 34px); background: radial-gradient(circle at 100% 0%, rgba(255,86,119,.1), transparent 38%), linear-gradient(180deg, rgba(18,22,61,.99), #0c1435); }
-.planTop { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px; align-items: center; }
-.planName { margin: 0; color: #fff !important; -webkit-text-fill-color: #fff !important; font-size: clamp(27px, 2vw, 40px); font-weight: 850; line-height: 1.03; letter-spacing: -.03em; }
-.price { display: grid; grid-template-columns: auto auto; align-items: end; margin: 0; color: #fff !important; -webkit-text-fill-color: #fff !important; line-height: 1; text-align: right; }
-.price span { grid-column: 1 / -1; color: #fff !important; -webkit-text-fill-color: #fff !important; font-size: 14px; font-weight: 800; }
-.price strong { color: #fff !important; -webkit-text-fill-color: #fff !important; font-size: clamp(38px, 3.2vw, 58px); font-weight: 900; letter-spacing: -.045em; }
-.price small { margin: 0 0 6px 5px; color: rgba(255,255,255,.88) !important; -webkit-text-fill-color: rgba(255,255,255,.88) !important; font-size: 13px; font-weight: 800; white-space: nowrap; }
-.planRule { width: 100%; height: 5px; margin: 22px 0 26px; border-radius: 999px; background: linear-gradient(90deg, #ffce19, #ff8d39 48%, #ff2d9d 100%); }
+.planTop .cardSubtitle { margin-top: 6px; }
+.planName { margin: 0; color: #fff !important; -webkit-text-fill-color: #fff !important; font-size: clamp(23px, 2.1vw, 32px); font-weight: 850; line-height: 1.12; letter-spacing: -.03em; text-transform: none; }
+.price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; margin: 14px 0 0; color: #fff !important; -webkit-text-fill-color: #fff !important; line-height: 1; }
+.price span { color: #fff !important; -webkit-text-fill-color: #fff !important; font-size: 14px; font-weight: 800; }
+.price strong { color: #fff !important; -webkit-text-fill-color: #fff !important; font-size: clamp(34px, 3.2vw, 48px); font-weight: 900; line-height: 1; letter-spacing: -.045em; white-space: nowrap; }
+.price small { color: rgba(255,255,255,.88) !important; -webkit-text-fill-color: rgba(255,255,255,.88) !important; font-size: 13px; font-weight: 800; white-space: nowrap; }
+.priceMeta { display: grid; gap: 4px; margin-top: 12px; color: rgba(255,255,255,.78); font-size: 14px; line-height: 1.35; }
+.priceMeta strong { color: #fff; }
+.consumerPrice { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 6px; color: rgba(255,255,255,.92); }
+.consumerPrice strong { flex-basis: 100%; }
+.planRule { flex-shrink: 0; width: 100%; height: 5px; margin: 18px 0 20px; border-radius: 999px; background: linear-gradient(90deg, #ffce19, #ff8d39 48%, #ff2d9d 100%); }
+.planDetails { padding-bottom: 22px; }
+
+@supports (grid-template-rows: subgrid) {
+  .planCard {
+    display: grid;
+    grid-row: span 7;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+  }
+
+  .planBody {
+    display: grid;
+    grid-row: span 6;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+  }
+}
 .cardKicker { color: #e62453 !important; -webkit-text-fill-color: #e62453 !important; font-size: 12px; font-weight: 900; letter-spacing: .14em; }
 .planCard ul, .businessCard ul { display: grid; gap: 14px; margin: 0 0 30px; padding: 0; list-style: none; }
+.planDetails ul { gap: 10px; margin: 0 0 14px; }
 .planCard li, .businessCard li { position: relative; padding-left: 30px; font-size: 15px; line-height: 1.35; }
 .planCard li { color: rgba(255,255,255,.94) !important; -webkit-text-fill-color: rgba(255,255,255,.94) !important; font-size: clamp(15px, 1.08vw, 18px); font-weight: 650; }
 .planCard li::before, .businessCard li::before { content: "✓"; position: absolute; left: 0; color: #e62453 !important; font-weight: 900; }
-.planCard li::before { color: #fff !important; font-size: 20px; line-height: 1; }
+.planCard li::before { color: #67e6a3 !important; font-size: 20px; line-height: 1; }
 .planCard .action, .businessCard .action { align-self: flex-start; margin-top: 24px; }
 .planCard .action { position: relative; width: 100%; justify-content: center; margin-top: auto; color: #fff !important; -webkit-text-fill-color: #fff !important; background: var(--gradient) !important; border-color: transparent !important; box-shadow: 0 16px 36px rgba(230,36,83,.2); }
 .planCard .action .arrowCircle { position: absolute; left: 10px; }
@@ -263,28 +285,139 @@
 .businessHeader h2 { color: #fff !important; -webkit-text-fill-color: #fff !important; }
 .businessHeader h2 span { color: transparent !important; -webkit-text-fill-color: transparent !important; }
 .businessHeader > p:last-child { margin-top: 24px; color: rgba(255,255,255,.7); font-size: 20px; }
-.businessGrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; margin-top: 64px; }
-.businessCard { position: relative; min-height: 410px; overflow: hidden; padding: 40px; border: 1px solid rgba(78,166,255,.8); border-radius: 20px; background: rgba(11,41,73,.62); color: #fff; box-shadow: 0 0 40px rgba(78,166,255,.12); }
-.businessCard.businessFeatured { border-color: rgba(230,36,83,.95); box-shadow: 0 0 40px rgba(230,36,83,.15); }
-.businessCard > :not(.businessVisual) { position: relative; z-index: 1; max-width: 56%; }
-.businessVisual { position: absolute; z-index: 0; top: 0; right: 0; bottom: 0; width: 64%; overflow: hidden; pointer-events: none; -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.04) 10%, rgba(0,0,0,.22) 23%, rgba(0,0,0,.58) 38%, rgba(0,0,0,.88) 52%, #000 66%); mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.04) 10%, rgba(0,0,0,.22) 23%, rgba(0,0,0,.58) 38%, rgba(0,0,0,.88) 52%, #000 66%); }
-.businessVisual img { width: 100%; height: 100%; object-fit: cover; object-position: center; filter: saturate(.86) contrast(1.02); }
-.businessCard .cardKicker { color: #fff; }
+.businessGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: clamp(16px, 2vw, 24px);
+  margin-top: clamp(30px, 4vw, 48px);
+}
+
+.businessCard {
+  --business-ink: #fff;
+  --business-surface: #101e37;
+  --business-padding: clamp(20px, 2.8vw, 36px);
+  --business-divider: rgba(128,145,165,.36);
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  overflow: hidden;
+  padding: var(--business-padding);
+  border: 3px solid transparent;
+  border-radius: 22px;
+  background:
+    linear-gradient(var(--business-surface), var(--business-surface)) padding-box,
+    linear-gradient(135deg, #ffd21c, #ff9b32 35%, #ff5d72 66%, #f02ab2) border-box;
+  color: var(--business-ink);
+  box-shadow: 0 24px 50px rgba(0,0,0,.18);
+}
+
+:global(#business-care) .businessTitle {
+  margin: 0;
+  color: var(--business-ink) !important;
+  -webkit-text-fill-color: var(--business-ink) !important;
+  font-size: clamp(23px, 2.1vw, 32px);
+  font-weight: 800;
+  line-height: 1.14;
+  letter-spacing: -.025em;
+  text-transform: none;
+}
+
 .cardSubtitle, .cardNote { color: rgba(255,255,255,.58); font-size: 15px; }
 .cardSubtitle { margin-top: 10px; }
-.businessPrice {
-  display: block;
-  width: 100%;
-  margin-top: 36px;
-  color: #fff;
-  font-size: clamp(18px, 1.35vw, 24px);
-  font-weight: 800;
-  line-height: 1.25;
-  text-align: left;
-  -webkit-text-fill-color: currentColor;
+
+.businessTop {
+  margin: calc(-1 * var(--business-padding)) calc(-1 * var(--business-padding)) 0;
+  padding: var(--business-padding) var(--business-padding) 12px;
+  background-image:
+    linear-gradient(180deg, transparent 50%, var(--business-surface)),
+    linear-gradient(90deg, var(--business-surface), color-mix(in srgb, var(--business-surface) 74%, transparent) 54%, color-mix(in srgb, var(--business-surface) var(--business-photo-wash, 58%), transparent)),
+    var(--business-photo);
+  background-size: cover;
+  background-position: center, center, center 35%;
+  background-repeat: no-repeat;
 }
-.businessCard ul { margin-top: 28px; }
-.businessCard li { color: rgba(255,255,255,.8); }
+
+.businessTop header { margin-bottom: 18px; }
+.businessCard header .cardSubtitle { margin-top: 6px; }
+:global(#business-care) .businessCard :is(.cardSubtitle, .businessAnnual strong) {
+  color: var(--business-ink) !important;
+  -webkit-text-fill-color: var(--business-ink) !important;
+}
+.businessCard .businessPrice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 5px 10px;
+  margin: 0;
+  color: inherit !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+.businessCard .businessPrice strong {
+  color: inherit !important;
+  -webkit-text-fill-color: currentColor !important;
+  font-size: clamp(33px, 4vw, 52px);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -.035em;
+  white-space: nowrap;
+}
+.businessPrice span { font-size: 14px; font-weight: 650; }
+.businessCard .businessHighlights { gap: 7px; margin: 17px 0 14px; }
+.businessCard .businessHighlights li { padding-left: 22px; color: inherit !important; font-weight: 650; }
+.businessCard .businessHighlights li::before { color: #67e6a3 !important; }
+.businessCard .businessAnnual {
+  margin: auto 0 16px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(128,145,165,.36);
+  color: inherit !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+.businessCard > .action {
+  align-self: stretch;
+  justify-content: center;
+  min-width: 0;
+  margin: 0;
+  white-space: normal;
+}
+
+.businessDetails {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--business-divider);
+}
+.businessDetails summary {
+  padding-block: 6px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.businessDetailsBody {
+  display: grid;
+  gap: 14px;
+  margin-top: 10px;
+}
+.businessDetailsBody :is(p, strong, dt, dd) {
+  margin: 0;
+  color: var(--business-ink) !important;
+  -webkit-text-fill-color: var(--business-ink) !important;
+}
+.businessCard .businessDetailsBody .businessHighlights { margin: 0; }
+.businessBilling {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+.businessBilling > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+.businessBilling dd { font-weight: 750; }
+
+@media (min-width: 901px) {
+  .businessCard header .cardSubtitle { min-block-size: 2lh; }
+}
 
 .finalCta {
   position: relative;
@@ -365,14 +498,7 @@
   .approachItem:first-child { border-top: 0; }
   .planCard { min-height: 0; }
   .planBody { padding: 24px; }
-  .planTop { gap: 12px; }
-  .planName { font-size: clamp(26px, 8vw, 34px); }
-  .price strong { font-size: clamp(36px, 12vw, 48px); }
   .badge { top: 10px; right: 10px; min-height: 28px; padding: 6px 11px; font-size: 10px; }
-  .businessCard { padding: 28px; }
-  .businessCard { min-height: 0; }
-  .businessCard > :not(.businessVisual) { max-width: none; }
-  .businessVisual { position: relative; width: calc(100% + 56px); height: 180px; margin: -28px -28px 26px; -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 68%, transparent 100%); mask-image: linear-gradient(180deg, #000 0%, #000 68%, transparent 100%); }
   .audienceCard { min-height: 540px; }
   .finalMeta { flex-direction: column; align-items: center; text-align: center; }
   .propertyCheck { padding-left: 16px; padding-right: 16px; }
@@ -416,26 +542,6 @@
   border-color: #e5e7eb;
 }
 :global(html[data-theme="amigos-light"]) .page .businessHeader h2 { color: var(--ink); }
-:global(html[data-theme="amigos-light"]) .page .businessCard {
-  border-color: #e5e7eb;
-  background: #fff;
-  color: var(--ink);
-  box-shadow: 0 24px 50px rgba(7,26,51,.1);
-}
-:global(html[data-theme="amigos-light"]) .page .businessCard.businessFeatured {
-  border-color: rgba(230,36,83,.7);
-  box-shadow: 0 24px 50px rgba(230,36,83,.12);
-}
-:global(html[data-theme="amigos-light"]) .page .businessCard .cardKicker,
-:global(html[data-theme="amigos-light"]) .page .businessCard .businessPrice { color: var(--ink); }
-:global(html[data-theme="amigos-light"]) .page .businessCard .cardSubtitle,
-:global(html[data-theme="amigos-light"]) .page .businessCard .cardNote,
-:global(html[data-theme="amigos-light"]) .page .businessCard li { color: var(--muted); }
-:global(html[data-theme="amigos-light"]) .page .businessCard .outline {
-  color: var(--ink);
-  border-color: rgba(7,26,51,.4);
-  background: transparent;
-}
 :global(html[data-theme="amigos-light"]) .page .finalCta {
   position: relative !important;
   min-height: 520px !important;
@@ -580,22 +686,48 @@
   -webkit-text-fill-color: #000 !important;
 }
 
-/* Keep the dark Home Care cards readable when the shared theme rules load later. */
+/* In dark mode the package cards become light; content and hierarchy stay identical. */
+:global(html[data-theme="amigos-dark"] body:has(.property-page) #plans) .planCard {
+  background:
+    linear-gradient(#fff, #fff) padding-box,
+    linear-gradient(135deg, #ffd21c 0%, #ff9b32 35%, #ff5d72 66%, #f02ab2 100%) border-box !important;
+  color: #0d2038 !important;
+}
+:global(html[data-theme="amigos-dark"] body:has(.property-page) #plans) .planBody {
+  background: #fff;
+}
 :global(html[data-theme="amigos-dark"] body:has(.property-page) #plans) .planCard .planName,
 :global(html[data-theme="amigos-dark"] body:has(.property-page) #plans) .planCard .price,
 :global(html[data-theme="amigos-dark"] body:has(.property-page) #plans) .planCard .price span,
 :global(html[data-theme="amigos-dark"] body:has(.property-page) #plans) .planCard .price strong {
-  color: #fff !important;
-  -webkit-text-fill-color: #fff !important;
+  color: #000 !important;
+  -webkit-text-fill-color: #000 !important;
 }
 
 :global(html[data-theme="amigos-dark"] body:has(.property-page) #plans) .planCard .price small,
+:global(html[data-theme="amigos-dark"] body:has(.property-page) #plans) .planCard .cardSubtitle,
+:global(html[data-theme="amigos-dark"] body:has(.property-page) #plans) .planCard .cardNote,
+:global(html[data-theme="amigos-dark"] body:has(.property-page) #plans) .planCard .priceMeta,
 :global(html[data-theme="amigos-dark"] body:has(.property-page) #plans) .planCard li {
-  color: rgba(255, 255, 255, .94) !important;
-  -webkit-text-fill-color: rgba(255, 255, 255, .94) !important;
+  color: #0d2038 !important;
+  -webkit-text-fill-color: #0d2038 !important;
 }
 
 :global(html[data-theme="amigos-dark"] body:has(.property-page) #plans) .planCard li::before {
-  color: #fff !important;
-  -webkit-text-fill-color: #fff !important;
+  color: #087f49 !important;
+  -webkit-text-fill-color: #087f49 !important;
+}
+:global(html[data-theme="amigos-dark"] body:has(.property-page) #plans) .planCard .priceMeta strong,
+:global(html[data-theme="amigos-dark"] body:has(.property-page) #plans) .planCard .consumerPrice {
+  color: #0d2038 !important;
+  -webkit-text-fill-color: #0d2038 !important;
+}
+:global(html[data-theme="amigos-dark"]) .businessCard {
+  --business-ink: #0d2038;
+  --business-surface: #fff;
+  --business-photo-wash: 50%;
+}
+:global(html[data-theme="amigos-dark"]) .page .businessCard .businessHighlights li::before {
+  color: #087f49 !important;
+  -webkit-text-fill-color: #087f49 !important;
 }

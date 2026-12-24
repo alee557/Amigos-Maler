@@ -261,7 +261,8 @@
 }
 
 .progressNavHomeQuick {
-  grid-template-columns: repeat(5, minmax(0, 1fr))
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  column-gap: 8px;
 }
 
 .progressNav:before,
@@ -939,6 +940,42 @@
 .primaryAction:disabled {
   opacity: .48;
   cursor: not-allowed
+}
+
+.progressActionWrap {
+  position: relative;
+  min-width: 0;
+}
+
+.progressActionWrap .primaryAction[aria-disabled="true"] {
+  opacity: .58;
+  cursor: not-allowed;
+}
+
+.progressActionHint {
+  display: none;
+  position: absolute;
+  inset-inline-end: 0;
+  bottom: calc(100% + 8px);
+  z-index: 10;
+  width: max-content;
+  max-width: min(290px, calc(100vw - 40px));
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #071a33;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  box-shadow: 0 6px 18px rgba(7, 26, 51, .22);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  pointer-events: none;
+}
+
+.progressActionWrap:hover .progressActionHint,
+.progressActionWrap:focus-within .progressActionHint {
+  display: block;
 }
 
 /* White companion to the gradient Continue action. */
@@ -3884,6 +3921,52 @@
   padding-top: 12px !important;
 }
 
+.page.homeLayout .progressNavHomeQuick .progressStepTitle {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+@media (max-width: 1050px) {
+  .page.homeLayout .progressNavHomeQuick {
+    grid-template-columns: repeat(8, minmax(0, 1fr)) !important;
+    grid-auto-flow: row !important;
+    grid-auto-columns: auto !important;
+    gap: 16px 0 !important;
+    overflow: visible !important;
+    scroll-snap-type: none;
+    cursor: auto;
+  }
+
+  .page.homeLayout .progressNavHomeQuick:active {
+    cursor: auto;
+  }
+
+  .page.homeLayout .progressNavHomeQuick .progressStep {
+    grid-column: span 2;
+  }
+
+  .page.homeLayout .progressNavHomeQuick .progressStep:nth-of-type(5) {
+    grid-column: 2 / span 2;
+  }
+
+  .page.homeLayout .progressNavHomeQuick::before,
+  .page.homeLayout .progressNavHomeQuick .progressFill {
+    display: none !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .page.homeLayout .progressNavHomeQuick .progressStep {
+    min-height: 0 !important;
+    padding: 4px 2px !important;
+  }
+
+  .page.homeLayout .progressNavHomeQuick .progressStepTitle {
+    font-size: 12px !important;
+  }
+}
+
 /* Match the light-theme location cards for the homepage living-space field. */
 :global(html) .page.homeLayout .homeLivingSpaceField {
   background: #ffffff !important;
@@ -3991,6 +4074,7 @@
 }
 
 .page.homeLayout .quickSpecialWorkList label {
+  position: relative;
   display: flex;
   min-height: 52px;
   align-items: center;
@@ -4012,11 +4096,19 @@
 }
 
 .page.homeLayout .quickSpecialWorkList input {
-  appearance: none;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.page.homeLayout .quickSpecialWorkCheck {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
   width: 18px;
   height: 18px;
   flex: 0 0 18px;
-  margin: 0;
   border: 2px solid #8294a8;
   border-radius: 5px;
   background: #ffffff;
@@ -4024,18 +4116,28 @@
   transition: background-color .2s ease, border-color .2s ease, box-shadow .2s ease;
 }
 
-.page.homeLayout .quickSpecialWorkList input:hover {
+.page.homeLayout .quickSpecialWorkList label:hover .quickSpecialWorkCheck {
   border-color: #071a33;
   box-shadow: 0 0 0 3px rgba(7, 26, 51, .1);
 }
 
-.page.homeLayout .quickSpecialWorkList input:checked {
+.page.homeLayout .quickSpecialWorkList input:checked + .quickSpecialWorkCheck {
   border-color: #071a33;
   background-color: #071a33;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3 8 3 3 7-7' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  background-position: center;
-  background-repeat: no-repeat;
-  background-size: 13px 13px;
+}
+
+.page.homeLayout .quickSpecialWorkList input:checked + .quickSpecialWorkCheck::after {
+  content: "";
+  width: 8px;
+  height: 4px;
+  border-left: 2px solid #fff;
+  border-bottom: 2px solid #fff;
+  transform: translateY(-1px) rotate(-45deg);
+}
+
+.page.homeLayout .quickSpecialWorkList input:focus-visible + .quickSpecialWorkCheck {
+  outline: 2px solid #071a33;
+  outline-offset: 3px;
 }
 
 .page.homeLayout .quickSpecialWorkList label:has(input:checked) {
@@ -4072,6 +4174,42 @@
   box-shadow: 0 8px 18px rgba(7, 26, 51, .22);
 }
 
+.page.homeLayout .quickPhotoDrop {
+  cursor: pointer;
+}
+
+.page.homeLayout .quickPhotoDrop .quickPhotoButton {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 9px;
+  background: #071a33;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  font-weight: 700;
+}
+
+.page.homeLayout .quickPhotoDrop .quickPhotoButton input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.page.homeLayout .quickPhotoDrop:hover .quickPhotoButton {
+  background: #173957;
+}
+
+.page.homeLayout .quickPhotoButton:has(input:focus-visible) {
+  outline: 2px solid #286392;
+  outline-offset: 3px;
+}
+
 @media (max-width: 900px) {
   .page.homeLayout .quickFinalGrid {
     grid-template-columns: 1fr;
@@ -4085,11 +4223,25 @@
   line-height: 1.5 !important;
 }
 
-/* Dark-theme homepage calculator kickers need white contrast over the navy surface. */
-.page.homeLayout .stepKicker,
-.page.homeLayout .quickQuoteTopBar .sidebarModeKicker {
+/* Dark calculator labels must override the older blue text-fill rules. */
+:global(html[data-theme="amigos-dark"]) .page :is(
+  .brand,
+  .sidebarModeKicker,
+  .selectionKicker,
+  .stepKicker,
+  .detailGroupTitle,
+  .tabTagFast,
+  .tabTagDetailed
+) {
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
+  text-shadow: none !important;
+}
+
+/* The homepage estimate result uses a white panel in both themes. */
+:global(html[data-theme="amigos-dark"]) .page.homeLayout .pricePanel .stepKicker {
+  color: #000 !important;
+  -webkit-text-fill-color: #000 !important;
 }
 
 :global(html:not([data-theme="amigos-dark"])) .page.homeLayout .quickQuoteTopBar .sidebarModeKicker {

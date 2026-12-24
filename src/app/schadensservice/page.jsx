@@ -163,7 +163,7 @@ export default function Page() {
               <p className="damage-kicker">Vorher / Nachher</p>
               <h2>Vom Schaden zurück zu einer sauberen Oberfläche.</h2>
               <p>Nach Analyse und Vorbereitung stellen wir beschädigte Flächen sorgfältig wieder her. Die gezeigten Bilder veranschaulichen eine Oberflächeninstandsetzung.</p>
-              <a href="/projects">Weitere Arbeiten ansehen <span>↗</span></a>
+              <a href="/services#baSlider">Weitere Arbeiten ansehen <span>↗</span></a>
             </div>
             <div className="damage-comparison">
               <figure><img src="/amigos/img/before.webp" alt="Beschädigter Raum vor der Instandsetzung" /><figcaption>Vorher</figcaption></figure>

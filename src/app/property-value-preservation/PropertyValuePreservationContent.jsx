@@ -3,6 +3,7 @@
 import { useState } from "react";
 import styles from "./PropertyValuePreservation.module.css";
 import { useLanguage } from "@/components/LanguageProvider";
+import { SUBSCRIPTION_PLANS, amountIncludingVat } from "@/lib/subscriptionCatalog";
 
 function Arrow() {
   return <span className={styles.arrowCircle} aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 5l7 7-7 7" /></svg></span>;
@@ -134,32 +135,52 @@ function AudienceSection() {
   );
 }
 
-const homePlans = [
-  { id: "home-basic", title: "Basic Home Care", image: "/assets/plans/home-care-basic.png", imageAlt: "Moderne Wohnimmobilie", amount: "89", actionId: "propertyPlanBasicAction", actionLabel: "Select Basic", features: ["Jährliche Objektkontrolle", "Kleine Ausbesserungen", "Priorisierte Empfehlungen", "Persönliche Dokumentation"] },
-  { id: "home-plus", title: "Plus Home Care", image: "/assets/plans/home-care-plus-clean.png", imageAlt: "Modernes Einfamilienhaus mit gepflegtem Garten", amount: "199", badge: "MOST POPULAR", actionLabel: "Select Plus", featured: true, features: ["Halbjährliche Objektkontrolle", "Kleine Ausbesserungen inklusive", "Saisonale Pflegearbeiten", "Priorisierte Empfehlungen", "Persönliche Betreuung"] },
-  { id: "home-premium", title: "Premium Home Care", image: "/assets/plans/home-care-premium.png", imageAlt: "Hochwertige Villa am Abend", amount: "399", actionId: "propertyPlanPremiumAction", actionLabel: "Select Premium", features: ["Monatliche Objektkontrolle", "Ausbesserungen und Pflege", "Früherkennung von Schäden", "Individueller Unterhaltsplan", "Direkte Ansprechpartner"] }
-];
+const homePlanPresentation = {
+  "home-basic": { subtitle: "Professionelle Pflege. Nachhaltiger Werterhalt.", image: "/assets/plans/home-care-basic.png", imageAlt: "Moderne Wohnimmobilie", note: "Ausserhalb des Servicegebiets: zusätzliche Fahrtkosten werden separat berechnet.", actionId: "propertyPlanBasicAction", actionLabel: "Basic auswählen" },
+  "home-plus": { subtitle: "Vorausschauende Pflege. Nachhaltiger Werterhalt.", image: "/assets/plans/home-care-plus-clean.png", imageAlt: "Modernes Einfamilienhaus mit gepflegtem Garten", note: "Kontrollen und Gerätebetreuung im Stundenkontingent. Längere Gerätemiete und Fahrt ausserhalb des Servicegebiets separat.", actionLabel: "Plus auswählen" },
+  "home-premium": { subtitle: "Umfassende Betreuung. Nachhaltiger Schutz Ihrer Immobilie.", image: "/assets/plans/home-care-premium.png", imageAlt: "Hochwertige Villa am Abend", note: "Kontrollen und Gerätebetreuung im Kontingent. Zusätzliche Gerätemiettage und Fahrt ausserhalb separat.", actionId: "propertyPlanPremiumAction", actionLabel: "Premium auswählen" }
+};
+
+const homePlans = SUBSCRIPTION_PLANS
+  .filter((plan) => plan.id.startsWith("home-"))
+  .map((plan) => ({ ...plan, title: plan.name, ...homePlanPresentation[plan.id] }));
+
+function chf(cents) {
+  return new Intl.NumberFormat("de-CH", { style: "currency", currency: "CHF", minimumFractionDigits: cents % 100 === 0 ? 0 : 2 }).format(cents / 100);
+}
 
 function PlanCard({ plan }) {
   const { t } = useLanguage();
   return (
-    <article id={plan.id} className={`${styles.planCard} ${plan.featured ? styles.featured : ""}`}>
+    <article id={plan.id} className={`${styles.planCard} ${plan.featured ? styles.featured : ""}`} data-i18n-skip>
       <div className={styles.planVisual}>
         <img src={plan.image} alt={t(plan.imageAlt)} loading="lazy" decoding="async" />
-        {plan.badge && <span className={styles.badge}>{t(plan.badge)}</span>}
       </div>
       <div className={styles.planBody}>
-        <div className={styles.planTop}>
+        <header className={styles.planTop}>
           <h3 className={styles.planName}>{plan.title}</h3>
-          <p className={styles.price} aria-label={`CHF ${plan.amount} pro Monat`}>
-            <span>CHF</span>
-            <strong>{plan.amount}</strong>
-            <small>{t("/Monat")}</small>
-          </p>
+          {plan.subtitle && <p className={styles.cardSubtitle}>{t(plan.subtitle)}</p>}
+        </header>
+        <p className={styles.price} aria-label={`${chf(plan.monthlyCents)}. ${t("Pro Monat, exkl. MwSt.")}`}>
+          <span>CHF</span>
+          <strong>{new Intl.NumberFormat("de-CH", { maximumFractionDigits: 0 }).format(plan.monthlyCents / 100)}.–</strong>
+          <small>{t("/Monat")}</small>
+        </p>
+        <div className={styles.priceMeta}>
+          <strong>{t("Pro Monat, exkl. MwSt.")}</strong>
+          <span>{chf(plan.annualCents)} {t("pro Jahr, exkl. MwSt.")}</span>
+          <div className={styles.consumerPrice}>
+            <strong>{t("Endpreis inkl. MwSt.")}</strong>
+            <span>{chf(amountIncludingVat(plan.monthlyCents))} {t("pro Monat")}</span>
+            <span>{chf(amountIncludingVat(plan.annualCents))} {t("pro Jahr")}</span>
+          </div>
         </div>
         <div className={styles.planRule} aria-hidden="true" />
-        <ul>{plan.features.map((feature) => <li key={feature}>{t(feature)}</li>)}</ul>
-      <ActionLink id={plan.actionId} href={`/bestellen?plan=${plan.id}`} variant={plan.featured ? "gradient" : "outline"}>{t(plan.actionLabel)}</ActionLink>
+        <div className={styles.planDetails}>
+          <ul>{plan.features.map((feature) => <li key={feature}>{t(feature)}</li>)}</ul>
+          {plan.note && <p className={styles.cardNote}>{t(plan.note)}</p>}
+        </div>
+        <ActionLink id={plan.actionId} href={`/bestellen?plan=${plan.id}`} variant={plan.featured ? "gradient" : "outline"}>{t(plan.actionLabel)}</ActionLink>
       </div>
     </article>
   );
@@ -179,15 +200,20 @@ export function HomeCarePricing({ embedded = false }) {
   return embedded ? <div className={styles.page}>{section}</div> : section;
 }
 
-const businessPlans = [
-  { id: "business-flex", title: "BUSINESS FLEX", subtitle: "Einzelaufträge", price: "ab CHF 120 / Std.", note: "zzgl. Material und Anfahrt", image: "/assets/property-value-cards/business-flex-maintenance.webp", imageAlt: "Fachmann bei einer professionellen Ausbesserungsarbeit", features: ["Flexible Einzelaufträge", "Klare Aufwandsschätzung", "Professionelle Ausführung", "Persönliche Koordination"] },
-  { id: "business-partner", title: "BUSINESS PARTNER", subtitle: "Halbjährliche Betreuung", price: "ab CHF 199 / Monat", note: "oder CHF 2388 / Jahr", image: "/assets/property-value-cards/business-partner-care.webp", imageAlt: "Fachmann bei der planmässigen Kontrolle einer Wohnimmobilie", featured: true, features: ["Halbjährliche Kontrollen", "Planbare Unterhaltsarbeiten", "Priorisierte Terminplanung", "Dokumentierte Empfehlungen", "Direkter Ansprechpartner"] }
-];
+const businessPlanPresentation = {
+  "business-flex": { image: "/assets/property-value-cards/business-flex-maintenance.webp", subtitle: "Für KMU, Büros und Gewerbeobjekte.", bonus: "1 kostenloses öffentliches Immobilieninserat pro Jahr für eigene Büro-, Gewerbe- oder Geschäftsflächen.", note: "Kontrollen im Kontingent. Zusätzliche Fahrtkosten separat; Immobilienbonus ab Freischaltung.", actionLabel: "Flex auswählen" },
+  "business-partner": { image: "/assets/property-value-cards/business-partner-care.webp", subtitle: "Für Unternehmen, Verwaltungen und grössere Gewerbeobjekte.", bonus: "1 kostenloses öffentliches Immobilieninserat pro Jahr plus exklusiver Off-Market-Zugang zu nicht öffentlichen Angeboten, diskreter Inserierung und Partnernetzwerk.", note: "Einsätze nach Verfügbarkeit. Zusätzliche Fahrtkosten separat; Immobilienbonus ab Freischaltung.", actionLabel: "Partner auswählen" }
+};
+
+const businessPlans = SUBSCRIPTION_PLANS
+  .filter((plan) => plan.id.startsWith("business-"))
+  .map((plan) => ({ ...plan, ...businessPlanPresentation[plan.id] }));
 
 function BusinessCarePricing() {
   const { t } = useLanguage();
+
   return (
-    <section id="business-care" className={`${styles.business} ${styles.section}`}>
+    <section id="business-care" className={`${styles.business} ${styles.section}`} data-i18n-skip translate="no">
       <div className={styles.businessHeader}>
         <p className={styles.eyebrow}>{t("BUSINESS CARE")}</p>
         <h2>{t("Professionelle Unterhaltlösungen")} <span>{t("für Verwaltungen.")}</span></h2>
@@ -195,16 +221,44 @@ function BusinessCarePricing() {
       </div>
       <div className={styles.businessGrid}>
         {businessPlans.map((plan) => (
-          <article id={plan.id} className={`${styles.businessCard} ${plan.featured ? styles.businessFeatured : ""}`} key={plan.title}>
-            <div className={styles.businessVisual} aria-hidden="true">
-              <img src={plan.image} alt={plan.imageAlt} loading="lazy" decoding="async" />
+          <article id={plan.id} className={styles.businessCard} key={plan.id}>
+            <div className={styles.businessTop} style={{ "--business-photo": `url("${plan.image}")` }}>
+              <header>
+                <h3 className={styles.businessTitle}>{plan.name}</h3>
+                <p className={styles.cardSubtitle}>{t(plan.subtitle)}</p>
+              </header>
+              <p className={styles.businessPrice}>
+                <strong>{chf(plan.monthlyCents)}</strong>
+                <span>{t("pro Monat, exkl. MwSt.")}</span>
+              </p>
             </div>
-            <p className={styles.cardKicker}>{plan.title}</p>
-            <p className={styles.cardSubtitle}>{t(plan.subtitle)}</p>
-            <strong className={styles.businessPrice}>{t(plan.price)}</strong>
-            <p className={styles.cardNote}>{t(plan.note)}</p>
-            <ul>{plan.features.map((feature) => <li key={feature}>{t(feature)}</li>)}</ul>
-            <ActionLink href={plan.id === "business-partner" ? `/bestellen?plan=${plan.id}` : `/contact?care=${plan.id}#contact-form`} variant={plan.featured ? "gradient" : "outline"}>{t(plan.featured ? "Partner werden" : "Auftrag anfragen")}</ActionLink>
+            <ul className={styles.businessHighlights}>
+              {plan.features.slice(0, 2).map((feature) => <li key={feature}>{t(feature)}</li>)}
+            </ul>
+            <p className={styles.businessAnnual}>
+              <strong>{chf(plan.annualCents)}</strong> {t("bei Jahresvorauszahlung, exkl. MwSt.")}
+            </p>
+            <ActionLink href={`/bestellen?plan=${plan.id}`} variant="gradient">{t(plan.actionLabel)}</ActionLink>
+            <details className={styles.businessDetails}>
+              <summary>{t("Weitere Leistungen und Konditionen")}</summary>
+              <div className={styles.businessDetailsBody}>
+                <ul className={styles.businessHighlights}>
+                  {plan.features.slice(2).map((feature) => <li key={feature}>{t(feature)}</li>)}
+                </ul>
+                <dl className={styles.businessBilling}>
+                  <div>
+                    <dt>{t("pro Jahr bei Monatszahlung, exkl. MwSt.")}</dt>
+                    <dd>{chf(plan.annualReferenceCents)}</dd>
+                  </div>
+                  <div>
+                    <dt>{t("Ersparnis pro Jahr, exkl. MwSt.")}</dt>
+                    <dd>{chf(plan.annualReferenceCents - plan.annualCents)}</dd>
+                  </div>
+                </dl>
+                <p><strong>{t("EXKLUSIVBONUS")}</strong> {t(plan.bonus)}</p>
+                <p><strong>{t("Servicebedingungen")}</strong> {t(plan.note)}</p>
+              </div>
+            </details>
           </article>
         ))}
       </div>

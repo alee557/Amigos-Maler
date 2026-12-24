@@ -1,6 +1,8 @@
 import ServicePageShell from "@/components/ServicePageShell";
 
-export const metadata = { title: "Damage Remediation | Amigos Maler GmbH" };
+import { publicCanonical } from "@/lib/publicSite";
+
+export const metadata = { alternates: publicCanonical("/water-damage"), title: "Damage Remediation | Amigos Maler GmbH" };
 
 const cards = [
   ["/assets/external/drywall/photo-1581578731548-c64695cc6952.webp", "Damaged wall inspection", "Surface Inspection", "Clear scope before work starts.", "We check affected walls and ceilings for visible staining, loose plaster, cracks and coating damage.", "/contact", "Request Inspection ->"],

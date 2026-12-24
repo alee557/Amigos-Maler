@@ -106,8 +106,7 @@ export default function HomeBeforeOffer() {
                     <span className="intro-title-gmbh">GmbH</span>
                 </span>
                 <span className="intro-title-sub">
-                    Transforming properties with expert painting, professional renovations,<br />
-                    and real estate solutions designed to enhance value, beauty, and lasting impressions.
+                    Professional painting, renovations and real estate solutions.
                 </span>
                 <span className="responsive-hero-copy">
                     <span className="responsive-hero-brand">
@@ -117,18 +116,24 @@ export default function HomeBeforeOffer() {
                             <small>GmbH</small>
                         </span>
                     </span>
-                    <span className="responsive-hero-heading">Preserving Value.<br />Creating Beauty.</span>
-                    <span className="responsive-hero-services">Expert Painting <i aria-hidden="true">•</i> Renovation <i aria-hidden="true">•</i> Property Care</span>
+                    <span className="responsive-hero-heading">Professional painting, renovations and real estate solutions.</span>
                 </span>
             </h1>
-            <a id="homeIntroCta" href="#audienceCardsSection" className="introBtn desktop-intro-btn">Explore Solutions</a>
+            <a id="homeIntroScrollHint" href="#homeHeroWelcome" className="hero-scroll-cue" aria-label="Scroll down and step inside.">
+                <span className="hero-scroll-arrow" aria-hidden="true">
+                    <svg viewBox="0 0 32 32" role="presentation">
+                        <path d="M7 12.5 16 21l9-8.5" />
+                    </svg>
+                </span>
+                <span>Scroll down and step inside.</span>
+            </a>
             <div className="hero-content">
                 <div className="content-glow"></div>
-                <h2 id="homeHeroCreatingLastingValue">Creating <span className="hero-title-accent">Lasting Value</span></h2>
-                <p>More than paint — a new sense of space.</p>
+                <h2 id="homeHeroWelcome">Welcome to <span className="hero-title-accent">Amigos Home</span></h2>
+                <p>Your home. Our passion.</p>
                 <div id="homeHeroButtons" className="hero-buttons">
-                    <a className="btn-primary" href="/property-value-preservation#plans">Free consultation</a>
-                    <a className="btn-secondary" href="#projectsSection">Discover projects</a>
+                    <a className="btn-primary" href="#chatbotWidget" data-open-live-chat>Free consultation</a>
+                    <a className="btn-secondary" href="/services">Discover services</a>
                 </div>
             </div>
         </div>

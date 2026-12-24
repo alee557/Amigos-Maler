@@ -2,6 +2,15 @@ import crypto from "node:crypto";
 import { sql } from "@/lib/db";
 import { sendWhatsAppAppointmentMessage } from "@/lib/integrations";
 import { normalizeEmail } from "@/lib/validation";
+import { reserveExpressSlot } from "@/lib/expressBookingSlots";
+import { parseSwissDateTimeInput } from "@/lib/workDates";
+
+const swissScheduleDate = new Intl.DateTimeFormat("sv-SE", {
+  timeZone: "Europe/Zurich", year: "numeric", month: "2-digit", day: "2-digit"
+});
+const swissScheduleTime = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Europe/Zurich", hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+});
 
 const PASSWORD_ITERATIONS = 210000;
 const PASSWORD_KEY_LENGTH = 32;
@@ -307,19 +316,43 @@ export async function getAdminCrmData() {
 }
 
 export async function scheduleAppointment({ id, scheduledAt }) {
-  const date = new Date(scheduledAt);
+  const date = typeof scheduledAt === "string" && /(?:Z|[+-]\d{2}:\d{2})$/.test(scheduledAt)
+    ? new Date(scheduledAt)
+    : parseSwissDateTimeInput(scheduledAt);
 
-  if (Number.isNaN(date.getTime())) {
+  if (!date || Number.isNaN(date.getTime())) {
     return { error: "Select a valid appointment date and time." };
   }
 
-  const [appointment] = await sql`
-    update appointments
-    set scheduled_at = ${date}, date = ${formatDate(date)}, time = ${new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" }).format(date)},
-      status = 'CONFIRMED', updated_at = now()
-    where id = ${id}
-    returning id, title, scheduled_at as "scheduledAt", status
-  `;
+  let appointment;
+  try {
+    appointment = await sql.begin(async (transaction) => {
+      const [existing] = await transaction`
+        select c.metadata ->> 'bookingPackage' as package
+        from appointments a left join consultations c on c.id = a.consultation_id
+        where a.id = ${id} for update of a
+      `;
+      if (!existing) return null;
+      if (existing.package === "express-service") {
+        await reserveExpressSlot(transaction, {
+          day: swissScheduleDate.format(date), time: swissScheduleTime.format(date), appointmentId: id, confirm: true
+        });
+      }
+      const [updated] = await transaction`
+        update appointments
+        set scheduled_at = ${date}, date = ${swissScheduleDate.format(date)}, time = ${swissScheduleTime.format(date)},
+          status = 'CONFIRMED', updated_at = now()
+        where id = ${id}
+        returning id, title, scheduled_at as "scheduledAt", status
+      `;
+      return updated;
+    });
+  } catch (error) {
+    if (error.code === "EXPRESS_SLOT_UNAVAILABLE") {
+      return { error: "Choose an available Express slot at 08:00 or 13:00 Swiss time on a published day." };
+    }
+    throw error;
+  }
 
   if (!appointment) return { error: "Appointment not found." };
 
@@ -364,14 +397,30 @@ export async function updateAppointmentStatus(id, status) {
 
   if (!allowed.includes(status)) return { error: "Invalid appointment status." };
 
-  const [appointment] = await sql`
-    update appointments
-    set status = ${status}, updated_at = now()
-    where id = ${id}
-    returning id, status
-  `;
-
-  return appointment ? { appointment } : { error: "Appointment not found." };
+  return sql.begin(async (transaction) => {
+    const [existing] = await transaction`
+      select a.status, c.metadata ->> 'bookingPackage' as package
+      from appointments a left join consultations c on c.id = a.consultation_id
+      where a.id = ${id} for update of a
+    `;
+    if (!existing) return { error: "Appointment not found." };
+    const express = existing.package === "express-service";
+    if (express && status === "CONFIRMED" && existing.status !== "CONFIRMED") {
+      return { error: "Use Schedule to confirm an available Express slot." };
+    }
+    if (express && status === "COMPLETED" && !["CONFIRMED", "COMPLETED"].includes(existing.status)) {
+      return { error: "Confirm the Express appointment before marking it completed." };
+    }
+    if (express && status === "PENDING" && existing.status !== "PENDING") {
+      return { error: "Use Schedule to reschedule the Express appointment." };
+    }
+    const [appointment] = await transaction`
+      update appointments set status = ${status}, updated_at = now()
+      where id = ${id} returning id, status
+    `;
+    if (express && status === "CANCELLED") await transaction`delete from express_booking_slots where appointment_id = ${id}`;
+    return { appointment };
+  });
 }
 
 function publicAdmin(admin) {

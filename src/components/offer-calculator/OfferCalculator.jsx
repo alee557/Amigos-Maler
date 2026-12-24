@@ -1,11 +1,36 @@
 "use client";
 
 import { whatsapp as whatsappNumber } from "@/lib/publicLinks";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { useAmigosTheme } from "@/lib/useAmigosTheme";
+import { useLanguage } from "@/components/LanguageProvider";
+import { validateEmailPayload } from "@/lib/offerCalculator/validation";
 import styles from "./OfferCalculator.module.css";
+
+function ProgressAction({ id, reasons, busy, onClick, children }) {
+  const hintId = useId();
+  const blocked = reasons.length > 0;
+  return (
+    <div className={styles.progressActionWrap}>
+      <button
+        id={id}
+        type="button"
+        className={styles.primaryAction}
+        disabled={busy}
+        aria-disabled={blocked || undefined}
+        aria-describedby={blocked ? hintId : undefined}
+        onClick={(event) => {
+          if (blocked) event.currentTarget.focus();
+          else onClick();
+        }}
+      >
+        {children}
+      </button>
+      {blocked && <span id={hintId} role="tooltip" className={styles.progressActionHint}>{reasons.join(" ")}</span>}
+    </div>
+  );
+}
 import {
   QuickCalculatorStep1,
   QuickCalculatorStep2,
@@ -56,7 +81,9 @@ const homeQuickStepMeta = [
   { number: "02", key: "location", title: "Location", icon: "step_location" },
   { number: "03", key: "size", title: "Size", icon: "step_quantities" },
   { number: "04", key: "condition", title: "Condition & Photos", icon: "step_condition" },
-  { number: "05", key: "price", title: "Price", icon: "step_price" }
+  { number: "05", key: "contact", title: "Your Details", icon: "step_verify" },
+  { number: "06", key: "verify", title: "Verify E-Mail", icon: "step_verify" },
+  { number: "07", key: "price", title: "Price", icon: "step_price" }
 ];
 
 const COMPONENT_PRIMARY_SERVICE = {
@@ -615,11 +642,13 @@ function LocationFields({ postalCode, city, onChange, street = "", onStreetChang
 }
 
 function LockedPricePlaceholder() {
+  const { t } = useLanguage();
+
   return (
     <div className={styles.lockedPrice} aria-label="Estimated price locked until e-mail verification">
-      <span>Estimated price locked</span>
+      <span>{t("Estimated price locked")}</span>
       <strong>CHF ***</strong>
-      <small>Verify your e-mail to reveal the estimate.</small>
+      <small>{t("Verify your e-mail to reveal the estimate.")}</small>
     </div>
   );
 }
@@ -661,8 +690,15 @@ function DetailedMeasurementFields({ state, setState }) {
   );
 }
 
-export default function OfferCalculator({ embedded = false, defaultFlow = "SELECT", detailedQuoteHref = "" }) {
+export default function OfferCalculator({
+  embedded = false,
+  defaultFlow = "SELECT",
+  detailedQuoteHref = "",
+  homeQuickQuote = false,
+  allowDetailed = true
+}) {
   const router = useRouter();
+  const { t } = useLanguage();
   const { isDark, toggleTheme } = useAmigosTheme();
   const [step, setStep] = useState(0);
   const [state, setState] = useState(() => ({
@@ -678,6 +714,7 @@ export default function OfferCalculator({ embedded = false, defaultFlow = "SELEC
   const [emailVerified, setEmailVerified] = useState(false);
   const [photos, setPhotos] = useState([]);
   const [pendingPhotos, setPendingPhotos] = useState([]);
+  const [quoteConsent, setQuoteConsent] = useState(false);
   const [showSiteVisitForm, setShowSiteVisitForm] = useState(false);
   const [isSoundOn, setIsSoundOn] = useState(false);
   const calculatorRootRef = useRef(null);
@@ -694,7 +731,7 @@ export default function OfferCalculator({ embedded = false, defaultFlow = "SELEC
   const isSelect = state.calculatorType === "SELECT";
   // Homepage block (spec §8): the Quick Quote runs directly, with the Detailed Quote
   // offered alongside as a link to its own page rather than as an in-place mode switch.
-  const isHomeQuickQuote = embedded && isSimple && Boolean(detailedQuoteHref);
+  const isHomeQuickQuote = embedded && isSimple && homeQuickQuote;
   const currentStepMeta = isHomeQuickQuote ? homeQuickStepMeta : (isSimple ? simpleStepMeta : detailedStepMeta);
   const selectedHomeQuickPackage = useMemo(() => (
     homeQuickPropertyTypes.find((option) => option.id === state.propertyType) || null
@@ -1002,34 +1039,57 @@ export default function OfferCalculator({ embedded = false, defaultFlow = "SELEC
     ]);
   }
 
-  function canContinue() {
+  function continueIssues() {
+    const missing = (valid, message) => valid ? [] : [t(message)];
     if (isHomeQuickQuote) {
-      if (step === 0) return Boolean(state.propertyType);
+      if (step === 0) return missing(state.propertyType, "Choose a painting package.");
       if (step === 1) {
-        return Boolean(state.customerInfo.address.trim())
-          && isValidSwissPostalCode(state.postalCode)
-          && Boolean(state.locationCity.trim());
+        return [
+          ...missing(state.customerInfo.address.trim(), "Enter the property address."),
+          ...missing(isValidSwissPostalCode(state.postalCode), "Enter a valid 4-digit Swiss postal code."),
+          ...missing(state.locationCity.trim(), "Enter the city.")
+        ];
       }
-      if (step === 2) return Number(state.livingArea) > 0;
-      return Boolean(state.condition);
+      if (step === 2) return missing(Number(state.livingArea) > 0 && Number(state.livingArea) <= 10000, "Enter a floor area greater than 0 and up to 10,000 m².");
+      if (step === 3) return [
+        ...missing(state.condition, "Select the property condition."),
+        ...missing(pendingPhotos.some(({ file }) => ["image/jpeg", "image/png"].includes(file.type) && file.size > 0 && file.size <= 10 * 1024 * 1024),
+          "Upload at least one JPG or PNG photo under 10 MB.")
+      ];
+      return [];
     }
+    if (step === 0) return missing(state.propertyType, "Choose a property type.");
     if (isSimple) {
-      if (step === 0) return Boolean(state.propertyType);
-      if (step === 1) return Boolean(state.workScope);
-      if (step === 2) return Boolean(state.condition);
-      if (step === 3) return isValidSwissPostalCode(state.postalCode);
-      // step 4 = contact form — handled separately (pre-calc submit)
-      return true;
+      if (step === 1) return missing(state.workScope, "Select the work you need.");
+      if (step === 2) return missing(state.condition, "Select the property condition.");
+      if (step === 3) return missing(isValidSwissPostalCode(state.postalCode), "Enter a valid 4-digit Swiss postal code.");
+      return [];
     }
-    if (step === 0) return Boolean(state.propertyType);
-    if (step === 1) return state.components.length > 0;
+    if (step === 1) return missing(state.components.length, "Select at least one surface or component.");
     if (step === 2) {
-      return state.services.length > 0
-        && visibleQuantities.every((item) => Number(state.quantities[item.quantityKey]) > 0);
+      return [
+        ...missing(state.services.length, "Select at least one service."),
+        ...missing(visibleQuantities.every((item) => Number(state.quantities[item.quantityKey]) > 0), "Enter a quantity greater than zero for each selected item.")
+      ];
     }
-    if (step === 3) return Boolean(state.condition);
-    if (step === 4) return isValidSwissPostalCode(state.postalCode);
-    return true;
+    if (step === 3) return missing(state.condition, "Select the property condition.");
+    if (step === 4) return missing(isValidSwissPostalCode(state.postalCode), "Enter a valid 4-digit Swiss postal code.");
+    return [];
+  }
+
+  function canContinue() {
+    return continueIssues().length === 0;
+  }
+
+  function contactIssues() {
+    const { firstName, lastName, phone } = state.customerInfo;
+    const { errors: contactErrors } = validateEmailPayload({ firstName, lastName, email: state.email });
+    const issues = Object.values(contactErrors);
+    if (isHomeQuickQuote) {
+      if (!phone.trim()) issues.push("Enter your phone number.");
+      if (!quoteConsent) issues.push("Accept the privacy notice.");
+    }
+    return issues.map((issue) => t(issue));
   }
 
 
@@ -1098,6 +1158,7 @@ export default function OfferCalculator({ embedded = false, defaultFlow = "SELEC
           roomCount: state.roomCount,
           roomSize: state.roomSize,
           livingArea: state.livingArea,
+          floorAreaM2: isHomeQuickQuote ? Number(state.livingArea) : undefined,
           individualWallCount: state.individualWallCount,
           individualWallSize: state.individualWallSize,
           ceilingCount: state.ceilingCount,
@@ -1137,7 +1198,7 @@ export default function OfferCalculator({ embedded = false, defaultFlow = "SELEC
           setPendingPhotos([]);
         }
         setNotice("Your personalized offer details are ready.");
-        setStep(4);
+        setStep(6);
         return;
       }
 
@@ -1153,7 +1214,7 @@ export default function OfferCalculator({ embedded = false, defaultFlow = "SELEC
     if (isHomeQuickQuote) {
       if (!canContinue()) return;
       if (step === 3) {
-        calculateQuick();
+        setStep(4);
         return;
       }
       setStep((current) => Math.min(current + 1, homeQuickStepMeta.length - 1));
@@ -1194,6 +1255,10 @@ export default function OfferCalculator({ embedded = false, defaultFlow = "SELEC
       setErrors({ general: "Please enter your first name, last name, and e-mail address." });
       return;
     }
+    if (isHomeQuickQuote && (!info.phone.trim() || !info.address.trim() || !quoteConsent || pendingPhotos.length === 0)) {
+      setErrors({ general: t("Please provide your phone, property address and a photo, and accept the privacy notice.") });
+      return;
+    }
 
     setBusy(true);
     setErrors({});
@@ -1212,6 +1277,7 @@ export default function OfferCalculator({ embedded = false, defaultFlow = "SELEC
           roomCount: state.roomCount,
           roomSize: state.roomSize,
           livingArea: state.livingArea,
+          floorAreaM2: isHomeQuickQuote ? Number(state.livingArea) : undefined,
           individualWallCount: state.individualWallCount,
           individualWallSize: state.individualWallSize,
           ceilingCount: state.ceilingCount,
@@ -1254,10 +1320,15 @@ export default function OfferCalculator({ embedded = false, defaultFlow = "SELEC
         setSessionId(activeSessionId);
 
         if (pendingPhotos.length > 0) {
+          let uploaded = 0;
           for (const pending of pendingPhotos) {
-            await uploadPhotos(pending.file, pending.category, activeSessionId);
+            uploaded += await uploadPhotos(pending.file, pending.category, activeSessionId, { imagesOnly: isHomeQuickQuote }) || 0;
           }
-          setPendingPhotos([]);
+          if (isHomeQuickQuote && !uploaded) {
+            setBusy(false);
+            return;
+          }
+          if (!isHomeQuickQuote) setPendingPhotos([]);
         }
       }
 
@@ -1269,7 +1340,9 @@ export default function OfferCalculator({ embedded = false, defaultFlow = "SELEC
           email: state.email,
           firstName: state.customerInfo.firstName,
           lastName: state.customerInfo.lastName,
-          phone: state.customerInfo.phone
+          phone: state.customerInfo.phone,
+          address: state.customerInfo.address,
+          consent: quoteConsent
         })
       });
       const codeData = await codeResponse.json();
@@ -1282,7 +1355,7 @@ export default function OfferCalculator({ embedded = false, defaultFlow = "SELEC
       }
 
       setCodeSent(true);
-      setStep(isHomeQuickQuote ? 3 : (isSimple ? 10 : 6)); // Move to code entry screen
+      setStep(isHomeQuickQuote ? 5 : (isSimple ? 10 : 6)); // Move to code entry screen
       setNotice(codeData.developmentCode ? `Development code: ${codeData.developmentCode}` : "Verification code sent. Please check your e-mail.");
     } catch (err) {
       setBusy(false);
@@ -1311,7 +1384,9 @@ export default function OfferCalculator({ embedded = false, defaultFlow = "SELEC
           email: state.email,
           firstName: state.customerInfo.firstName,
           lastName: state.customerInfo.lastName,
-          phone: state.customerInfo.phone
+          phone: state.customerInfo.phone,
+          address: state.customerInfo.address,
+          consent: quoteConsent
         })
       });
       const data = await response.json();
@@ -1356,7 +1431,7 @@ export default function OfferCalculator({ embedded = false, defaultFlow = "SELEC
       setPriceRange(data.priceRange);
       // Simple mode → step 11 (simple price); detailed mode keeps the final price
       // in the seventh (email) column after verification.
-      if (isHomeQuickQuote) setStep(3);
+      if (isHomeQuickQuote) setStep(6);
       else if (isSimple) setStep(11);
       else {
         setEmailVerified(true);
@@ -1388,6 +1463,7 @@ export default function OfferCalculator({ embedded = false, defaultFlow = "SELEC
       }
     }
 
+    let uploaded = 0;
     for (const file of files) {
       const formData = new FormData();
       formData.set("sessionId", targetSessionId);
@@ -1402,6 +1478,7 @@ export default function OfferCalculator({ embedded = false, defaultFlow = "SELEC
         const data = await response.json();
 
         if (response.ok) {
+          uploaded++;
           setPhotos((current) => [...current, data.photo]);
         } else {
           setErrors({ general: data.error || `Upload failed for ${file.name}.` });
@@ -1410,6 +1487,7 @@ export default function OfferCalculator({ embedded = false, defaultFlow = "SELEC
         setErrors({ general: `Upload failed for ${file.name}. Please try again.` });
       }
     }
+    return uploaded;
   }
 
   const uploadPhoto = uploadPhotos;
@@ -1468,8 +1546,8 @@ export default function OfferCalculator({ embedded = false, defaultFlow = "SELEC
     }
 
     setNotice(requestedAction === "CONSULTATION"
-      ? "Site visit request received. Our team will contact you to confirm the appointment."
-      : "Offer request received. It is now in the AMIGOS CRM.");
+      ? t("Site visit request received. Our team will contact you to confirm the appointment.")
+      : t("Offer request received. It is now in the AMIGOS CRM."));
   }
 
   function renderPropertyCard(option, selected, onClick, showPackageHover = false) {
@@ -1736,7 +1814,7 @@ export default function OfferCalculator({ embedded = false, defaultFlow = "SELEC
               </div>
 
               {/* CARD 2: For Professionals */}
-              <div
+              {allowDetailed && <div
                 role="button"
                 tabIndex={0}
                 className={cx(styles.selectionTabCard, styles.tabDetailedSpecs)}
@@ -1795,7 +1873,7 @@ export default function OfferCalculator({ embedded = false, defaultFlow = "SELEC
                     <span>Create Detailed Quote</span>
                   </button>
                 </div>
-              </div>
+              </div>}
             </div>
 
             {/* 3. Reassurance Strip Below Cards */}
@@ -1837,18 +1915,17 @@ export default function OfferCalculator({ embedded = false, defaultFlow = "SELEC
       <main ref={calculatorRootRef} className={cx(styles.page, styles.embedded, isHomeQuickQuote && styles.homeLayout, "offerCalculatorEmbedded")}>
         <aside className={styles.embeddedRail}>
           {isHomeQuickQuote ? (
-            /* Homepage rail is the Detailed Quote CTA for Customer B — it links to the
-               separate calculator page rather than swapping this one in place. */
             <div className={styles.sidebarModeCard}>
-              <h3 className={styles.sidebarModeTitle}>Create a detailed quote.</h3>
+              <span className={styles.sidebarModeKicker}>QUICK &amp; NON-BINDING</span>
+              <h3 className={styles.sidebarModeTitle}>Your estimate, step by step.</h3>
+              <p className={styles.sidebarModeDesc}>
+                Choose your package, location, size and condition. We will then show your estimated price range.
+              </p>
               <ul className={styles.detailedCtaList}>
-                <li>Selectable components and services</li>
-                <li>Ideal for architects, property managers &amp; professionals</li>
+                <li>No wall measurements required</li>
+                <li>Secure e-mail verification</li>
+                <li>Personal review by the Amigos team</li>
               </ul>
-              <Link className={styles.sidebarModeSwitchBtn} href={detailedQuoteHref}>
-                <span>Open detailed calculator</span>
-                <i>→</i>
-              </Link>
             </div>
           ) : (
             <>
@@ -1865,7 +1942,7 @@ export default function OfferCalculator({ embedded = false, defaultFlow = "SELEC
               </div>
 
               {/* MODE SWITCH CTA */}
-              <div className={styles.sidebarModeCard}>
+              {allowDetailed && <div className={styles.sidebarModeCard}>
                 <span className={styles.sidebarModeKicker}>
                   {isSimple ? "FOR HOMEOWNERS" : "FOR PROFESSIONALS"}
                 </span>
@@ -1891,7 +1968,7 @@ export default function OfferCalculator({ embedded = false, defaultFlow = "SELEC
                   <span>{isSimple ? "Switch to Detailed Quote" : "Switch to Fast Estimate"}</span>
                   <i>→</i>
                 </button>
-              </div>
+              </div>}
             </>
           )}
 
@@ -1922,6 +1999,7 @@ export default function OfferCalculator({ embedded = false, defaultFlow = "SELEC
             }}
             className={cx(styles.progressNav, isSimple && styles.progressNavSimple, isHomeQuickQuote && styles.progressNavHomeQuick)}
             aria-label="Calculator progress"
+            data-calculator-progress
             onPointerDown={handleProgressPointerDown}
             onPointerMove={handleProgressPointerMove}
             onPointerUp={handleProgressPointerUp}
@@ -1951,7 +2029,9 @@ export default function OfferCalculator({ embedded = false, defaultFlow = "SELEC
                       progressDragRef.current.moved = false;
                       return;
                     }
-                    if (isSimple) {
+                    if (isHomeQuickQuote) {
+                      if (index < step && index <= 4) setStep(index);
+                    } else if (isSimple) {
                       if (step <= inputStepCount && index < step) setStep(index);
                     } else {
                       if (index < step) setStep(index);
@@ -1966,7 +2046,7 @@ export default function OfferCalculator({ embedded = false, defaultFlow = "SELEC
             })}
           </nav>
 
-          <section className={cx(styles.embeddedLayout, (isSimple || step < inputStepCount) && styles.embeddedLayoutExpanded)}>
+          <div className={cx(styles.embeddedLayout, (isSimple || step < inputStepCount) && styles.embeddedLayoutExpanded)}>
             <div className={cx(styles.consultationShell, styles.embeddedLeft)}>
               {errors.general && <p className={styles.error}>{errors.general}</p>}
               {notice && <p className={styles.notice}>{notice}</p>}
@@ -2284,23 +2364,6 @@ export default function OfferCalculator({ embedded = false, defaultFlow = "SELEC
                 />
               )}
 
-              {/* HOMEPAGE QUICK MODE — STEP 5: Price */}
-              {isHomeQuickQuote && step === 4 && (
-                <div className={styles.stepPanel} style={{ textAlign: "center" }}>
-                  <div className={styles.pricePanel} style={{ textAlign: "center" }}>
-                    <span className={styles.stepKicker}>05 Price</span>
-                    <h2 style={{ marginInline: "auto" }}>Your estimated package price</h2>
-                    <strong className={styles.priceRange}>{priceRange || "—"}</strong>
-                    <p>Non-binding estimate excluding VAT. Final pricing depends on the apartment and requested work.</p>
-                  </div>
-                  <div className={styles.navActions} style={{ justifyContent: "flex-end", marginTop: "18px" }}>
-                    <button type="button" className={styles.secondaryAction} onClick={() => setStep(3)}>
-                      BACK
-                    </button>
-                  </div>
-                </div>
-              )}
-
               {/* SIMPLE MODE — STEP 3: Location */}
               {isSimple && !isHomeQuickQuote && step === 3 && (
                 <div className={styles.stepPanel}>
@@ -2322,9 +2385,9 @@ export default function OfferCalculator({ embedded = false, defaultFlow = "SELEC
               )}
 
                   {/* SIMPLE MODE — STEP 4: Contact + Send Code */}
-                  {isSimple && !isHomeQuickQuote && step === 4 && (
+                  {isSimple && step === 4 && (
                     <div className={styles.stepPanel}>
-                      <span className={styles.stepKicker}>{isHomeQuickQuote ? "05 Verify E-Mail" : "05 Your Quote"}</span>
+                      <span className={styles.stepKicker}>{isHomeQuickQuote ? "05 Your Details" : "05 Your Quote"}</span>
                       <h2>Your estimated quote is ready.</h2>
                       <p>Enter your contact details to receive your personal AMIGOS estimated quotation.</p>
                       <LockedPricePlaceholder />
@@ -2380,7 +2443,7 @@ export default function OfferCalculator({ embedded = false, defaultFlow = "SELEC
                         {[
                           ["firstName", "First Name *"],
                           ["lastName", "Last Name *"],
-                          ["phone", "Phone (optional)"]
+                          ["phone", isHomeQuickQuote ? "Phone *" : "Phone (optional)"]
                         ].map(([key, label]) => (
                           <label key={key}>
                             <span>{label}</span>
@@ -2403,6 +2466,12 @@ export default function OfferCalculator({ embedded = false, defaultFlow = "SELEC
                         </label>
                       </div>
 
+                      {isHomeQuickQuote && (
+                        <label>
+                          <input type="checkbox" required checked={quoteConsent} onChange={(event) => setQuoteConsent(event.target.checked)} />
+                          {" "}{t("I accept the")} <a href="/datenschutz" target="_blank" rel="noreferrer">{t("Privacy Policy")}</a>.
+                        </label>
+                      )}
                       {errors.general && <p className={styles.error}>{errors.general}</p>}
                       {notice && <p className={styles.notice}>{notice}</p>}
 
@@ -2410,20 +2479,19 @@ export default function OfferCalculator({ embedded = false, defaultFlow = "SELEC
                         <button type="button" className={styles.secondaryAction} onClick={() => setStep(3)}>
                           BACK
                         </button>
-                        <button
-                          type="button"
-                          className={styles.primaryAction}
-                          disabled={busy}
+                        <ProgressAction
+                          reasons={contactIssues()}
+                          busy={busy}
                           onClick={submitContactAndSendCode}
                         >
                           {busy ? "SENDING…" : "GET MY ESTIMATED QUOTE →"}
-                        </button>
+                        </ProgressAction>
                       </div>
                     </div>
                   )}
 
                   {/* SIMPLE MODE — STEP 10 / HOMEPAGE QUICK STEP 5: Code Verification */}
-                  {isSimple && !isHomeQuickQuote && step === 10 && (
+                  {isSimple && ((isHomeQuickQuote && step === 5) || (!isHomeQuickQuote && step === 10)) && (
                     <div className={styles.verifyPanel}>
                       <span className={styles.stepKicker}>{isHomeQuickQuote ? "06 OTP & Quote Reveal" : "05 Verify E-Mail"}</span>
                       <h2>Check your e-mail</h2>
@@ -2463,7 +2531,7 @@ export default function OfferCalculator({ embedded = false, defaultFlow = "SELEC
                   )}
 
                   {/* SIMPLE MODE — STEP 11 / HOMEPAGE QUICK STEP 6: Price Result */}
-                  {isSimple && !isHomeQuickQuote && step === 11 && (
+                  {isSimple && ((isHomeQuickQuote && step === 6) || (!isHomeQuickQuote && step === 11)) && (
                     <div className={styles.pricePanel}>
                       <div className={styles.successMark}>✓</div>
                       <span className={styles.stepKicker}>E-mail successfully verified</span>
@@ -2472,10 +2540,10 @@ export default function OfferCalculator({ embedded = false, defaultFlow = "SELEC
                       <div className={styles.summaryPanel} style={{ marginTop: "16px" }}>
                         <h3>Your project summary</h3>
                         <dl>
-                          <div><dt>Property</dt><dd>{quickPropertyTypes.find((o) => o.id === state.propertyType)?.title || "Not selected"}</dd></div>
+                          <div><dt>Property</dt><dd>{(isHomeQuickQuote ? homeQuickPropertyTypes : quickPropertyTypes).find((o) => o.id === state.propertyType)?.title || "Not selected"}</dd></div>
                           {state.livingArea && <div><dt>Living space</dt><dd>{state.livingArea} m²</dd></div>}
                           <div><dt>Scope</dt><dd>{workScopeOptions.find((o) => o.id === state.workScope)?.title || state.workScope}</dd></div>
-                          <div><dt>Rooms</dt><dd>{state.roomCount} room(s) · {state.roomSize} size</dd></div>
+                          <div><dt>Rooms</dt><dd>{state.roomCount} {t("room(s)")} · {t(state.roomSize)} {t("size")}</dd></div>
                           <div><dt>Condition</dt><dd>{conditionOptions.find((o) => o.id === state.condition)?.title || state.condition}</dd></div>
                           <div><dt>Location</dt><dd>{state.postalCode} {state.locationCity}</dd></div>
                           <div><dt>Travel costs</dt><dd>Included</dd></div>
@@ -2580,12 +2648,12 @@ export default function OfferCalculator({ embedded = false, defaultFlow = "SELEC
                       )}
 
                       <div className={styles.uploadPanel} style={{ marginTop: "24px" }}>
-                        <h3>Upload photos of your project (optional)</h3>
+                        <h3>{t("Upload photos of your project (optional)")}</h3>
                         <div className={styles.photoGrid}>
                           {photoCategories.map((category) => (
                             <label key={category} className={styles.photoDrop}>
-                              <span>{category}</span>
-                              <small>Choose photos or a PDF document</small>
+                              <span>{t(category)}</span>
+                              <small>{t("Choose photos or a PDF document")}</small>
                               <input
                                 type="file"
                                 accept="image/*,.pdf,application/pdf"
@@ -2698,7 +2766,7 @@ export default function OfferCalculator({ embedded = false, defaultFlow = "SELEC
                   {step < inputStepCount && !(isHomeQuickQuote && step === 0) && (
                     <div className={styles.navActions}>
                       <div className={styles.navActionsLeft}>
-                        {embedded ? (
+                        {embedded && allowDetailed ? (
                           <button
                             id="calculator-back-selection-button"
                             type="button"
@@ -2707,22 +2775,22 @@ export default function OfferCalculator({ embedded = false, defaultFlow = "SELEC
                           >
                           Back to Calculator Selection
                           </button>
-                        ) : (
+                        ) : !embedded ? (
                           <a id="calculator-back-selection-link" className={styles.backToQuickNavBtn} href="/#quote">
                             Back to Calculator Selection
                           </a>
-                        )}
+                        ) : null}
                         {step > 0 && (
                           <button id="calculator-back-step-button" type="button" className={styles.secondaryAction} onClick={() => setStep((current) => current - 1)}>
                             BACK
                           </button>
                         )}
                       </div>
-                      <button id="calculator-continue-button" type="button" className={styles.primaryAction} disabled={!canContinue() || busy} onClick={next}>
+                      <ProgressAction id="calculator-continue-button" reasons={continueIssues()} busy={busy} onClick={next}>
                         {isHomeQuickQuote
                           ? (step === 2 ? (busy ? "SENDING…" : "Next") : (step === 3 ? "GET YOUR PRICE" : "CONTINUE"))
                           : (isSimple ? "CONTINUE" : (step === 4 ? "CALCULATE" : "CONTINUE"))}
-                      </button>
+                      </ProgressAction>
                     </div>
                   )}
 
@@ -2976,7 +3044,7 @@ export default function OfferCalculator({ embedded = false, defaultFlow = "SELEC
                     )}
                   </aside>
                 )}
-              </section>
+              </div>
         </div>
       </main>
     );
@@ -3206,7 +3274,7 @@ export default function OfferCalculator({ embedded = false, defaultFlow = "SELEC
         </div>
       </section>
 
-      <nav className={cx(styles.progressNav, isSimple && styles.progressNavSimple)} aria-label="Calculator progress">
+      <nav className={cx(styles.progressNav, isSimple && styles.progressNavSimple)} aria-label="Calculator progress" data-calculator-progress>
         <span className={styles.progressFill} style={{ width: `${progress}%` }} />
         {currentStepMeta.map((item, index) => {
           let isCurrent, isDone;
@@ -3993,9 +4061,9 @@ export default function OfferCalculator({ embedded = false, defaultFlow = "SELEC
                 </button>
               )}
             </div>
-            <button id="calculator-final-continue-button" type="button" className={styles.primaryAction} disabled={!canContinue() || busy} onClick={next}>
+            <ProgressAction id="calculator-final-continue-button" reasons={continueIssues()} busy={busy} onClick={next}>
               {isSimple ? "CONTINUE" : (step === 4 ? "CALCULATE" : "CONTINUE")}
-            </button>
+            </ProgressAction>
           </div>
         )}
       </section>

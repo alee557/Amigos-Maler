@@ -1,3 +1,5 @@
+import { germanPublicRoutes, germanRoutesEnabled, publicPath } from "./src/lib/publicRouteMap.js";
+
 const legacyPages = [
   "about",
   "contact",
@@ -35,17 +37,24 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      ...(germanRoutesEnabled ? Object.entries(germanPublicRoutes).map(([source, destination]) => ({
+        source, destination, permanent: true
+      })) : []),
       {
         source: "/color-and-material",
-        destination: "/dienstleistungen/farbe-und-tapete",
+        destination: publicPath("/dienstleistungen/farbe-und-tapete"),
         permanent: true
       },
       ...legacyPages.map((page) => ({
       source: `/${page}.html`,
-      destination: page === "color-and-material" ? "/dienstleistungen/farbe-und-tapete" : `/${page}`,
+      destination: publicPath(page === "color-and-material" ? "/dienstleistungen/farbe-und-tapete" : `/${page}`),
       permanent: true
       }))
     ];
+  },
+  async rewrites() {
+    if (!germanRoutesEnabled) return [];
+    return Object.entries(germanPublicRoutes).map(([destination, source]) => ({ source, destination }));
   },
   async headers() {
     return [

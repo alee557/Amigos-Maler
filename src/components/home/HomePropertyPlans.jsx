@@ -11,13 +11,13 @@ const plans = [
     image: "/assets/plans/home-care-basic.png",
     imageAlt: "Well-maintained modern residential property",
     href: "/services#express-service",
-    lead: "3 working hours",
     features: [
+      "4 working hours on site by a qualified painter EFZ",
       "Drill holes and minor damage",
       "Local paint touch-ups",
       "Standard small materials included",
+      "Return travel up to 10 km as the crow flies included",
     ],
-    note: "For minor repairs.",
   },
   {
     name: "Mould Care",
@@ -25,7 +25,7 @@ const plans = [
     image: "/assets/schadensservice-hero.webp",
     imageAlt: "Moisture and mould damage on a property",
     href: "/schadensservice#mould-care",
-    lead: "2 working hours on site",
+    lead: "Individual quote",
     features: [
       "Visual and moisture inspection",
       "Documentation and recommendation",
@@ -39,7 +39,7 @@ const plans = [
     image: "/assets/plans/home-care-premium.png",
     imageAlt: "Modern house at dusk",
     href: "/interior-painting#express-refresh",
-    lead: "20 working hours",
+    lead: "Individual quote",
     features: [
       "Ideal between tenants",
       "Minor filling and painting work",
@@ -53,7 +53,7 @@ const plans = [
     image: "/assets/plans/home-care-basic.png",
     imageAlt: "Bright modernised residential property",
     href: "/appartment-renovation#express-renovation",
-    lead: "Based on floor area",
+    lead: "Individual quote",
     features: [
       "Walls and ceilings painted white",
       "Standard paint and covering included",
@@ -97,7 +97,7 @@ export default function HomePropertyPlans() {
                 <p className={styles.tagline}>{t(plan.tagline)}</p>
                 <div className={styles.rule} aria-hidden="true" />
 
-                <strong className={styles.lead}>{t(plan.lead)}</strong>
+                {plan.lead && <strong className={styles.lead}>{t(plan.lead)}</strong>}
 
                 <ul className={styles.features}>
                   {plan.features.map((feature) => (
@@ -108,7 +108,7 @@ export default function HomePropertyPlans() {
                   ))}
                 </ul>
 
-                <p className={styles.note}>{t(plan.note)}</p>
+                {plan.note && <p className={styles.note}>{t(plan.note)}</p>}
 
                 <a className={styles.cta} href={plan.href}>
                   <span className={styles.ctaIcon} aria-hidden="true">

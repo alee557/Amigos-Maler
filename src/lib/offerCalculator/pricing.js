@@ -1,4 +1,5 @@
 import { calculateTravelCost, DEFAULT_PRICING_SETTINGS } from "./pricingSettings";
+import { amountIncludingVat } from "../subscriptionCatalog.js";
 
 /* Maps each component to the quantity field it measures. The prices themselves live in
    the admin-editable pricing settings, not here. */
@@ -247,17 +248,18 @@ export function calculateOfferPrice(project, options = {}) {
 /**
  * Quick Quote pricing (spec §7A + §13).
  *
- * Customer A never supplies measurements, so the price is derived entirely from
- * admin-editable reference values: a base price per property type, scaled by the scope
- * of work and the surface condition, plus travel costs for the postcode. Every factor
- * here is editable in the admin backend — none of it is hard-coded.
+ * Measured quotes use net floor area. Older callers without measurements retain the
+ * reference price by property type. Both flows apply configured adjustments and travel.
  */
 export function calculateQuickQuotePrice(input = {}, settings = DEFAULT_PRICING_SETTINGS) {
   const baseKey = QUICK_BASE_PRICE_KEYS[input.propertyType] || QUICK_BASE_PRICE_KEYS["3_5_apartment"];
   const scopeKey = SCOPE_MODIFIER_KEYS[input.workScope] || SCOPE_MODIFIER_KEYS.walls_ceilings;
   const conditionKey = CONDITION_MODIFIER_KEYS[input.condition] || CONDITION_MODIFIER_KEYS.good;
 
-  const basePriceChf = settingValue(settings, baseKey);
+  const measuredArea = Number.isFinite(input.floorAreaM2) && input.floorAreaM2 > 0;
+  const configuredRate = Number(process.env.QUICK_QUOTE_NET_CHF_PER_M2);
+  const areaRate = Number.isFinite(configuredRate) && configuredRate > 0 ? configuredRate : 45;
+  const basePriceChf = measuredArea ? input.floorAreaM2 * areaRate : settingValue(settings, baseKey);
   const scopeModifier = settingValue(settings, scopeKey);
   const conditionModifier = settingValue(settings, conditionKey);
   const specialWorkModifier = unique(input.specialWork).reduce((factor, item) => {
@@ -268,8 +270,8 @@ export function calculateQuickQuotePrice(input = {}, settings = DEFAULT_PRICING_
     ? calculateTravelCost(input.postalCode, settings)
     : 0;
 
-  const totalChf = Math.max(0, Math.round(basePriceChf * scopeModifier * conditionModifier * specialWorkModifier + travelCostChf));
-  const cents = totalChf * 100;
+  const totalChf = Math.max(0, basePriceChf * scopeModifier * conditionModifier * specialWorkModifier + travelCostChf);
+  const cents = measuredArea ? amountIncludingVat(Math.round(totalChf * 100)) : Math.round(totalChf) * 100;
 
   return {
     currency: "CHF",

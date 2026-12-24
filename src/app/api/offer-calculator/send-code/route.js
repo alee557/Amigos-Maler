@@ -29,13 +29,16 @@ export async function POST(request) {
       firstName: validation.values.firstName,
       lastName: validation.values.lastName,
       phone: validation.values.phone,
-      email: validation.values.email
+      email: validation.values.email,
+      address: typeof payload.address === "string" ? payload.address.trim().slice(0, 200) : "",
+      ...(payload.consent === true ? { privacyAcceptedAt: new Date().toISOString() } : {})
     }
   });
 
   if (!session) {
     return NextResponse.json({ error: "Calculation session not found." }, { status: 404 });
   }
+  if (session.error) return NextResponse.json({ error: session.error }, { status: 400 });
 
   if (session.rateLimited) {
     return NextResponse.json({ error: session.message }, { status: 429 });

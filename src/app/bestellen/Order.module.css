@@ -149,6 +149,7 @@
 .intervalGrid button { gap: 5px; min-height: 92px; padding: 18px 54px 18px 20px; border-radius: 15px; }
 .intervalGrid strong { color: var(--ink) !important; -webkit-text-fill-color: var(--ink) !important; font-size: 17px; }
 .intervalGrid span { color: var(--muted) !important; -webkit-text-fill-color: var(--muted) !important; font-size: 13px; }
+.intervalGrid small { display: block; color: #2d6f54 !important; -webkit-text-fill-color: #2d6f54 !important; font-size: 11px; font-weight: 800; line-height: 1.35; }
 .intervalGrid button > i { top: 50%; bottom: auto; transform: translateY(-50%); }
 
 .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
@@ -205,6 +206,12 @@
 .total { display: flex; align-items: flex-end; justify-content: space-between; gap: 15px; }
 .total span { padding-bottom: 6px; color: #aebdd1 !important; -webkit-text-fill-color: #aebdd1 !important; font-size: 12px; }
 .total strong { color: #fff !important; -webkit-text-fill-color: #fff !important; font-size: 38px; line-height: 1; letter-spacing: -.04em; }
+.vatTotal,
+.saving { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.12); }
+.vatTotal span,
+.saving span { color: #dce7f4 !important; -webkit-text-fill-color: #dce7f4 !important; font-size: 12px; }
+.vatTotal strong { color: #fff !important; -webkit-text-fill-color: #fff !important; font-size: 21px; }
+.saving strong { color: #67e6a3 !important; -webkit-text-fill-color: #67e6a3 !important; font-size: 18px; }
 .noCard { display: flex; gap: 12px; margin-top: 24px; padding: 14px; border-radius: 13px; background: rgba(255, 255, 255, .07); }
 .noCard > i { display: grid; width: 31px; height: 31px; flex: 0 0 31px; place-items: center; border-radius: 9px; background: rgba(246, 190, 16, .15); color: #f9c537; font-style: normal; }
 .noCard div { display: grid; gap: 3px; }

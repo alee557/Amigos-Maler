@@ -1,7 +1,10 @@
 import AssetPageShell from "@/components/AssetPageShell";
 import InteriorPaintingContent from "./InteriorPaintingContent";
 
+import { publicCanonical } from "@/lib/publicSite";
+
 export const metadata = {
+  alternates: publicCanonical("/interior-painting"),
   title: "Interior Painting | Amigos Maler"
 };
 
