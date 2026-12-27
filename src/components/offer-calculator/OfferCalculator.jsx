@@ -5,6 +5,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react"
 import { useRouter } from "next/navigation";
 import { useAmigosTheme } from "@/lib/useAmigosTheme";
 import { useLanguage } from "@/components/LanguageProvider";
+import { ROOM_GUIDE, validArea } from "@/lib/offerCalculator/measuredQuote";
 import { validateEmailPayload } from "@/lib/offerCalculator/validation";
 import styles from "./OfferCalculator.module.css";
 
@@ -35,7 +36,8 @@ import {
   QuickCalculatorStep1,
   QuickCalculatorStep2,
   QuickCalculatorStep3,
-  QuickCalculatorStep4
+  QuickCalculatorStep4,
+  QuickQuoteBreakdown
 } from "./QuickCalculatorSteps";
 import {
   propertyTypes,
@@ -103,91 +105,15 @@ const COMPONENT_PRIMARY_SERVICE = {
   facade: "wall_paint_2_coats"
 };
 
+const apartmentImage = "/assets/external/appartment-renovation/photo-1600210492486-724fe5c67fb0.webp";
 const homeQuickPropertyTypes = [
-  {
-    id: "1_5_apartment",
-    title: "1.5-room apartment",
-    subtitle: "Painting Package",
-    iconKey: "apartment",
-    roomCount: 2,
-    packageBackTitle: "1.5-Room Package",
-    packageDetails: [
-      "CHF 1,500",
-      "max 30m²",
-      "Standard wall and ceiling painting for apartments up to 30m²."
-    ],
-    image: "/assets/external/appartment-renovation/photo-1600210492486-724fe5c67fb0.webp"
-  },
-  {
-    id: "2_5_apartment",
-    title: "2.5-room apartment",
-    subtitle: "Painting Package",
-    iconKey: "apartment",
-    roomCount: 3,
-    packageBackTitle: "2.5-Room Package",
-    packageDetails: [
-      "CHF 2,500",
-      "max 50m²",
-      "Standard wall and ceiling painting for apartments up to 50m²."
-    ],
-    image: "/assets/external/appartment-renovation/photo-1600210492486-724fe5c67fb0.webp"
-  },
-  {
-    id: "3_5_apartment",
-    title: "3.5-room apartment",
-    subtitle: "Painting Package",
-    iconKey: "apartment",
-    roomCount: 4,
-    packageBackTitle: "3.5-Room Package",
-    packageDetails: [
-      "CHF 3,500",
-      "max 70m²",
-      "Standard wall and ceiling painting for apartments up to 70m²."
-    ],
-    image: "/assets/external/projects/photo-1600607687920-4e2a09cf159d-w1500-q90.webp"
-  },
-  {
-    id: "4_5_apartment",
-    title: "4.5-room apartment",
-    subtitle: "Painting Package",
-    iconKey: "apartment",
-    roomCount: 5,
-    packageBackTitle: "4.5-Room Package",
-    packageDetails: [
-      "CHF 4,500",
-      "max 90m²",
-      "Standard wall and ceiling painting for apartments up to 90m²."
-    ],
-    image: "/assets/external/property-value-preservation/photo-1600566753086-00f18fb6b3ea-w1200-q85.webp"
-  },
-  {
-    id: "5_5_apartment",
-    title: "5.5-room apartment",
-    subtitle: "Painting Package",
-    iconKey: "apartment",
-    roomCount: 6,
-    packageBackTitle: "5.5-Room Package",
-    packageDetails: [
-      "CHF 5,800",
-      "max 115m²",
-      "Standard wall and ceiling painting for apartments up to 115m²."
-    ],
-    image: "/assets/external/appartment-renovation/photo-1600566753190-17f0baa2a6c3.webp"
-  },
-  {
-    id: "6_5_apartment",
-    title: "6.5-room apartment",
-    subtitle: "Painting Package",
-    iconKey: "apartment",
-    roomCount: 7,
-    packageBackTitle: "6.5-Room Package",
-    packageDetails: [
-      "CHF 6,500",
-      "max 140m²",
-      "Standard wall and ceiling painting for apartments up to 140m²."
-    ],
-    image: "/assets/projects/project-04.webp"
-  }
+  ...ROOM_GUIDE.map(([id, rooms, area], index) => ({
+    id, title: rooms + "-room apartment", subtitle: area + " m² guidance",
+    roomCount: index + 1, packageBackTitle: rooms + "-room apartment", image: apartmentImage
+  })),
+  { id: "larger", title: "7 rooms or larger property", subtitle: "Individual assessment", image: apartmentImage },
+  { id: "commercial", title: "Commercial property", subtitle: "Individual assessment", image: apartmentImage },
+  { id: "other", title: "Other property", subtitle: "Individual assessment", image: apartmentImage }
 ];
 
 const homeQuickConditionOptions = [
@@ -707,6 +633,7 @@ export default function OfferCalculator({
   }));
   const [sessionId, setSessionId] = useState("");
   const [priceRange, setPriceRange] = useState("");
+  const [quickBreakdown, setQuickBreakdown] = useState(null);
   const [errors, setErrors] = useState({});
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
@@ -733,9 +660,6 @@ export default function OfferCalculator({
   // offered alongside as a link to its own page rather than as an in-place mode switch.
   const isHomeQuickQuote = embedded && isSimple && homeQuickQuote;
   const currentStepMeta = isHomeQuickQuote ? homeQuickStepMeta : (isSimple ? simpleStepMeta : detailedStepMeta);
-  const selectedHomeQuickPackage = useMemo(() => (
-    homeQuickPropertyTypes.find((option) => option.id === state.propertyType) || null
-  ), [state.propertyType]);
   // Detailed inputs run 0–4 since Location was added as step 05 (§7B); the simple flow
   // still ends its inputs at 3, with 4 as its contact screen.
   const inputStepCount = isSimple ? 4 : 5;
@@ -1050,7 +974,13 @@ export default function OfferCalculator({
           ...missing(state.locationCity.trim(), "Enter the city.")
         ];
       }
-      if (step === 2) return missing(Number(state.livingArea) > 0 && Number(state.livingArea) <= 10000, "Enter a floor area greater than 0 and up to 10,000 m².");
+      if (step === 2) {
+        const areas = state.measuredRoomAreas?.length ? state.measuredRoomAreas : [state.livingArea];
+        return [
+          ...missing(areas.every(area => validArea(Number(area))) && validArea(areas.reduce((total, area) => total + Number(area), 0)), "Enter a valid total floor area and complete each room area."),
+          ...missing(validArea(Number(state.measuredCeilingHeight ?? "2.80")) && Number(state.measuredCeilingHeight ?? "2.80") <= 30, "Enter the ceiling height in metres.")
+        ];
+      }
       if (step === 3) return [
         ...missing(state.condition, "Select the property condition."),
         ...missing(pendingPhotos.some(({ file }) => ["image/jpeg", "image/png"].includes(file.type) && file.size > 0 && file.size <= 10 * 1024 * 1024),
@@ -1143,73 +1073,6 @@ export default function OfferCalculator({
     }
   }
 
-  async function calculateQuick() {
-    setBusy(true);
-    setErrors({});
-    setNotice("");
-
-    try {
-      const response = await fetch("/api/offer-calculator/quick-calculate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          propertyType: state.propertyType,
-          roomType: state.roomType,
-          roomCount: state.roomCount,
-          roomSize: state.roomSize,
-          livingArea: state.livingArea,
-          floorAreaM2: isHomeQuickQuote ? Number(state.livingArea) : undefined,
-          individualWallCount: state.individualWallCount,
-          individualWallSize: state.individualWallSize,
-          ceilingCount: state.ceilingCount,
-          areaType: state.areaType,
-          areaWork: state.areaWork,
-          floorType: state.floorType,
-          floorArea: state.floorArea,
-          specialWork: state.specialWork,
-          workScope: state.workScope,
-          condition: state.condition,
-          postalCode: state.postalCode,
-          locationCity: state.locationCity,
-          projectNotes: [
-            state.customerInfo.address ? `Address: ${state.customerInfo.address}` : "",
-            `Location: ${state.postalCode} ${state.locationCity}`.trim(),
-            `Condition: ${state.condition}`,
-            state.projectNotes
-          ].filter(Boolean).join(" | ")
-        })
-      });
-      const data = await response.json();
-      setBusy(false);
-
-      if (!response.ok) {
-        setErrors(data.errors || { general: data.error || "Please check your project details." });
-        return;
-      }
-
-      setSessionId(data.sessionId);
-
-      if (isHomeQuickQuote) {
-        setPriceRange(data.priceRange || "");
-        if (pendingPhotos.length > 0) {
-          for (const pending of pendingPhotos) {
-            await uploadPhotos(pending.file, pending.category, data.sessionId, { imagesOnly: true });
-          }
-          setPendingPhotos([]);
-        }
-        setNotice("Your personalized offer details are ready.");
-        setStep(6);
-        return;
-      }
-
-      // The standalone simple calculator keeps its existing e-mail verification flow.
-      setStep(10);
-    } catch (err) {
-      setBusy(false);
-      setErrors({ general: "Failed to calculate estimate. Please try again." });
-    }
-  }
-
   function next() {
     if (isHomeQuickQuote) {
       if (!canContinue()) return;
@@ -1277,7 +1140,14 @@ export default function OfferCalculator({
           roomCount: state.roomCount,
           roomSize: state.roomSize,
           livingArea: state.livingArea,
-          floorAreaM2: isHomeQuickQuote ? Number(state.livingArea) : undefined,
+          floorAreaM2: Number(state.livingArea || state.floorArea),
+          roomAreas: state.measuredRoomAreas?.map(Number),
+          customerType: state.propertyType === "commercial" ? "business" : state.measuredCustomerType || "private",
+          furniture: state.measuredFurniture || "empty",
+          ceilingHeight: Number(state.measuredCeilingHeight ?? "2.80"),
+          surface: state.measuredSurface || "standard",
+          finish: state.measuredFinish || "white",
+          extras: Object.fromEntries(Object.entries(state.measuredExtras || {}).map(([id, value]) => [id, Number(value)])),
           individualWallCount: state.individualWallCount,
           individualWallSize: state.individualWallSize,
           ceilingCount: state.ceilingCount,
@@ -1342,6 +1212,8 @@ export default function OfferCalculator({
           lastName: state.customerInfo.lastName,
           phone: state.customerInfo.phone,
           address: state.customerInfo.address,
+          company: state.customerInfo.company,
+          preferredDate: state.measuredPreferredDate,
           consent: quoteConsent
         })
       });
@@ -1386,6 +1258,8 @@ export default function OfferCalculator({
           lastName: state.customerInfo.lastName,
           phone: state.customerInfo.phone,
           address: state.customerInfo.address,
+          company: state.customerInfo.company,
+          preferredDate: state.measuredPreferredDate,
           consent: quoteConsent
         })
       });
@@ -1428,7 +1302,8 @@ export default function OfferCalculator({
         return;
       }
 
-      setPriceRange(data.priceRange);
+      setPriceRange(data.priceRange || "");
+      setQuickBreakdown(data.breakdown || null);
       // Simple mode → step 11 (simple price); detailed mode keeps the final price
       // in the seventh (email) column after verification.
       if (isHomeQuickQuote) setStep(6);
@@ -1440,6 +1315,23 @@ export default function OfferCalculator({
     } catch (err) {
       setBusy(false);
       setErrors({ general: "Verification failed. Please try again." });
+    }
+  }
+
+  async function refreshMeasuredQuote() {
+    if (!sessionId || busy) return;
+    setBusy(true);
+    setErrors({});
+    try {
+      const response = await fetch(`/api/offer-calculator/verify-code?sessionId=${encodeURIComponent(sessionId)}`, { cache: "no-store" });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Could not refresh the estimate.");
+      setQuickBreakdown(result.breakdown);
+      setPriceRange(result.priceRange || "");
+    } catch (error) {
+      setErrors({ general: error.message });
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -2124,8 +2016,8 @@ export default function OfferCalculator({
               {/* HOMEPAGE QUICK MODE — STEP 3: Size */}
               {isHomeQuickQuote && step === 2 && (
                 <QuickCalculatorStep3
-                  livingArea={state.livingArea}
-                  onChange={(value) => updateField("livingArea", value)}
+                  state={state}
+                  onChange={updateField}
                 />
               )}
 
@@ -2361,6 +2253,8 @@ export default function OfferCalculator({
                     event.target.value = "";
                   }}
                   pendingPhotoCount={pendingPhotos.length}
+                  measuredState={state}
+                  onMeasuredChange={updateField}
                 />
               )}
 
@@ -2455,6 +2349,10 @@ export default function OfferCalculator({
                             {errors[key] && <small>{errors[key]}</small>}
                           </label>
                         ))}
+                        {isHomeQuickQuote && <>
+                          <label><span>Company (if applicable)</span><input value={state.customerInfo.company || ""} onChange={(event) => updateCustomerInfo("company", event.target.value)} /></label>
+                          <label><span>Preferred date (optional)</span><input type="date" value={state.measuredPreferredDate || ""} onChange={(event) => updateField("measuredPreferredDate", event.target.value)} /></label>
+                        </>}
                         <label style={{ gridColumn: "1 / -1" }}>
                           <span>E-Mail Address *</span>
                           <input
@@ -2541,29 +2439,34 @@ export default function OfferCalculator({
                         <h3>Your project summary</h3>
                         <dl>
                           <div><dt>Property</dt><dd>{(isHomeQuickQuote ? homeQuickPropertyTypes : quickPropertyTypes).find((o) => o.id === state.propertyType)?.title || "Not selected"}</dd></div>
-                          {state.livingArea && <div><dt>Living space</dt><dd>{state.livingArea} m²</dd></div>}
+                          {(state.livingArea || state.measuredRoomAreas?.length > 0) && <div><dt>Living space</dt><dd>{state.measuredRoomAreas?.length ? state.measuredRoomAreas.reduce((sum, area) => sum + Number(area), 0).toFixed(2) : state.livingArea} m²</dd></div>}
                           <div><dt>Scope</dt><dd>{workScopeOptions.find((o) => o.id === state.workScope)?.title || state.workScope}</dd></div>
                           <div><dt>Rooms</dt><dd>{state.roomCount} {t("room(s)")} · {t(state.roomSize)} {t("size")}</dd></div>
                           <div><dt>Condition</dt><dd>{conditionOptions.find((o) => o.id === state.condition)?.title || state.condition}</dd></div>
                           <div><dt>Location</dt><dd>{state.postalCode} {state.locationCity}</dd></div>
-                          <div><dt>Travel costs</dt><dd>Included</dd></div>
+                          {!quickBreakdown && <div><dt>Travel costs</dt><dd>Included</dd></div>}
                         </dl>
                       </div>
 
-                      <div style={{ margin: "20px 0 8px", textAlign: "center" }}>
+                      {quickBreakdown ? <QuickQuoteBreakdown quote={quickBreakdown} /> : <div style={{ margin: "20px 0 8px", textAlign: "center" }}>
                         <strong className={styles.priceRange}>{priceRange}</strong>
                         <p style={{ margin: "6px 0 0", fontSize: "0.9rem", color: "var(--color-muted, #888)" }}>Estimated price incl. VAT</p>
-                      </div>
+                      </div>}
                       <p>This estimate is non-binding and based on your project details. The final price may vary after review or an on-site inspection.</p>
 
                       {notice && <p className={styles.notice} style={{ marginTop: "12px" }}>{notice}</p>}
                       {errors.general && <p className={styles.error} style={{ marginTop: "12px" }}>{errors.general}</p>}
 
                       <div className={styles.finalActions} style={{ marginTop: "20px" }}>
+                        {quickBreakdown && quickBreakdown.agreedKm == null && (
+                          <button className={styles.secondaryAction} type="button" onClick={refreshMeasuredQuote} disabled={busy}>
+                            Check updated estimate
+                          </button>
+                        )}
                         <button className={styles.primaryAction} type="button" onClick={() => submitRequest("OFFER")} disabled={busy}>
                           {busy ? "SUBMITTING…" : "REQUEST OFFER"}
                         </button>
-                        {sessionId && (
+                        {sessionId && (!quickBreakdown || quickBreakdown.status === "ESTIMATE") && (
                           <a
                             href={`/api/offer-calculator/pdf?sessionId=${sessionId}`}
                             download

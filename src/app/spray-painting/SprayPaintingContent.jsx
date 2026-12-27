@@ -16,7 +16,7 @@ export default function SprayPaintingContent() {
                 create finishes designed to impress.
             </p>
             <div className="spray-hero-buttons">
-                <a href="/contact" className="primary-btn">Request A Quote</a>
+                <a href="/online-booking?package=spray-painting&intent=enquiry#onlineBookingForm" className="primary-btn">Request A Quote</a>
                 <a href="#spray-services" className="secondary-btn">View Our Work</a>
             </div>
         </div>
@@ -591,11 +591,11 @@ export default function SprayPaintingContent() {
 
             <div className="final-buttons">
 
-                <a href="/contact" className="primary-btn">
+                <a href="/online-booking?package=spray-painting&intent=enquiry#onlineBookingForm" className="primary-btn">
                     Request A Free Quote
                 </a>
 
-                <a href="/contact" className="secondary-btn">
+                <a href="/online-booking?package=spray-painting&intent=enquiry#onlineBookingForm" className="secondary-btn">
                     Discuss Your Project
                 </a>
 

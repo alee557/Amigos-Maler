@@ -1,45 +1,27 @@
 "use client";
 
 import { useState, useMemo } from "react";
+import { calculateMeasuredQuote, MEASURED_EXTRAS, MEASURED_RATE_FIELDS, validAgreedKilometres, validateMeasuredQuote } from "@/lib/offerCalculator/measuredQuote";
+import { QuickQuoteBreakdown } from "@/components/offer-calculator/QuickCalculatorSteps";
 import styles from "./PricingEditor.module.css";
 
 // Human-friendly schema definitions for Quick and Advanced pricing variables.
 // Handles automatic conversion between internal representation (e.g. cents) and visual display (CHF).
 
-const QUICK_PROPERTY_PRICES = [
-  { key: "1_5_room_apartment_base_price", label: "1.5-Room Apartment Package", description: "Painting Package up to 30m²", unit: "CHF", defaultVal: 1500 },
-  { key: "2_5_room_apartment_base_price", label: "2.5-Room Apartment Package", description: "Painting Package up to 50m²", unit: "CHF", defaultVal: 2500 },
-  { key: "3_5_room_apartment_base_price", label: "3.5-Room Apartment Package", description: "Painting Package up to 70m²", unit: "CHF", defaultVal: 3500 },
-  { key: "4_5_room_apartment_base_price", label: "4.5-Room Apartment Package", description: "Painting Package up to 90m²", unit: "CHF", defaultVal: 4500 },
-  { key: "5_5_room_apartment_base_price", label: "5.5-Room Apartment Package", description: "Painting Package up to 115m²", unit: "CHF", defaultVal: 5800 },
-  { key: "6_5_room_apartment_base_price", label: "6.5-Room Apartment Package", description: "Painting Package up to 140m²", unit: "CHF", defaultVal: 6500 },
-  { key: "house_base_price", label: "Single-Family House", description: "Detached villa / house average (~150–220m²)", unit: "CHF", defaultVal: 6500 },
-  { key: "commercial_base_price", label: "Commercial Space", description: "Offices, retail or commercial property", unit: "CHF", defaultVal: 4800 },
-  { key: "other_base_price", label: "Other / Custom Property", description: "Baseline reference for custom buildings", unit: "CHF", defaultVal: 3200 },
-];
-
-const QUICK_SCOPE_MODIFIERS = [
-  { key: "walls_modifier", label: "Walls Only", description: "Customer selects wall painting only", unit: "multiplier", defaultVal: 0.70 },
-  { key: "ceilings_modifier", label: "Ceilings Only", description: "Customer selects ceiling painting only", unit: "multiplier", defaultVal: 0.50 },
-  { key: "walls_and_ceilings_modifier", label: "Walls & Ceilings", description: "Customer selects both walls and ceilings (baseline 1.00)", unit: "multiplier", defaultVal: 1.00 },
-];
-
-const QUICK_CONDITION_MODIFIERS = [
-  { key: "good_condition_modifier", label: "Good Condition", description: "Normal wear and tear, no major preparation", unit: "multiplier", defaultVal: 1.00 },
-  { key: "minor_repairs_modifier", label: "Minor Repairs", description: "Small cracks, holes, light patching needed (+15%)", unit: "multiplier", defaultVal: 1.15 },
-  { key: "renovation_modifier", label: "Renovation Needed", description: "Significant repairs, nicotine, or heavy prep (+35%)", unit: "multiplier", defaultVal: 1.35 },
-];
-
-const QUICK_TRAVEL_VARS = [
-  { key: "base_travel_flat_fee", label: "Base Travel Flat Fee", description: "Minimum fixed travel and setup fee", unit: "CHF", defaultVal: 45.00 },
-  { key: "travel_cost_per_km", label: "Travel Rate per km", description: "Per-kilometer travel rate from Olten dispatch", unit: "CHF/km", defaultVal: 2.50 },
+const QUICK_FACTORS = [
+  { key: "walls_modifier", label: "Nur Wände", unit: "Faktor" },
+  { key: "ceilings_modifier", label: "Nur Decken", unit: "Faktor" },
+  { key: "walls_and_ceilings_modifier", label: "Wände und Decken", unit: "Faktor" },
+  { key: "good_condition_modifier", label: "Normaler Untergrund", unit: "Faktor" },
+  { key: "minor_repairs_modifier", label: "Kleine Ausbesserungen", unit: "Faktor" },
+  { key: "renovation_modifier", label: "Erhöhter Vorbereitungsaufwand", unit: "Faktor" }
 ];
 
 // Advanced Calculator Component Rates
 const ADVANCED_COMPONENTS = [
   {
     id: "walls",
-    title: "Walls",
+    title: "Wände",
     rateKey: "quantity_weight_walls",
     rateUnit: "CHF/m²",
     rateDivisor: 100, // stored as cents (1850 = CHF 18.50)
@@ -51,7 +33,7 @@ const ADVANCED_COMPONENTS = [
   },
   {
     id: "ceilings",
-    title: "Ceilings",
+    title: "Decken",
     rateKey: "quantity_weight_ceilings",
     rateUnit: "CHF/m²",
     rateDivisor: 100,
@@ -63,7 +45,7 @@ const ADVANCED_COMPONENTS = [
   },
   {
     id: "doors",
-    title: "Doors",
+    title: "Türen",
     rateKey: "quantity_weight_doors",
     rateUnit: "CHF/pc",
     rateDivisor: 100,
@@ -75,7 +57,7 @@ const ADVANCED_COMPONENTS = [
   },
   {
     id: "windows",
-    title: "Windows",
+    title: "Fenster",
     rateKey: "quantity_weight_windows",
     rateUnit: "CHF/pc",
     rateDivisor: 100,
@@ -87,7 +69,7 @@ const ADVANCED_COMPONENTS = [
   },
   {
     id: "radiators",
-    title: "Radiators",
+    title: "Heizkörper",
     rateKey: "quantity_weight_radiators",
     rateUnit: "CHF/pc",
     rateDivisor: 100,
@@ -99,7 +81,7 @@ const ADVANCED_COMPONENTS = [
   },
   {
     id: "baseboards",
-    title: "Skirting / Baseboards",
+    title: "Sockelleisten",
     rateKey: "quantity_weight_baseboards",
     rateUnit: "CHF/lm",
     rateDivisor: 100,
@@ -111,7 +93,7 @@ const ADVANCED_COMPONENTS = [
   },
   {
     id: "facade",
-    title: "Facade / Exterior",
+    title: "Fassade / Aussenbereich",
     rateKey: "quantity_weight_facade",
     rateUnit: "CHF/m²",
     rateDivisor: 100,
@@ -123,7 +105,7 @@ const ADVANCED_COMPONENTS = [
   },
   {
     id: "railings",
-    title: "Balcony / Stair Railings",
+    title: "Balkon- und Treppengeländer",
     rateKey: "quantity_weight_railings",
     rateUnit: "CHF/m",
     rateDivisor: 100,
@@ -135,7 +117,7 @@ const ADVANCED_COMPONENTS = [
   },
   {
     id: "stairs",
-    title: "Staircases",
+    title: "Treppen",
     rateKey: "quantity_weight_stairs",
     rateUnit: "CHF/step",
     rateDivisor: 100,
@@ -147,7 +129,7 @@ const ADVANCED_COMPONENTS = [
   },
   {
     id: "garage_doors",
-    title: "Garage Doors",
+    title: "Garagentore",
     rateKey: "quantity_weight_garage_doors",
     rateUnit: "CHF/pc",
     rateDivisor: 100,
@@ -159,7 +141,7 @@ const ADVANCED_COMPONENTS = [
   },
   {
     id: "shutters",
-    title: "Window Shutters",
+    title: "Fensterläden",
     rateKey: "quantity_weight_shutters",
     rateUnit: "CHF/pair",
     rateDivisor: 100,
@@ -171,7 +153,7 @@ const ADVANCED_COMPONENTS = [
   },
   {
     id: "plaster_render",
-    title: "Plaster & Render Work",
+    title: "Gipser- und Verputzarbeiten",
     rateKey: "quantity_weight_plaster_render",
     rateUnit: "CHF/m²",
     rateDivisor: 100,
@@ -183,7 +165,7 @@ const ADVANCED_COMPONENTS = [
   },
   {
     id: "pressure_cleaning",
-    title: "High-Pressure Cleaning",
+    title: "Hochdruckreinigung",
     rateKey: "quantity_weight_pressure_cleaning",
     rateUnit: "CHF/m²",
     rateDivisor: 100,
@@ -195,7 +177,7 @@ const ADVANCED_COMPONENTS = [
   },
   {
     id: "spray_painting",
-    title: "Spray Painting",
+    title: "Spritzlackierung",
     rateKey: "quantity_weight_spray_painting",
     rateUnit: "CHF/unit",
     rateDivisor: 100,
@@ -207,7 +189,7 @@ const ADVANCED_COMPONENTS = [
   },
   {
     id: "other",
-    title: "Other / Custom Works",
+    title: "Weitere Arbeiten",
     rateKey: "quantity_weight_other",
     rateUnit: "CHF/unit",
     rateDivisor: 100,
@@ -220,37 +202,37 @@ const ADVANCED_COMPONENTS = [
 ];
 
 const ADVANCED_PROPERTY_MULTIPLIERS = [
-  { key: "property_multiplier_apartment", label: "Apartment / Flat", unit: "x", defaultVal: 1.0 },
-  { key: "property_multiplier_house", label: "Single-Family House", unit: "x", defaultVal: 1.08 },
-  { key: "property_multiplier_commercial", label: "Commercial Space", unit: "x", defaultVal: 1.16 },
-  { key: "property_multiplier_facade", label: "Facade / Exterior", unit: "x", defaultVal: 1.20 },
-  { key: "property_multiplier_room", label: "Single Room", unit: "x", defaultVal: 0.92 },
-  { key: "property_multiplier_other", label: "Other / Special Property", unit: "x", defaultVal: 1.05 }
+  { key: "property_multiplier_apartment", label: "Wohnung", unit: "x", defaultVal: 1.0 },
+  { key: "property_multiplier_house", label: "Einfamilienhaus", unit: "x", defaultVal: 1.08 },
+  { key: "property_multiplier_commercial", label: "Gewerbeobjekt", unit: "x", defaultVal: 1.16 },
+  { key: "property_multiplier_facade", label: "Fassade / Aussenbereich", unit: "x", defaultVal: 1.20 },
+  { key: "property_multiplier_room", label: "Einzelzimmer", unit: "x", defaultVal: 0.92 },
+  { key: "property_multiplier_other", label: "Sonderobjekt", unit: "x", defaultVal: 1.05 }
 ];
 
 const ADVANCED_THRESHOLDS = [
-  { key: "detailed_minimum_cents", label: "Minimum Project Total", description: "Absolute minimum order total", unit: "CHF", divisor: 100, defaultVal: 650 },
-  { key: "small_project_surcharge", label: "Small Project Surcharge", description: "Multiplier applied under threshold", unit: "x", defaultVal: 1.12 },
-  { key: "small_project_threshold_cents", label: "Small Project Threshold", description: "Threshold for small project surcharge", unit: "CHF", divisor: 100, defaultVal: 1800 },
-  { key: "large_project_discount", label: "Large Project Discount", description: "Discount factor applied over threshold", unit: "x", defaultVal: 0.94 },
-  { key: "large_project_threshold_cents", label: "Large Project Threshold", description: "Threshold for volume discount", unit: "CHF", divisor: 100, defaultVal: 6500 },
-  { key: "price_rounding_chf", label: "Price Rounding Step", description: "Rounds final quotes to nearest CHF", unit: "CHF", defaultVal: 10 }
+  { key: "detailed_minimum_cents", label: "Mindestauftragswert", description: "Tiefster Auftragswert", unit: "CHF", divisor: 100, defaultVal: 650 },
+  { key: "small_project_surcharge", label: "Kleinauftragszuschlag", description: "Faktor unterhalb der Schwelle", unit: "x", defaultVal: 1.12 },
+  { key: "small_project_threshold_cents", label: "Kleinauftragsschwelle", description: "Schwelle für den Kleinauftragszuschlag", unit: "CHF", divisor: 100, defaultVal: 1800 },
+  { key: "large_project_discount", label: "Grossauftragsrabatt", description: "Rabattfaktor oberhalb der Schwelle", unit: "x", defaultVal: 0.94 },
+  { key: "large_project_threshold_cents", label: "Grossauftragsschwelle", description: "Schwelle für den Mengenrabatt", unit: "CHF", divisor: 100, defaultVal: 6500 },
+  { key: "price_rounding_chf", label: "Rundungsschritt", description: "Rundung der Detailkalkulation in CHF", unit: "CHF", defaultVal: 10 }
 ];
 
 const TRAVEL_ZONES = [
-  { plz: "4600 – 4614", region: "Olten & immediate surroundings", km: 3 },
-  { plz: "4615 – 4658", region: "Olten district", km: 12 },
-  { plz: "4800 – 4856", region: "Zofingen / Oftringen region", km: 12 },
-  { plz: "5000 – 5099", region: "Aarau region", km: 15 },
-  { plz: "4500 – 4599", region: "Solothurn region", km: 25 },
-  { plz: "4000 – 4499", region: "Basel region", km: 40 },
-  { plz: "6000 – 6099", region: "Lucerne region", km: 55 },
-  { plz: "8000 – 8999", region: "Zurich region", km: 60 },
-  { plz: "3000 – 3999", region: "Bern region", km: 65 },
-  { plz: "Other / CH", region: "Switzerland standard max zone", km: 80 }
+  { plz: "4600 – 4614", region: "Olten und Umgebung", km: 3 },
+  { plz: "4615 – 4658", region: "Bezirk Olten", km: 12 },
+  { plz: "4800 – 4856", region: "Region Zofingen / Oftringen", km: 12 },
+  { plz: "5000 – 5099", region: "Region Aarau", km: 15 },
+  { plz: "4500 – 4599", region: "Region Solothurn", km: 25 },
+  { plz: "4000 – 4499", region: "Region Basel", km: 40 },
+  { plz: "6000 – 6099", region: "Region Luzern", km: 55 },
+  { plz: "8000 – 8999", region: "Region Zürich", km: 60 },
+  { plz: "3000 – 3999", region: "Region Bern", km: 65 },
+  { plz: "Übrige Schweiz", region: "Schweizweite Vergleichszone", km: 80 }
 ];
 
-export default function PricingEditor({ initialSettings = {} }) {
+export default function PricingEditor({ initialSettings = {}, initialHistory = [], canEdit = false }) {
   const [activeTab, setActiveTab] = useState("quick"); // "quick" | "advanced" | "travel" | "simulator"
   const [settings, setSettings] = useState(initialSettings);
   const [modified, setModified] = useState({});
@@ -258,12 +240,8 @@ export default function PricingEditor({ initialSettings = {} }) {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState(null);
 
-  // Simulator State
-  const [simType, setSimType] = useState("quick");
-  const [simProperty, setSimProperty] = useState("3_5_apartment");
-  const [simScope, setSimScope] = useState("walls_ceilings");
-  const [simCondition, setSimCondition] = useState("good");
-  const [simPlz, setSimPlz] = useState("4600");
+  const [history, setHistory] = useState(initialHistory);
+  const [sim, setSim] = useState({ area: "60", scope: "walls_ceilings", condition: "good", furniture: "empty", kilometres: "25", extras: { door_two_frame: "2" } });
 
   // Read value helper: returns the modified value or current stored value
   const getValue = (key, divisor = 1) => {
@@ -285,8 +263,8 @@ export default function PricingEditor({ initialSettings = {} }) {
 
   const handleValueChange = (key, visualValue, multiplier = 1) => {
     const num = Number(visualValue);
-    if (Number.isNaN(num)) return;
-    const internalValue = Math.round(num * multiplier);
+    if (!canEdit || !Number.isFinite(num)) return;
+    const internalValue = visualValue === "" ? "" : multiplier === 1 ? num : Math.round(num * multiplier);
     setModified((prev) => ({ ...prev, [key]: internalValue }));
   };
 
@@ -294,7 +272,11 @@ export default function PricingEditor({ initialSettings = {} }) {
 
   // Save changes
   const handleSave = async () => {
-    if (!hasChanges) return;
+    if (!canEdit || !hasChanges) return;
+    if (Object.values(modified).some(value => value === "")) {
+      setMessage({ type: "error", text: "Bitte alle bearbeiteten Preise und Faktoren ausfüllen." });
+      return;
+    }
     setSaving(true);
     setMessage(null);
 
@@ -310,13 +292,14 @@ export default function PricingEditor({ initialSettings = {} }) {
       const data = await res.json();
       if (res.ok && data.ok) {
         setSettings(data.settings);
+        setHistory(data.history || []);
         setModified({});
-        setMessage({ type: "success", text: `Successfully saved ${updates.length} pricing change(s)! Dynamic quotes are now updated live.` });
+        setMessage({ type: "success", text: `${updates.length} Preiseinstellungen gespeichert.` });
       } else {
-        setMessage({ type: "error", text: data.error || "Failed to save pricing settings." });
+        setMessage({ type: "error", text: data.error || "Preise konnten nicht gespeichert werden." });
       }
     } catch {
-      setMessage({ type: "error", text: "Network error saving pricing settings." });
+      setMessage({ type: "error", text: "Netzwerkfehler beim Speichern." });
     } finally {
       setSaving(false);
     }
@@ -324,7 +307,7 @@ export default function PricingEditor({ initialSettings = {} }) {
 
   // Reset to averages
   const handleResetDefaults = async () => {
-    if (!confirm("Are you sure you want to reset all calculator prices to the recommended Swiss painter market averages?")) {
+    if (!canEdit || !confirm("Alle Kalkulatorpreise auf die Vorgabewerte zurücksetzen? Auch freigegebene Preisänderungen werden überschrieben.")) {
       return;
     }
     setSaving(true);
@@ -333,62 +316,35 @@ export default function PricingEditor({ initialSettings = {} }) {
       const res = await fetch("/api/admin/pricing-settings", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "reset_defaults" })
+        body: JSON.stringify({ action: "reset_defaults", confirmed: true })
       });
 
       const data = await res.json();
       if (res.ok && data.ok) {
         setSettings(data.settings);
+        setHistory(data.history || []);
         setModified({});
-        setMessage({ type: "success", text: "Successfully reset all calculator prices to Swiss painter average rates!" });
+        setMessage({ type: "success", text: "Vorgabewerte wiederhergestellt." });
       } else {
-        setMessage({ type: "error", text: data.error || "Failed to reset pricing." });
+        setMessage({ type: "error", text: data.error || "Preise konnten nicht zurückgesetzt werden." });
       }
     } catch {
-      setMessage({ type: "error", text: "Network error resetting pricing." });
+      setMessage({ type: "error", text: "Netzwerkfehler beim Zurücksetzen." });
     } finally {
       setSaving(false);
     }
   };
 
-  // Live Quick Quote Simulation calculation using currently edited rates
   const simResult = useMemo(() => {
-    const baseKey = `${simProperty}_base_price`;
-    const basePrice = Number(modified[baseKey] ?? settings[baseKey] ?? 3200);
-    const scopeKey = `${simScope}_modifier`;
-    const scopeMod = Number(modified[scopeKey] ?? settings[scopeKey] ?? 1.0);
-    const conditionKey = `${simCondition}_modifier`;
-    const conditionMod = Number(modified[conditionKey] ?? settings[conditionKey] ?? 1.0);
-
-    const baseTravel = Number(modified.base_travel_flat_fee ?? settings.base_travel_flat_fee ?? 45);
-    const travelPerKm = Number(modified.travel_cost_per_km ?? settings.travel_cost_per_km ?? 2.5);
-
-    const plzNum = parseInt(simPlz, 10);
-    let approxKm = 80;
-    if (plzNum >= 4600 && plzNum <= 4614) approxKm = 3;
-    else if (plzNum >= 4615 && plzNum <= 4658) approxKm = 12;
-    else if (plzNum >= 4800 && plzNum <= 4856) approxKm = 12;
-    else if (plzNum >= 5000 && plzNum <= 5099) approxKm = 15;
-    else if (plzNum >= 4500 && plzNum <= 4599) approxKm = 25;
-    else if (plzNum >= 4000 && plzNum <= 4499) approxKm = 40;
-    else if (plzNum >= 6000 && plzNum <= 6099) approxKm = 55;
-    else if (plzNum >= 8000 && plzNum <= 8999) approxKm = 60;
-    else if (plzNum >= 3000 && plzNum <= 3999) approxKm = 65;
-
-    const travelCost = Math.round(baseTravel + (approxKm * travelPerKm));
-    const subtotal = Math.round(basePrice * scopeMod * conditionMod);
-    const total = subtotal + travelCost;
-
-    return {
-      basePrice,
-      scopeMod,
-      conditionMod,
-      approxKm,
-      travelCost,
-      subtotal,
-      total
-    };
-  }, [simProperty, simScope, simCondition, simPlz, modified, settings]);
+    const { input } = validateMeasuredQuote({
+      propertyType: "3_5_apartment", workScope: sim.scope, condition: sim.condition, furniture: sim.furniture,
+      customerType: "private", ceilingHeight: 2.8, postalCode: "4500", floorAreaM2: Number(sim.area),
+      extras: Object.fromEntries(Object.entries(sim.extras).map(([id, value]) => [id, Number(value)]))
+    });
+    const km = sim.kilometres === "" ? null : Number(sim.kilometres);
+    const draft = Object.fromEntries(Object.entries(modified).filter(([, value]) => value !== ""));
+    return input && (km === null || validAgreedKilometres(km)) ? calculateMeasuredQuote(input, { ...settings, ...draft }, km) : null;
+  }, [sim, modified, settings]);
 
   return (
     <div className={styles.wrapper}>
@@ -396,12 +352,12 @@ export default function PricingEditor({ initialSettings = {} }) {
       <div className={styles.headerBar}>
         <div>
           <div className={styles.badgeRow}>
-            <span className={styles.liveBadge}>● Dynamic Pricing Active</span>
-            <span className={styles.regionBadge}>Currency: CHF (Swiss Francs)</span>
+            <span className={styles.liveBadge}>Preiseinstellungen</span>
+            <span className={styles.regionBadge}>Währung: CHF</span>
           </div>
-          <h2 className={styles.title}>Calculator Pricing Management</h2>
+          <h2 className={styles.title}>Kalkulator-Preisverwaltung</h2>
           <p className={styles.subtitle}>
-            Easily adjust base rates, scope multipliers, and component unit costs. Changes take effect dynamically across both calculators immediately.
+            Ansätze, Zuschläge und Einheitspreise verwalten. Quick-Richtpreise vor Veröffentlichung durch Amigos freigeben lassen.
           </p>
         </div>
 
@@ -410,19 +366,19 @@ export default function PricingEditor({ initialSettings = {} }) {
             type="button"
             className={styles.resetBtn}
             onClick={handleResetDefaults}
-            disabled={saving}
-            title="Reset all prices to recommended Swiss painter averages"
+            disabled={!canEdit || saving}
+            title="Vorgabewerte wiederherstellen"
           >
-            ↻ Restore Swiss Averages
+            Vorgabewerte wiederherstellen
           </button>
 
           <button
             type="button"
             className={`${styles.saveBtn} ${hasChanges ? styles.saveBtnActive : ""}`}
             onClick={handleSave}
-            disabled={!hasChanges || saving}
+            disabled={!canEdit || !hasChanges || saving}
           >
-            {saving ? "Saving…" : `Save Changes ${hasChanges ? `(${Object.keys(modified).length})` : ""}`}
+            {saving ? "Speichern…" : `Änderungen speichern ${hasChanges ? `(${Object.keys(modified).length})` : ""}`}
           </button>
         </div>
       </div>
@@ -444,8 +400,8 @@ export default function PricingEditor({ initialSettings = {} }) {
           onClick={() => setActiveTab("quick")}
         >
           <span className={styles.tabIcon}>⚡</span>
-          <span>Quick Calculator</span>
-          <span className={styles.tabPill}>7 Base Types</span>
+          <span>Quick-Angebotsrechner</span>
+          <span className={styles.tabPill}>CHF/m²</span>
         </button>
 
         <button
@@ -456,8 +412,8 @@ export default function PricingEditor({ initialSettings = {} }) {
           onClick={() => setActiveTab("advanced")}
         >
           <span className={styles.tabIcon}>🔬</span>
-          <span>Advanced Calculator</span>
-          <span className={styles.tabPill}>15 Components</span>
+          <span>Detailrechner</span>
+          <span className={styles.tabPill}>15 Bauteile</span>
         </button>
 
         <button
@@ -468,8 +424,8 @@ export default function PricingEditor({ initialSettings = {} }) {
           onClick={() => setActiveTab("travel")}
         >
           <span className={styles.tabIcon}>🚗</span>
-          <span>Travel & Regions</span>
-          <span className={styles.tabPill}>10 Zones</span>
+          <span>Fahrt & Zonen</span>
+          <span className={styles.tabPill}>PLZ</span>
         </button>
 
         <button
@@ -480,165 +436,40 @@ export default function PricingEditor({ initialSettings = {} }) {
           onClick={() => setActiveTab("simulator")}
         >
           <span className={styles.tabIcon}>🧪</span>
-          <span>Live Price Simulator</span>
-          <span className={styles.tabPill}>Instant Preview</span>
+          <span>Live-Preissimulator</span>
+          <span className={styles.tabPill}>Entwurf</span>
         </button>
       </div>
 
-      {/* TAB 1: QUICK CALCULATOR */}
       {activeTab === "quick" && (
         <div className={styles.tabContent}>
-          {/* Section 1: Base Property Rates */}
           <div className={styles.sectionCard}>
-            <div className={styles.sectionHeader}>
-              <div>
-                <h3 className={styles.sectionTitle}>1. Base Property Prices (CHF)</h3>
-                <p className={styles.sectionDesc}>
-                  The reference baseline prices for full apartment/house repaints in Canton Solothurn & Aargau.
-                </p>
-              </div>
-            </div>
-
+            <h3 className={styles.sectionTitle}>Entwurf · Nettowohnfläche und Zusatzpositionen</h3>
+            <p className={styles.sectionDesc}>Zimmerkategorien dienen der Orientierung. Die Renovationsfahrt wird separat nach Kilometern berechnet.</p>
+            {!canEdit && <p>Sie können die Tarife ansehen. Preisänderungen erfordern eine gesonderte Berechtigung.</p>}
             <div className={styles.cardGrid}>
-              {QUICK_PROPERTY_PRICES.map((item) => {
-                const val = getValue(item.key);
-                const dirty = isChanged(item.key);
-                return (
-                  <div key={item.key} className={`${styles.priceCard} ${dirty ? styles.priceCardDirty : ""}`}>
-                    <div className={styles.priceCardHeader}>
-                      <strong className={styles.priceCardLabel}>{item.label}</strong>
-                      {dirty && <span className={styles.dirtyDot} title="Unsaved modification">• Changed</span>}
-                    </div>
-                    <p className={styles.priceCardDesc}>{item.description}</p>
-                    <div className={styles.inputWrap}>
-                      <span className={styles.inputPrefix}>CHF</span>
-                      <input
-                        type="number"
-                        step="50"
-                        min="0"
-                        value={val}
-                        onChange={(e) => handleValueChange(item.key, e.target.value)}
-                        className={`${styles.numberInput} ${dirty ? styles.inputDirty : ""}`}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
+              {[...MEASURED_RATE_FIELDS, ...QUICK_FACTORS].map(item => (
+                <label key={item.key} className={styles.priceCard}>
+                  <strong className={styles.priceCardLabel}>{item.label}</strong>
+                  <span className={styles.inputWrap}>
+                    <span className={styles.inputPrefix}>{item.unit}</span>
+                    <input type="number" min="0" step="0.01" value={getValue(item.key)}
+                      disabled={!canEdit} onChange={(event) => handleValueChange(item.key, event.target.value)}
+                      className={styles.numberInput} />
+                  </span>
+                </label>
+              ))}
             </div>
+            <p className={styles.sectionDesc}>Offene Positionen wie Einbauschränke oder dekorative Strukturen werden individuell geprüft.</p>
           </div>
-
-          {/* Section 2: Scope & Condition Modifiers */}
-          <div className={styles.twoColumnGrid}>
-            <div className={styles.sectionCard}>
-              <div className={styles.sectionHeader}>
-                <div>
-                  <h3 className={styles.sectionTitle}>2. Work Scope Multipliers</h3>
-                  <p className={styles.sectionDesc}>Adjusts price when customer chooses walls only or ceilings only.</p>
-                </div>
-              </div>
-
-              <div className={styles.compactList}>
-                {QUICK_SCOPE_MODIFIERS.map((item) => {
-                  const val = getValue(item.key);
-                  const dirty = isChanged(item.key);
-                  const pct = Math.round(Number(val) * 100);
-                  return (
-                    <div key={item.key} className={`${styles.rowItem} ${dirty ? styles.rowItemDirty : ""}`}>
-                      <div className={styles.rowInfo}>
-                        <strong>{item.label}</strong>
-                        <span>{item.description}</span>
-                      </div>
-                      <div className={styles.rowInputWrap}>
-                        <input
-                          type="number"
-                          step="0.05"
-                          min="0.1"
-                          max="2.0"
-                          value={val}
-                          onChange={(e) => handleValueChange(item.key, e.target.value)}
-                          className={`${styles.compactInput} ${dirty ? styles.inputDirty : ""}`}
-                        />
-                        <span className={styles.pctBadge}>{pct}%</span>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className={styles.sectionCard}>
-              <div className={styles.sectionHeader}>
-                <div>
-                  <h3 className={styles.sectionTitle}>3. Condition Multipliers</h3>
-                  <p className={styles.sectionDesc}>Scale factor for wall/ceiling condition and required surface prep.</p>
-                </div>
-              </div>
-
-              <div className={styles.compactList}>
-                {QUICK_CONDITION_MODIFIERS.map((item) => {
-                  const val = getValue(item.key);
-                  const dirty = isChanged(item.key);
-                  const pct = Math.round((Number(val) - 1.0) * 100);
-                  return (
-                    <div key={item.key} className={`${styles.rowItem} ${dirty ? styles.rowItemDirty : ""}`}>
-                      <div className={styles.rowInfo}>
-                        <strong>{item.label}</strong>
-                        <span>{item.description}</span>
-                      </div>
-                      <div className={styles.rowInputWrap}>
-                        <input
-                          type="number"
-                          step="0.05"
-                          min="0.5"
-                          max="3.0"
-                          value={val}
-                          onChange={(e) => handleValueChange(item.key, e.target.value)}
-                          className={`${styles.compactInput} ${dirty ? styles.inputDirty : ""}`}
-                        />
-                        <span className={styles.pctBadge}>{pct >= 0 ? `+${pct}%` : `${pct}%`}</span>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-
-          {/* Section 3: Travel Rates */}
           <div className={styles.sectionCard}>
-            <div className={styles.sectionHeader}>
-              <div>
-                <h3 className={styles.sectionTitle}>4. Travel & Logistics Rates</h3>
-                <p className={styles.sectionDesc}>Configures the dispatch fee and per-kilometer rate applied to postal codes.</p>
-              </div>
-            </div>
-
-            <div className={styles.cardGrid}>
-              {QUICK_TRAVEL_VARS.map((item) => {
-                const val = getValue(item.key);
-                const dirty = isChanged(item.key);
-                return (
-                  <div key={item.key} className={`${styles.priceCard} ${dirty ? styles.priceCardDirty : ""}`}>
-                    <div className={styles.priceCardHeader}>
-                      <strong className={styles.priceCardLabel}>{item.label}</strong>
-                      {dirty && <span className={styles.dirtyDot}>• Changed</span>}
-                    </div>
-                    <p className={styles.priceCardDesc}>{item.description}</p>
-                    <div className={styles.inputWrap}>
-                      <span className={styles.inputPrefix}>{item.unit}</span>
-                      <input
-                        type="number"
-                        step="0.10"
-                        min="0"
-                        value={val}
-                        onChange={(e) => handleValueChange(item.key, e.target.value)}
-                        className={`${styles.numberInput} ${dirty ? styles.inputDirty : ""}`}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+            <h3 className={styles.sectionTitle}>Preisänderungsverlauf</h3>
+            {history.length ? history.map(entry => (
+              <details key={entry.id}>
+                <summary>{new Date(entry.changedAt).toLocaleString("de-CH", { timeZone: "Europe/Zurich" })} · {entry.administrator} · {entry.action === "reset_defaults" ? "Vorgabewerte" : "Preisänderung"}</summary>
+                <ul>{entry.changes.map(change => <li key={change.key}>{[...MEASURED_RATE_FIELDS, ...QUICK_FACTORS].find(item => item.key === change.key)?.label || change.key}: {change.before} → {change.after}</li>)}</ul>
+              </details>
+            )) : <p>Keine protokollierten Änderungen.</p>}
           </div>
         </div>
       )}
@@ -733,8 +564,8 @@ export default function PricingEditor({ initialSettings = {} }) {
             <div className={styles.sectionCard}>
               <div className={styles.sectionHeader}>
                 <div>
-                  <h3 className={styles.sectionTitle}>2. Property Multipliers</h3>
-                  <p className={styles.sectionDesc}>Difficulty and preparation scaling by building architecture.</p>
+                  <h3 className={styles.sectionTitle}>2. Objektfaktoren</h3>
+                  <p className={styles.sectionDesc}>Faktoren für Aufwand und Vorbereitung nach Objektart.</p>
                 </div>
               </div>
 
@@ -769,8 +600,8 @@ export default function PricingEditor({ initialSettings = {} }) {
             <div className={styles.sectionCard}>
               <div className={styles.sectionHeader}>
                 <div>
-                  <h3 className={styles.sectionTitle}>3. Project Thresholds & Surcharges</h3>
-                  <p className={styles.sectionDesc}>Minimum order thresholds, volume discounts, and rounding.</p>
+                  <h3 className={styles.sectionTitle}>3. Schwellenwerte und Zuschläge</h3>
+                  <p className={styles.sectionDesc}>Mindestauftragswert, Mengenrabatt und Rundung.</p>
                 </div>
               </div>
 
@@ -810,7 +641,7 @@ export default function PricingEditor({ initialSettings = {} }) {
           <div className={styles.sectionCard}>
             <div className={styles.sectionHeader}>
               <div>
-                <h3 className={styles.sectionTitle}>Travel Distance Zones & Rates</h3>
+                <h3 className={styles.sectionTitle}>Fahrtzonen · Detailrechner</h3>
                 <p className={styles.sectionDesc}>
                   Calculations determine travel costs by matching customer postal codes with estimated distance from Olten dispatch center.
                 </p>
@@ -821,10 +652,10 @@ export default function PricingEditor({ initialSettings = {} }) {
               <table className={styles.dataTable}>
                 <thead>
                   <tr>
-                    <th style={{ width: "20%" }}>PLZ Range</th>
-                    <th style={{ width: "40%" }}>Destination Region</th>
-                    <th style={{ width: "20%" }}>Est. Distance (km)</th>
-                    <th style={{ width: "20%" }}>Travel Charge</th>
+                    <th style={{ width: "20%" }}>Postleitzahlen</th>
+                    <th style={{ width: "40%" }}>Zielregion</th>
+                    <th style={{ width: "20%" }}>Geschätzte Distanz (km)</th>
+                    <th style={{ width: "20%" }}>Fahrtkosten</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -855,98 +686,43 @@ export default function PricingEditor({ initialSettings = {} }) {
         </div>
       )}
 
-      {/* TAB 4: LIVE SIMULATOR */}
       {activeTab === "simulator" && (
         <div className={styles.tabContent}>
           <div className={styles.simulatorCard}>
-            <div className={styles.sectionHeader}>
-              <div>
-                <h3 className={styles.sectionTitle}>Live Price Test Bench</h3>
-                <p className={styles.sectionDesc}>
-                  Test how the currently edited pricing variables compute in real-time before saving or publishing.
-                </p>
-              </div>
-            </div>
-
+            <h3 className={styles.sectionTitle}>Live-Preissimulator</h3>
+            <p className={styles.sectionDesc}>Test mit der gleichen Berechnungslogik wie der Quick-Angebotsrechner, einschliesslich ungespeicherter Tarifänderungen.</p>
             <div className={styles.simGrid}>
               <div className={styles.simForm}>
-                <div className={styles.simField}>
-                  <label>Property Type:</label>
-                  <select value={simProperty} onChange={(e) => setSimProperty(e.target.value)}>
-                    <option value="1_5_apartment">1.5-Room Apartment Package</option>
-                    <option value="2_5_apartment">2.5-Room Apartment Package</option>
-                    <option value="3_5_apartment">3.5-Room Apartment Package</option>
-                    <option value="4_5_apartment">4.5-Room Apartment Package</option>
-                    <option value="5_5_apartment">5.5-Room Apartment Package</option>
-                    <option value="6_5_apartment">6.5-Room Apartment Package</option>
-                    <option value="house">Single-Family House</option>
-                    <option value="commercial">Commercial Property</option>
-                    <option value="other">Other</option>
+                <label className={styles.simField}>Nettowohnfläche (m²)
+                  <input type="number" min="0.01" step="0.01" value={sim.area} onChange={event => setSim({ ...sim, area: event.target.value })} />
+                </label>
+                <label className={styles.simField}>Vereinbarte Kilometer
+                  <input type="number" min="0" max="10000" step="0.01" value={sim.kilometres} onChange={event => setSim({ ...sim, kilometres: event.target.value })} />
+                </label>
+                <label className={styles.simField}>Leistungsumfang
+                  <select value={sim.scope} onChange={event => setSim({ ...sim, scope: event.target.value })}>
+                    <option value="walls_ceilings">Wände und Decken</option><option value="walls">Nur Wände</option><option value="ceilings">Nur Decken</option>
                   </select>
-                </div>
-
-                <div className={styles.simField}>
-                  <label>Scope of Work:</label>
-                  <select value={simScope} onChange={(e) => setSimScope(e.target.value)}>
-                    <option value="walls">Walls Only (0.70x)</option>
-                    <option value="ceilings">Ceilings Only (0.50x)</option>
-                    <option value="walls_ceilings">Walls & Ceilings (1.00x)</option>
+                </label>
+                <label className={styles.simField}>Zustand
+                  <select value={sim.condition} onChange={event => setSim({ ...sim, condition: event.target.value })}>
+                    <option value="good">Normal</option><option value="minor_repairs">Kleine Ausbesserungen</option><option value="renovation">Erhöhter Vorbereitungsaufwand</option>
                   </select>
-                </div>
-
-                <div className={styles.simField}>
-                  <label>Surface Condition:</label>
-                  <select value={simCondition} onChange={(e) => setSimCondition(e.target.value)}>
-                    <option value="good">Good Condition (1.00x)</option>
-                    <option value="minor_repairs">Minor Repairs (+15%)</option>
-                    <option value="renovation">Full Renovation (+35%)</option>
+                </label>
+                <label className={styles.simField}>Möblierung
+                  <select value={sim.furniture} onChange={event => setSim({ ...sim, furniture: event.target.value })}>
+                    <option value="empty">Freigeräumt</option><option value="prepared">Vorbereitet möbliert</option><option value="heavy">Stark möbliert</option>
                   </select>
-                </div>
-
-                <div className={styles.simField}>
-                  <label>Customer Postal Code (PLZ):</label>
-                  <input
-                    type="text"
-                    value={simPlz}
-                    onChange={(e) => setSimPlz(e.target.value)}
-                    placeholder="e.g. 4600, 5000, 8000"
-                  />
-                </div>
+                </label>
+                <details>
+                  <summary>Zusatzpositionen</summary>
+                  {MEASURED_EXTRAS.map(item => <label key={item.id} className={styles.simField}>{item.label} ({item.unit})
+                    <input type="number" min="0" step={item.unit === "pcs" ? "1" : "0.01"} value={sim.extras[item.id] ?? ""}
+                      onChange={event => setSim({ ...sim, extras: { ...sim.extras, [item.id]: event.target.value } })} />
+                  </label>)}
+                </details>
               </div>
-
-              <div className={styles.simResultCard}>
-                <div className={styles.simResultHeader}>Estimated Quote Output</div>
-                <div className={styles.simBreakdown}>
-                  <div className={styles.simRow}>
-                    <span>Base Property Price:</span>
-                    <strong>CHF {simResult.basePrice}.-</strong>
-                  </div>
-                  <div className={styles.simRow}>
-                    <span>Scope Factor:</span>
-                    <span>{simResult.scopeMod}x</span>
-                  </div>
-                  <div className={styles.simRow}>
-                    <span>Condition Factor:</span>
-                    <span>{simResult.conditionMod}x</span>
-                  </div>
-                  <div className={styles.simRow}>
-                    <span>Painting Subtotal:</span>
-                    <strong>CHF {simResult.subtotal}.-</strong>
-                  </div>
-                  <div className={styles.simRow}>
-                    <span>Travel ({simResult.approxKm} km):</span>
-                    <span>+ CHF {simResult.travelCost}.-</span>
-                  </div>
-                  <div className={styles.simDivider} />
-                  <div className={styles.simTotalRow}>
-                    <span>Customer Quote Total:</span>
-                    <strong className={styles.simTotalNumber}>CHF {simResult.total}.-</strong>
-                  </div>
-                </div>
-                <p className={styles.simNote}>
-                  * This estimate is calculated using your current in-editor values.
-                </p>
-              </div>
+              {simResult ? <QuickQuoteBreakdown quote={simResult} german /> : <p>Bitte Fläche, Kilometer und Mengen prüfen.</p>}
             </div>
           </div>
         </div>

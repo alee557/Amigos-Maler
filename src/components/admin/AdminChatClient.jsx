@@ -171,12 +171,12 @@ export default function AdminChatClient({ initialConversations, initialChannel =
               {messages.map((message) => (
                 <article
                   className={`${styles.chatBubbleRow} ${
-                    message.senderType === "ADMIN" ? styles.chatBubbleRowAdmin : ""
+                    message.senderType === "VISITOR" ? "" : styles.chatBubbleRowAdmin
                   }`}
                   key={message.id}
                 >
                   <div className={styles.chatBubble}>
-                    <span>{message.senderType === "ADMIN" ? "Amigos" : "Visitor"}</span>
+                    <span>{message.senderType === "VISITOR" ? "Visitor" : message.senderName || "Amigos"}</span>
                     <p>{message.body}</p>
                     <small>{formatTime(message.createdAt)}</small>
                   </div>

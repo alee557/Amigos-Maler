@@ -2,11 +2,12 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useLanguage } from "@/components/LanguageProvider";
+import { SUBSCRIPTION_PLANS } from "@/lib/subscriptionCatalog";
 import { ONLINE_BOOKING_PACKAGES } from "@/lib/onlineBooking";
 import { swissToday, validConsultationPreference } from "@/lib/workDates";
 import styles from "./OnlineBooking.module.css";
 
-export default function BookingForm({ initialPackage = "" }) {
+export default function BookingForm({ initialPackage = "", enquiry = false }) {
   const { t } = useLanguage();
   const [packageId, setPackageId] = useState(initialPackage);
   const [date, setDate] = useState("");
@@ -23,12 +24,16 @@ export default function BookingForm({ initialPackage = "" }) {
   const [calendarRevision, refreshCalendar] = useState(0);
   const [sending, setSending] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [bookingReference, setBookingReference] = useState("");
   const [status, setStatus] = useState("");
 
   const selectedPackage = useMemo(() => ONLINE_BOOKING_PACKAGES.find((item) => item.id === packageId), [packageId]);
 
+  const needsAppointment = !enquiry || selectedPackage?.id === "express-service";
+  const isExpress = selectedPackage?.id === "express-service";
+
   useEffect(() => {
-    if (!date) return;
+    if (!date || !isExpress) return;
     const controller = new AbortController();
     fetch(`/api/capacity/express?day=${encodeURIComponent(date)}`, { signal: controller.signal, cache: "no-store" })
       .then(async (response) => {
@@ -42,13 +47,13 @@ export default function BookingForm({ initialPackage = "" }) {
         if (!controller.signal.aborted) setCalendarStatus("The booking calendar is temporarily unavailable.");
       });
     return () => controller.abort();
-  }, [date, calendarRevision]);
+  }, [date, isExpress, calendarRevision]);
 
   async function submitBooking(event) {
     event.preventDefault();
     setStatus("");
 
-    if (!selectedPackage || !location.trim() || name.trim().length < 2 || !/\S+@\S+\.\S+/.test(email) || !validConsultationPreference(date, time) || !times.includes(time) || !notes.trim() || !photo || !consent) {
+    if (!selectedPackage || !location.trim() || name.trim().length < 2 || !/\S+@\S+\.\S+/.test(email) || (needsAppointment && (!date || !time)) || !validConsultationPreference(date, time) || (isExpress && (!times.includes(time) || !photo)) || !notes.trim() || !consent) {
       setStatus(t("Please complete all required booking details."));
       return;
     }
@@ -60,10 +65,11 @@ export default function BookingForm({ initialPackage = "" }) {
     payload.set("email", email);
     payload.set("phone", phone);
     payload.set("bookingPackage", selectedPackage.id);
+    if (!needsAppointment) payload.set("bookingIntent", "enquiry");
     payload.set("propertyLocation", location.trim());
     payload.set("bookingNotes", notes.trim());
     payload.set("privacyConsent", "yes");
-    payload.set("upload", photo);
+    if (photo) payload.set("upload", photo);
     payload.set("projectType", selectedPackage.projectType);
     payload.set("consultationDay", date);
     payload.set("consultationTime", time);
@@ -88,6 +94,8 @@ export default function BookingForm({ initialPackage = "" }) {
         }
         throw new Error(t(data.error || "Unable to send your appointment request right now."));
       }
+      const data = await response.json();
+      setBookingReference(data.consultation?.id || "");
       setSubmitted(true);
       setStatus("");
     } catch (error) {
@@ -102,11 +110,12 @@ export default function BookingForm({ initialPackage = "" }) {
       <section id="onlineBookingForm" className={styles.formCard} aria-live="polite">
         <div className={styles.successMark} aria-hidden="true">✓</div>
         <p className={styles.formLabel}>{t("Request received")}</p>
-        <h2>{t("Your preferred appointment has been sent.")}</h2>
+        <h2>{t(needsAppointment ? "Your preferred appointment has been sent." : "Your enquiry has been sent.")}</h2>
         <p className={styles.successText}>{t("Our team will check availability and confirm the appointment personally.")}</p>
         <dl className={styles.summary}>
           <div><dt>{t("Service package")}</dt><dd>{t(selectedPackage.name)}</dd></div>
-          <div><dt>{t("Preferred appointment")}</dt><dd>{date} · {time}</dd></div>
+          {needsAppointment && <div><dt>{t("Preferred appointment")}</dt><dd>{date} · {time}</dd></div>}
+          {bookingReference && <div><dt>{t("Booking reference")}</dt><dd>{bookingReference}</dd></div>}
         </dl>
         <button className={styles.secondaryButton} type="button" onClick={() => { setSubmitted(false); setStatus(""); }}>
           {t("Book another appointment")}
@@ -137,10 +146,10 @@ export default function BookingForm({ initialPackage = "" }) {
                 type="button"
                 key={item.id}
                 aria-pressed={active}
-                onClick={() => setPackageId(item.id)}
+                onClick={() => { if (active) return; setPackageId(item.id); setTime(""); setTimes([]); setCalendarStatus(""); }}
               >
                 <span className="booking-package-name">{t(item.name)}</span>
-                <small>{t(item.detail)}</small>
+                {item.detail && <small>{t(item.detail)}</small>}
                 <i aria-hidden="true">{active ? "✓" : ""}</i>
               </button>
             );
@@ -148,24 +157,31 @@ export default function BookingForm({ initialPackage = "" }) {
         </div>
       </fieldset>
 
-      <div className={styles.fieldRow}>
+      {!initialPackage && !packageId && <div className={styles.promiseList}>
+        <a href="/schadensservice?damage=Mould#report-damage">{t("Mould")}</a>
+        <a href="/schadensservice?damage=Water%20damage#report-damage">{t("Water damage")}</a>
+        <a href="/schadensservice#report-damage">{t("Report property damage")}</a>
+        {SUBSCRIPTION_PLANS.map(plan => <a key={plan.id} href={`/bestellen?plan=${plan.id}&appointment=1#checkout`}>{t(plan.name)}</a>)}
+      </div>}
+
+      {needsAppointment && <div className={styles.fieldRow}>
         <label className={styles.field}>
           <span className="booking-field-label">{t("Preferred date")}</span>
           <input type="date" min={swissToday()} value={date} onChange={(event) => {
             setDate(event.target.value);
             setTime("");
             setTimes([]);
-            setCalendarStatus(event.target.value ? "Checking availability…" : "");
+            setCalendarStatus(isExpress && event.target.value ? "Checking availability…" : "");
           }} required />
         </label>
         <label className={styles.field}>
           <span className="booking-field-label">{t("Preferred time")}</span>
-          <select value={time} onChange={(event) => setTime(event.target.value)} required disabled={!times.length}>
+          {isExpress ? <select value={time} onChange={(event) => setTime(event.target.value)} required disabled={!times.length}>
             <option value="">{t("Select a time")}</option>
             {times.map((value) => <option value={value} key={value}>{value}</option>)}
-          </select>
+          </select> : <input type="time" value={time} onChange={(event) => setTime(event.target.value)} required />}
         </label>
-      </div>
+      </div>}
       {calendarStatus && <p role="status">{t(calendarStatus)}</p>}
 
       <label className={styles.field}>
@@ -195,19 +211,19 @@ export default function BookingForm({ initialPackage = "" }) {
       </label>
 
       <label className={styles.field}>
-        <span>{t("Photo of the work area (JPG or PNG, max. 3 MB)")}</span>
-        <input type="file" accept="image/jpeg,image/png" onChange={(event) => setPhoto(event.target.files?.[0] || null)} required />
+        <span>{t("Photo of the work area (JPG or PNG, max. 3 MB)")}{!isExpress && " · " + t("Optional")}</span>
+        <input type="file" accept="image/jpeg,image/png" onChange={(event) => setPhoto(event.target.files?.[0] || null)} required={isExpress} />
       </label>
       <label>
         <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} required />
         {" "}{t("I accept the")} <a href="/datenschutz" target="_blank" rel="noreferrer">{t("Privacy Policy")}</a>.
       </label>
-      <p className={styles.timeNote}>{t("Final price incl. VAT: CHF 486.45")}. {t("Additional work or travel is confirmed separately.")}</p>
+      {isExpress && <p className={styles.timeNote}>{t("Final price incl. VAT: CHF 486.45")}. {t("Additional work or travel is confirmed separately.")}</p>}
       <p className={`${styles.timeNote} booking-time-note`}>{t("Times are in Switzerland. Your appointment is confirmed personally by our team.")}</p>
       {status && <p className={styles.status} role="alert">{status}</p>}
 
       <button className={styles.submitButton} type="submit" disabled={sending}>
-        <span>{t(sending ? "Sending…" : "Send appointment request")}</span>
+        <span>{t(sending ? "Sending…" : needsAppointment ? "Send appointment request" : "Send enquiry")}</span>
       </button>
     </form>
   );

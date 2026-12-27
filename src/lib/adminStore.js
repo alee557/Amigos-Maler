@@ -1,3 +1,4 @@
+import { normalizeQuoteTravel } from "@/lib/offerCalculator/measuredQuote";
 import crypto from "node:crypto";
 import { sql } from "@/lib/db";
 import { sendWhatsAppAppointmentMessage } from "@/lib/integrations";
@@ -75,6 +76,12 @@ function formatRequestedDate(value) {
 }
 
 function formatEstimateRange(project) {
+  const measured = normalizeQuoteTravel(project.metadata?.measuredQuote);
+  if (measured?.status === "AWAITING_TRAVEL") return "Anfahrt noch zu vereinbaren";
+  if (measured?.status === "MANUAL_REVIEW") return "Individuelle Prüfung";
+  if (measured?.grossCents != null) {
+    return new Intl.NumberFormat("de-CH", { style: "currency", currency: "CHF" }).format(measured.grossCents / 100);
+  }
   const min = Number(project.estimatedMinCents || 0);
   const max = Number(project.estimatedMaxCents || project.estimatedValueCents || 0);
 
@@ -266,14 +273,16 @@ export async function getAdminCrmData() {
       coalesce(customers.email, consultations.email) as email,
       consultations.message, consultations.metadata,
       appointments.date as "requestedDate", appointments.time as "requestedTime",
-      coalesce(photo_counts.photos, 0)::int as "photoCount"
+      coalesce(photo_counts.photos, 0)::int as "photoCount",
+      coalesce(photo_counts.files, '[]'::jsonb) as "calculatorPhotos"
     from projects
     left join customers on customers.id = projects.customer_id
     left join consultations on consultations.id = projects.consultation_id
     left join appointments on appointments.consultation_id = consultations.id
     left join offer_calculator_sessions on offer_calculator_sessions.project_id = projects.id
     left join (
-      select session_id, count(*)::int as photos
+      select session_id, count(*)::int as photos,
+        jsonb_agg(jsonb_build_object('id', id, 'name', file_name) order by created_at) as files
       from offer_calculator_photos
       group by session_id
     ) photo_counts on photo_counts.session_id = offer_calculator_sessions.id

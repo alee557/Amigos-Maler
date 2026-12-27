@@ -198,7 +198,7 @@ export async function authenticateCustomer(email, password) {
   return publicCustomer(customer);
 }
 
-export async function createConsultationRequest({ customerEmail, name, email, phone, projectType, message, attachment, workDay, workEnd, execution, consultationDay, consultationTime, appointmentTitle, crmService, metadata = {} }) {
+export async function createConsultationRequest({ customerEmail, name, email, phone, projectType, message, attachment, workDay, workEnd, execution, consultationDay, consultationTime, appointmentTitle, crmService, enquiryOnly = false, metadata = {} }) {
   const submittedEmail = normalizeEmail(email);
   const sessionEmail = normalizeEmail(customerEmail);
   const [customer] = await sql`
@@ -228,7 +228,7 @@ export async function createConsultationRequest({ customerEmail, name, email, ph
         values (${createdConsultation.id}, ${attachment.type}, ${attachment.bytes})
       `;
     }
-    const skipAppointment = ["Property listing", "Property enquiry", "Partner application", "Visualizer enquiry"].includes(projectType);
+    const skipAppointment = enquiryOnly || ["Property listing", "Property enquiry", "Partner application", "Visualizer enquiry"].includes(projectType);
     const requestedDate = execution ? workDay : consultationDay;
     const requestedTime = execution ? "Pending" : consultationTime;
     const serviceName = crmService || projectType;

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createCustomerRegistrationCode, createCustomerVerificationCode } from "@/lib/customerStore";
-import { sendCustomerRegistrationEmail } from "@/lib/offerCalculator/email";
+import { canSendVerificationCode, sendCustomerRegistrationEmail } from "@/lib/offerCalculator/email";
 import { enforceRateLimit, rateLimitResponse, requestClientKey } from "@/lib/rateLimit";
 import { hasSessionSecret } from "@/lib/session";
 import { normalizeEmail } from "@/lib/validation";
@@ -15,6 +15,10 @@ export async function POST(request) {
   }
   if (!hasSessionSecret()) {
     return NextResponse.json({ error: "Customer portal session secret is not configured." }, { status: 503 });
+  }
+
+  if (!canSendVerificationCode()) {
+    return NextResponse.json({ error: "Verification email is temporarily unavailable." }, { status: 503 });
   }
 
   const limit = await enforceRateLimit({
@@ -33,13 +37,13 @@ export async function POST(request) {
 
   try {
     const delivery = await sendCustomerRegistrationEmail({ email, code });
-    if (process.env.NODE_ENV === "production" && !delivery.delivered) {
+    if (!delivery.delivered && !delivery.developmentCode) {
       return NextResponse.json({ error: "Account verification email is not configured." }, { status: 503 });
     }
     return NextResponse.json({
       ok: true,
-      message: "We sent a verification code to your email.",
-      developmentCode: process.env.NODE_ENV === "production" ? undefined : delivery.developmentCode
+      message: delivery.delivered ? "We sent a verification code to your email." : "Local test code generated.",
+      developmentCode: delivery.developmentCode
     });
   } catch (error) {
     console.error("Customer verification e-mail failed:", error);

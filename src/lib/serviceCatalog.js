@@ -1,0 +1,48 @@
+export const SERVICE_MENU_GROUPS = [
+  {
+    id: "painting",
+    label: "Painting",
+    title: "Painting & Finishes",
+    description: "Interior, exterior and precision coating services for clean surfaces, durable protection and polished details.",
+    image: "/assets/header/services-mega-painting.webp",
+    darkImage: "/assets/header/services-mega-painting-dark.webp",
+    imageAlt: "Paint roller applying warm paint to a textured wall",
+    services: [
+      { href: "/interior-painting", icon: "roller", title: "Interior Rooms", description: "Walls, ceilings and doors, painted cleanly and precisely." },
+      { href: "/exterior-painting", icon: "house", title: "Exterior", description: "Long-lasting protection in all weather conditions." },
+      { href: "/spray-painting", icon: "roller", title: "Spray Painting", description: "Spray workshop" },
+      { href: "/dienstleistungen/farbe-und-tapete", icon: "palette", title: "Color Consultation", description: "Individual concepts and harmonious colors." },
+    ],
+  },
+  {
+    id: "renovations",
+    label: "Renovations",
+    title: "Renovation & Repair",
+    description: "Surface repairs, plastering, drywall and renovation work for apartments, rooms and building elements.",
+    image: "/assets/header/services-mega-renovations.webp",
+    darkImage: "/assets/header/services-mega-renovations-dark.webp",
+    imageAlt: "Trowel applying fresh plaster to a wall",
+    services: [
+      { href: "/appartment-renovation", icon: "house", title: "Apartment Renovations", description: "Refresh, modernize and create more comfort." },
+      { href: "/Plastering", icon: "trowel", title: "Plastering", description: "Fill, smooth and perfect." },
+      { href: "/Drywall", icon: "wall", title: "Drywall", description: "Walls, ceilings and room solutions." },
+      { href: "/Facade-Renovation", icon: "building", title: "Facade Renovations", description: "Protection and new radiance for your property." },
+    ],
+  },
+  {
+    id: "packages",
+    label: "Service Packages",
+    title: "Service packages & online booking",
+    description: "Choose a focused package for smaller jobs or reserve a preferred consultation time online.",
+    image: "/assets/plans/home-care-basic.png",
+    darkImage: "/assets/plans/home-care-basic.png",
+    imageAlt: "Modern residential property maintained by Amigos Maler",
+    action: { href: "/online-booking", label: "Book an appointment online" },
+    services: [
+      { href: "/services#express-service", icon: "wrench", title: "Express Service", description: "Four working hours by a qualified painter EFZ for minor repairs and touch-ups." },
+      { href: "/schadensservice#mould-care", icon: "shield", title: "Mould Care", description: "On-site moisture inspection with documentation and recommendations." },
+      { href: "/interior-painting#express-refresh", icon: "roller", title: "Express Refresh", description: "A focused time package for selected painting work." },
+      { href: "/appartment-renovation#express-renovation", icon: "house", title: "Express Renovation", description: "A clear renovation starting point based on floor area." },
+    ],
+  },
+];

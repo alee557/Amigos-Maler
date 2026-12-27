@@ -15,6 +15,16 @@ function messageClassName(message) {
   return "chatbot-message bot";
 }
 
+function AssistantReply({ body }) {
+  const parts = body.replace(/\*\*([^*]+)\*\*/g, "$1").split(/(\[[^\]\n]+\]\(\/[a-zA-Z0-9][a-zA-Z0-9/_?#=&-]*\))/g);
+  return parts.map((part, index) => {
+    const link = part.match(/^\[([^\]\n]+)\]\((\/[^)]+)\)$/);
+    return index % 2 === 1 && link
+      ? <a href={link[2]} key={index}>{link[1]}</a>
+      : part;
+  });
+}
+
 export default function LiveChatWidget() {
   const pathname = usePathname();
   const { t } = useLanguage();
@@ -33,6 +43,7 @@ export default function LiveChatWidget() {
   }), [channel, isProjectsChat]);
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState([greeting]);
+  const [privateMessages, setPrivateMessages] = useState([]);
   const [draft, setDraft] = useState("");
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
@@ -68,7 +79,7 @@ export default function LiveChatWidget() {
 
   useEffect(() => {
     bodyRef.current?.scrollTo({ top: bodyRef.current.scrollHeight, behavior: "smooth" });
-  }, [messages, open]);
+  }, [messages, privateMessages, open]);
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -115,6 +126,17 @@ export default function LiveChatWidget() {
         return;
       }
 
+      if (result.privateReply) {
+        setPrivateMessages((current) => [...current, {
+          id: crypto.randomUUID(),
+          senderType: "SYSTEM",
+          senderName: "Amigos AI",
+          body: result.privateReply,
+          createdAt: new Date().toISOString()
+        }]);
+        return;
+      }
+
       setMessages((currentMessages) => [...currentMessages, result.message]);
       await loadMessages();
     } catch {
@@ -138,7 +160,7 @@ export default function LiveChatWidget() {
               </span>
             </div>
           </div>
-          <button className="chatbot-close" type="button" onClick={() => setOpen(false)} aria-label={t("Close chat")}>
+          <button className="chatbot-close" type="button" onClick={() => { setPrivateMessages([]); setOpen(false); }} aria-label={t("Close chat")}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
             </svg>
@@ -146,12 +168,17 @@ export default function LiveChatWidget() {
         </div>
 
         <div className="chatbot-body" id="chatbotBody" ref={bodyRef}>
-          {messages.map((message) => (
+          {[...messages, ...(isProjectsChat ? [] : privateMessages)]
+            .sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt))
+            .map((message) => (
             <div className={messageClassName(message)} key={message.id}>
               {message.senderType !== "VISITOR" && (
                 <img src={chatbotAvatar} alt="" className="chatbot-msg-avatar" />
               )}
-              <div className="chatbot-bubble">{message.senderType === "VISITOR" ? message.body : t(message.body)}</div>
+              <div className="chatbot-bubble">
+                {message.senderType === "SYSTEM" && message.senderName && <><strong>{message.senderName}</strong><br /></>}
+                {message.senderName === "Amigos AI" ? <AssistantReply body={message.body} /> : message.senderType === "VISITOR" ? message.body : t(message.body)}
+              </div>
             </div>
           ))}
           {error && (
@@ -194,7 +221,7 @@ export default function LiveChatWidget() {
         id="chatbotToggle"
         aria-label={t(open ? "Close chat" : "Open chat")}
         aria-expanded={open}
-        onClick={() => setOpen((currentOpen) => !currentOpen)}
+        onClick={() => { if (open) setPrivateMessages([]); setOpen(!open); }}
       >
         <img src={chatbotAvatar} alt={`${t("Chat with")} ${assistantName}`} className="chatbot-toggle-img" />
         <span className="chatbot-badge" title={t("Chat with us")}>

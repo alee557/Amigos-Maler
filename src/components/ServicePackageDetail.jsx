@@ -26,7 +26,8 @@ const packages = {
     features: ["Visual and moisture inspection", "Documentation and recommendation", "Remediation quoted separately after assessment"],
     note: "Treatment, laboratory analysis, major water damage and remediation are quoted separately after assessment.",
     action: "Send enquiry",
-    href: "/contact?service=mould-care#contact-form",
+    href: "#report-damage",
+    damage: "Mould",
   },
   "express-refresh": {
     name: "Express Refresh",
@@ -38,7 +39,7 @@ const packages = {
     features: ["Ideal between tenants", "Minor filling and painting work", "Painting of selected areas"],
     note: "Not a complete repaint. Small materials included; travel and paint charged separately.",
     action: "Send enquiry",
-    href: "/contact?service=express-refresh#contact-form",
+    href: "/online-booking?package=express-refresh&intent=enquiry#onlineBookingForm",
   },
   "express-renovation": {
     name: "Express Renovation",
@@ -50,7 +51,7 @@ const packages = {
     features: ["Walls and ceilings painted white", "Standard paint and covering included", "Minor touch-ups included"],
     note: "Standard materials included; special services and travel must be clarified in advance.",
     action: "Send enquiry",
-    href: "/contact?service=express-renovation#contact-form",
+    href: "/online-booking?package=express-renovation&intent=enquiry#onlineBookingForm",
   },
 };
 
@@ -80,7 +81,7 @@ export default function ServicePackageDetail({ packageId }) {
             {servicePackage.priceDetails.map((detail) => <span key={detail}>{t(detail)}</span>)}
           </div>
           {servicePackage.note && <p className={styles.note}>{t(servicePackage.note)}</p>}
-          <a className={styles.action} href={servicePackage.href}><span>{t(servicePackage.action)}</span></a>
+          <a className={styles.action} href={servicePackage.href} data-damage={servicePackage.damage}><span>{t(servicePackage.action)}</span></a>
         </aside>
       </div>
     </section>

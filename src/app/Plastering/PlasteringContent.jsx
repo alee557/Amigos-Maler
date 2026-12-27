@@ -25,7 +25,7 @@ export default function PlasteringContent() {
                         premium coatings.
           </p>
           <div className="hero-actions">
-            <a id="plasterHeroOfferButton" href="/contact" className="btn-primary">
+            <a id="plasterHeroOfferButton" href="/online-booking?package=plastering&intent=enquiry#onlineBookingForm" className="btn-primary">
               Request An Offer
             </a>
             <a id="plasterHeroWorkButton" href="#services" className="btn-outline">
@@ -711,10 +711,10 @@ export default function PlasteringContent() {
                     beautiful and lasting results.
         </p>
         <div className="cta-buttons">
-          <a id="plasterFinalOfferButton" href="/contact" className="btn-primary">
+          <a id="plasterFinalOfferButton" href="/online-booking?package=plastering&intent=enquiry#onlineBookingForm" className="btn-primary">
             Request A Free Offer
           </a>
-          <a id="plasterFinalDiscussButton" href="/contact" className="btn-outline">
+          <a id="plasterFinalDiscussButton" href="/online-booking?package=plastering&intent=enquiry#onlineBookingForm" className="btn-outline">
             Discuss Your Project
           </a>
         </div>

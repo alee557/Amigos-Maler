@@ -11,3 +11,40 @@ assert.throws(() => normalizePricingUpdates([{ key: "house_base_price", value: -
 assert.throws(() => normalizePricingUpdates([{ key: "house_base_price", value: Infinity }], settings), /Invalid value/);
 
 console.log("Pricing update validation passed.");
+
+const { calculateMeasuredQuote, MEASURED_DEFAULTS, validateMeasuredQuote } =
+  await import("../src/lib/offerCalculator/measuredQuote.js");
+const example = {
+  propertyType: "3_5_apartment", workScope: "walls_ceilings", condition: "good",
+  furniture: "empty", ceilingHeight: 2.8, customerType: "private", postalCode: "4500",
+  roomAreas: [24, 18, 18], extras: { door_two_frame: 2 }
+};
+const { input } = validateMeasuredQuote(example);
+assert.equal(input.floorAreaM2, 60);
+const measured = calculateMeasuredQuote(input, MEASURED_DEFAULTS, 25);
+assert.deepEqual(
+  [measured.netCents, measured.vatCents, measured.grossCents],
+  [347000, 28107, 375107]
+);
+assert.equal(calculateMeasuredQuote({ ...input, furniture: "prepared" }, MEASURED_DEFAULTS, 25).grossCents, 425107);
+for (const change of [{ furniture: "heavy" }, { ceilingHeight: 2.81 }, { specialWork: ["mould"] }, { extras: { built_in: 1 } }]) {
+  assert.equal(calculateMeasuredQuote({ ...input, ...change }, MEASURED_DEFAULTS, 25).grossCents, null);
+}
+assert.ok(validateMeasuredQuote({ ...example, extras: { door_two_frame: 1.5 } }).error);
+assert.ok(validateMeasuredQuote({ ...example, extras: { door_two_frame: 1, door_frame: 1 } }).error);
+console.log("PDF pages 10–14 measured quote example and manual review checks passed.");
+
+const { applyAgreedTravel, normalizeQuoteTravel, validAgreedKilometres } =
+  await import("../src/lib/offerCalculator/measuredQuote.js");
+const pending = calculateMeasuredQuote(input, MEASURED_DEFAULTS, null);
+assert.equal(pending.status, "AWAITING_TRAVEL");
+assert.equal(pending.grossCents, null);
+assert.equal(applyAgreedTravel(pending, 25).grossCents, 375107);
+assert.equal(applyAgreedTravel(pending, 0).grossCents, 371864);
+assert.equal(applyAgreedTravel(calculateMeasuredQuote({ ...input, furniture: "heavy" }, MEASURED_DEFAULTS, null), 25).status, "MANUAL_REVIEW");
+const { agreedKm: _legacyKm, ...oldPostcodeEstimate } = measured;
+assert.equal(normalizeQuoteTravel(oldPostcodeEstimate).status, "AWAITING_TRAVEL");
+assert.ok(validAgreedKilometres(12.25));
+assert.equal(validAgreedKilometres(-1), false);
+assert.equal(validAgreedKilometres(12.255), false);
+console.log("Agreed travel, pending price and older postcode snapshots passed.");

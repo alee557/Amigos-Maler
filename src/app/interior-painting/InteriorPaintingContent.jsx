@@ -35,7 +35,7 @@ export default function InteriorPaintingContent() {
                 </p>
 
                 <div className="svc-hero-buttons">
-                    <a href="/contact" className="svc-btn-primary">Request an Offer</a>
+                    <a href="/online-booking?package=painting&intent=enquiry#onlineBookingForm" className="svc-btn-primary">Request an Offer</a>
                     <a href="#process" className="svc-btn-secondary">See Our Process</a>
                 </div>
 
@@ -532,7 +532,7 @@ export default function InteriorPaintingContent() {
         <div className="svc-cta-wrapper">
             <h2>Ready For A New Coat?</h2>
             <p>Get a free, no-obligation quote — most estimates are turned around within 48 hours.</p>
-            <a href="/contact" className="svc-btn-primary">Request Your Free Quote</a>
+            <a href="/online-booking?package=painting&intent=enquiry#onlineBookingForm" className="svc-btn-primary">Request Your Free Quote</a>
         </div>
     </section>
     </>

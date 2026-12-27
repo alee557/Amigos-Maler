@@ -14,8 +14,8 @@ export default function AppartmentRenovationContent() {
                 plastering and coordinated renovation work, we create refreshed spaces prepared for their next purpose.
             </p>
             <div className="ren-buttons reveal">
-                <a id="renFreeQuoteButton" href="/contact" className="gold-btn">Request A Quote</a>
-                <a id="renDiscussProjectButton" href="/contact" className="outline-btn">Discuss Your Project</a>
+                <a id="renFreeQuoteButton" href="/online-booking?package=apartment-renovation&intent=enquiry#onlineBookingForm" className="gold-btn">Request A Quote</a>
+                <a id="renDiscussProjectButton" href="/online-booking?package=apartment-renovation&intent=enquiry#onlineBookingForm" className="outline-btn">Discuss Your Project</a>
             </div>
         </div>
         <div className="ren-floating-shape"></div>
@@ -342,8 +342,8 @@ export default function AppartmentRenovationContent() {
             <p>Whether it is a tenant change, personal use or preparing a property for sale, Amigos creates a clear
                 renovation process from beginning to end.</p>
             <div className="cta-buttons">
-            <a id="renFinalQuoteButton" href="/contact" className="gold-btn">Request A Free Quote</a>
-            <a id="renFinalDiscussButton" href="/contact" className="outline-btn">Discuss Your Project</a>
+            <a id="renFinalQuoteButton" href="/online-booking?package=apartment-renovation&intent=enquiry#onlineBookingForm" className="gold-btn">Request A Free Quote</a>
+            <a id="renFinalDiscussButton" href="/online-booking?package=apartment-renovation&intent=enquiry#onlineBookingForm" className="outline-btn">Discuss Your Project</a>
             </div>
         </div>
     </section>

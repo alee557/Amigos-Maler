@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { verifySessionCode } from "@/lib/offerCalculator/store";
+import { getVerifiedSession, verifySessionCode } from "@/lib/offerCalculator/store";
 import { validateCodePayload } from "@/lib/offerCalculator/validation";
 
 function formatChfRange(session) {
@@ -30,9 +30,41 @@ export async function POST(request) {
     return NextResponse.json({ error: result.error }, { status: 400 });
   }
 
+  const response = quoteResult(result.session);
+  if (result.session.measuredQuote) {
+    response.cookies.set("amigos_verified_quick_quote", sessionId, {
+      httpOnly: true, sameSite: "strict", secure: process.env.NODE_ENV === "production",
+      path: "/api/offer-calculator/verify-code", maxAge: 7 * 24 * 60 * 60
+    });
+  }
+  return response;
+}
+
+export async function GET(request) {
+  const id = request.nextUrl.searchParams.get("sessionId");
+  if (!id || request.cookies.get("amigos_verified_quick_quote")?.value !== id) {
+    return NextResponse.json({ error: "Verify this quote first." }, { status: 401 });
+  }
+  const session = await getVerifiedSession(id);
+  if (!session?.measuredQuote) return NextResponse.json({ error: "Quote unavailable." }, { status: 404 });
+  return quoteResult(session);
+}
+
+function quoteResult(session) {
+  const quote = session.measuredQuote;
   return NextResponse.json({
     ok: true,
-    priceRange: formatChfRange(result.session),
-    currency: result.session.currency
-  });
+    priceRange: quote && quote.status !== "ESTIMATE" ? null : formatChfRange(session),
+    breakdown: quote ? {
+      status: quote.status,
+      agreedKm: quote.agreedKm,
+      lines: quote.lines,
+      reasons: quote.reasons,
+      netCents: quote.netCents,
+      vatCents: quote.vatCents,
+      vatRate: quote.vatRate,
+      grossCents: quote.grossCents
+    } : null,
+    currency: session.currency
+  }, { headers: { "Cache-Control": "private, no-store" } });
 }

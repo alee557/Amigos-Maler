@@ -3,7 +3,7 @@ import { publicOrigin } from "@/lib/publicSite";
 import BookingForm from "./BookingForm";
 import styles from "./OnlineBooking.module.css";
 
-const bookablePackages = new Set(["express-service"]);
+import { getOnlineBookingPackage } from "@/lib/onlineBooking";
 
 export const metadata = {
   title: "Online-Termin buchen | Amigos Maler",
@@ -12,8 +12,8 @@ export const metadata = {
 };
 
 export default async function OnlineBookingPage({ searchParams }) {
-  const { package: requestedPackage } = await searchParams;
-  const initialPackage = typeof requestedPackage === "string" && bookablePackages.has(requestedPackage)
+  const { package: requestedPackage, intent } = await searchParams;
+  const initialPackage = typeof requestedPackage === "string" && getOnlineBookingPackage(requestedPackage)
     ? requestedPackage
     : "";
 
@@ -25,7 +25,7 @@ export default async function OnlineBookingPage({ searchParams }) {
             <p id="onlineBookingPageKicker" className={`${styles.kicker} booking-page-kicker`}>Online booking</p>
             <h1>Choose a time.<br />We confirm the rest.</h1>
             <p className={styles.intro}>
-              Select a service package and your preferred appointment. Our team checks availability and confirms the appointment personally.
+              Select a service and your preferred appointment. Our team checks availability and confirms the appointment personally.
             </p>
             <div className={styles.promiseList}>
               <span><i aria-hidden="true">✓</i> No online payment</span>
@@ -34,7 +34,7 @@ export default async function OnlineBookingPage({ searchParams }) {
             </div>
           </div>
 
-          <BookingForm initialPackage={initialPackage} />
+          <BookingForm initialPackage={initialPackage} enquiry={intent === "enquiry"} />
         </section>
       </main>
     </SharedPageShell>

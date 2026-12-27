@@ -191,7 +191,7 @@ export default function FacadeRenovationContent() {
                 </div>
                 <div className="facade-products-note">
                     <p><strong>Welches Produkt passt zu Ihrer Fassade?</strong><span>Wir prüfen Untergrund und Zustand vor Ort und empfehlen danach den passenden Aufbau.</span></p>
-                    <a href="/contact" className="facade-btn facade-btn-primary">Fassade anfragen</a>
+                    <a href="/online-booking?package=facades&intent=enquiry#onlineBookingForm" className="facade-btn facade-btn-primary">Fassade anfragen</a>
                 </div>
             </div>
         </section>
@@ -396,8 +396,8 @@ export default function FacadeRenovationContent() {
                 <p>Professional facade inspection, renovation, protection and redesign — carried out with care from
                     preparation through completion.</p>
                 <div className="cta-actions">
-                    <a href="/contact" className="facade-btn facade-btn-primary">Request a Free Quote</a>
-                    <a href="/contact" className="facade-btn facade-btn-outline">Discuss Your Project</a>
+                    <a href="/online-booking?package=facades&intent=enquiry#onlineBookingForm" className="facade-btn facade-btn-primary">Request a Free Quote</a>
+                    <a href="/online-booking?package=facades&intent=enquiry#onlineBookingForm" className="facade-btn facade-btn-outline">Discuss Your Project</a>
                 </div>
             </div>
         </section>

@@ -5,7 +5,7 @@ import { publicCanonical } from "@/lib/publicSite";
 export const metadata = { alternates: publicCanonical("/water-damage"), title: "Damage Remediation | Amigos Maler GmbH" };
 
 const cards = [
-  ["/assets/external/drywall/photo-1581578731548-c64695cc6952.webp", "Damaged wall inspection", "Surface Inspection", "Clear scope before work starts.", "We check affected walls and ceilings for visible staining, loose plaster, cracks and coating damage.", "/contact", "Request Inspection ->"],
+  ["/assets/external/drywall/photo-1581578731548-c64695cc6952.webp", "Damaged wall inspection", "Surface Inspection", "Clear scope before work starts.", "We check affected walls and ceilings for visible staining, loose plaster, cracks and coating damage.", "/schadensservice?damage=Water%20damage#report-damage", "Request Inspection ->"],
   ["/assets/Plastering/plaster-repair.webp", "Plaster repair after damage", "Plaster Repair", "Stable surfaces underneath.", "Loose or damaged areas are repaired and smoothed so the final coating sits on a reliable base.", "/Plastering", "Related Plastering ->"],
   ["/assets/external/services/photo-1562259949-e8e7689d7828-w900-q80.webp", "Repainting restored interior wall", "Repainting", "Fresh finish after repair.", "We prime, block stains where needed and repaint affected areas for a consistent, lasting result.", "/interior-painting", "Related Painting ->"]
 ];
@@ -102,7 +102,7 @@ export default function Page() {
               <span className="eyebrow">DAMAGE REMEDIATION - DRYING - SURFACE RESTORATION</span>
               <h1 id="waterDamageHeroHeading">Damage Remediation With A Clean Finish.</h1>
               <p id="waterDamageHeroDescription">From moisture marks and damaged plaster to repainting after drying work, Amigos Maler restores affected interiors with careful preparation and durable finishing.</p>
-              <div className="hero-buttons"><a id="waterDamageHeroHelpButton" href="/contact" className="primary-btn">Request Help</a><a id="waterDamageHeroServicesButton" href="/services" className="secondary-btn">View Services</a></div>
+              <div className="hero-buttons"><a id="waterDamageHeroHelpButton" href="/schadensservice?damage=Water%20damage#report-damage" className="primary-btn">Request Help</a><a id="waterDamageHeroServicesButton" href="/services" className="secondary-btn">View Services</a></div>
             </div>
             <div className="hero-image parallax"><img src="/assets/services/pexels-mikhail-nilov-8296991.webp" alt="Damage remediation surface repair and restoration" /></div>
           </div>
@@ -127,7 +127,7 @@ export default function Page() {
           <div className="process-grid">{steps.map(([number, title, text]) => <div className="process-card reveal" key={number}><span>{number}</span><h3>{title}</h3><p>{text}</p></div>)}</div>
         </section>
 
-        <section id="waterDamageFinalCta" className="final-cta"><div><h2>Need Damage Remediation?</h2><p>Tell us what happened and we will help define the next clean step for your walls or ceilings.</p><div className="cta-buttons"><a id="waterDamageFinalSupportButton" href="/contact">Request Support</a><a id="waterDamageFinalServicesButton" href="/services">Explore Services</a></div></div></section>
+        <section id="waterDamageFinalCta" className="final-cta"><div><h2>Need Damage Remediation?</h2><p>Tell us what happened and we will help define the next clean step for your walls or ceilings.</p><div className="cta-buttons"><a id="waterDamageFinalSupportButton" href="/schadensservice?damage=Water%20damage#report-damage">Request Support</a><a id="waterDamageFinalServicesButton" href="/services">Explore Services</a></div></div></section>
       </main>
     </ServicePageShell>
   );
