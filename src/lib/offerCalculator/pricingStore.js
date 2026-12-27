@@ -28,15 +28,6 @@ async function readFromFile() {
 }
 
 /**
- * Writes settings to the JSON fallback file.
- */
-async function writeToFile(settings) {
-  const dir = path.dirname(DATA_FILE_PATH);
-  await fs.mkdir(dir, { recursive: true });
-  await fs.writeFile(DATA_FILE_PATH, JSON.stringify(settings, null, 2), "utf-8");
-}
-
-/**
  * Loads dynamic pricing settings.
  * First tries to load from PostgreSQL pricing_settings table.
  * Local development can fall back to JSON; production fails closed when PostgreSQL is unavailable.
@@ -75,74 +66,61 @@ export async function loadPricingSettings() {
   return merged;
 }
 
-/**
- * Saves pricing updates.
- * Persists atomically to PostgreSQL in production and mirrors to JSON only in development.
- * @param {Array<{ key: string, value: number|string }>} updates
- */
-export async function savePricingSettings(updates) {
-  if (!Array.isArray(updates) || updates.length === 0) {
-    return loadPricingSettings();
-  }
-
-  const normalizedUpdates = normalizePricingUpdates(updates, DEFAULT_PRICING_SETTINGS);
-
-  // Load current settings
-  const current = await loadPricingSettings();
-  const updated = { ...current };
-
-  for (const item of normalizedUpdates) {
-    updated[item.key] = item.value;
-  }
-
-  try {
-    await sql.begin(async (transaction) => {
-      for (const item of normalizedUpdates) {
-        await transaction`
-          insert into pricing_settings (key, value, updated_at)
-          values (${item.key}, ${String(item.value)}, now())
-          on conflict (key) do update set
-            value = ${String(item.value)},
-            updated_at = now()
-        `;
-      }
-    });
-  } catch (error) {
-    if (process.env.NODE_ENV === "production") throw error;
-  }
-
-  if (process.env.NODE_ENV !== "production") await writeToFile(updated);
-  memoryCache = updated;
-  cacheTimestamp = Date.now();
-
-  return updated;
+export async function loadMeasuredPricing() {
+  const [snapshot] = await sql`
+    select
+      coalesce((select jsonb_object_agg(key, value) from pricing_settings), '{}'::jsonb) as rates,
+      coalesce((select max(id)::text from pricing_change_history), '0') as revision
+  `;
+  return {
+    settings: { ...DEFAULT_PRICING_SETTINGS, ...Object.fromEntries(Object.entries(snapshot.rates).map(([key, value]) => [key, Number(value)])) },
+    revision: snapshot.revision
+  };
 }
 
-/**
- * Resets all pricing settings back to the recommended Swiss painter average defaults.
- */
-export async function resetToAverageDefaults() {
-  const defaults = { ...DEFAULT_PRICING_SETTINGS };
+export async function canManagePricing(email) {
+  const [admin] = await sql`select can_manage_pricing as allowed from admins where email = ${email}`;
+  return admin?.allowed === true || Boolean(admin && email === process.env.ADMIN_EMAIL?.trim().toLowerCase());
+}
 
-  try {
-    await sql.begin(async (transaction) => {
-      for (const [key, value] of Object.entries(defaults)) {
-        await transaction`
+export async function getPricingHistory() {
+  return sql`select id::text, administrator, action, changes, changed_at as "changedAt"
+    from pricing_change_history order by id desc limit 30`;
+}
+
+export async function savePricingSettings(updates, administrator, action = "update") {
+  const normalized = normalizePricingUpdates(updates, DEFAULT_PRICING_SETTINGS);
+  if (!administrator) throw new TypeError("Administrator is required.");
+  if (!normalized.length) return loadPricingSettings();
+  await sql.begin(async (transaction) => {
+    await transaction`select pg_advisory_xact_lock(hashtext('amigos_pricing_settings'))`;
+    const keys = normalized.map(({ key }) => key);
+    const rows = await transaction`select key, value from pricing_settings where key in ${transaction(keys)}`;
+    const current = new Map(rows.map(({ key, value }) => [key, Number(value)]));
+    const changes = [];
+    for (const { key, value } of normalized) {
+      const before = current.get(key) ?? DEFAULT_PRICING_SETTINGS[key];
+      if (before === value) continue;
+      await transaction`
         insert into pricing_settings (key, value, updated_at)
         values (${key}, ${String(value)}, now())
-        on conflict (key) do update set
-          value = ${String(value)},
-          updated_at = now()
+        on conflict (key) do update set value = excluded.value, updated_at = now()
       `;
-      }
-    });
-  } catch (error) {
-    if (process.env.NODE_ENV === "production") throw error;
-  }
+      changes.push({ key, before, after: value });
+      current.set(key, value);
+    }
+    if (changes.length) {
+      await transaction`
+        insert into pricing_change_history (administrator, action, changes)
+        values (${administrator}, ${action}, ${transaction.json(changes)})
+      `;
+    }
+  });
+  memoryCache = null;
+  return loadPricingSettings();
+}
 
-  if (process.env.NODE_ENV !== "production") await writeToFile(defaults);
-  memoryCache = defaults;
-  cacheTimestamp = Date.now();
-
-  return defaults;
+export async function resetToAverageDefaults(administrator) {
+  return savePricingSettings(Object.entries(DEFAULT_PRICING_SETTINGS).map(([key, value]) => ({ key, value })),
+    administrator, "reset_defaults");
 }

@@ -4,8 +4,7 @@ import { getVerifiedSession } from "@/lib/offerCalculator/store";
 import { sql } from "@/lib/db";
 
 function formatChf(cents) {
-  const chf = Math.round(cents / 100);
-  return "CHF " + chf.toLocaleString("de-CH") + ".–";
+  return "CHF " + (cents / 100).toLocaleString("de-CH", { minimumFractionDigits: 2 });
 }
 
 export async function GET(request) {
@@ -20,6 +19,10 @@ export async function GET(request) {
     const session = await getVerifiedSession(sessionId);
     if (!session) {
       return NextResponse.json({ error: "Session not verified or not found" }, { status: 404 });
+    }
+
+    if (session.measuredQuote && session.measuredQuote.status !== "ESTIMATE") {
+      return NextResponse.json({ error: "This quote still needs individual assessment or agreed travel kilometres." }, { status: 409 });
     }
 
     // Also fetch customer info if available
@@ -118,7 +121,7 @@ export async function GET(request) {
       ["Leistungen:", (session.services || []).map(s => s.replaceAll("_", " ")).join(", ") || "Malerarbeiten deckend"],
       ["Abdeck- & Schutzarbeiten:", "Inbegriffen (Böden, Möbel, Leisten geschützt)"],
       ["Material & Werkzeuge:", "Inbegriffen (Schweizer Qualitätsfarben & Lacke)"],
-      ["Anfahrts- & Transportkosten:", "Inbegriffen (Region Olten / Mittelland)"]
+      ["Anfahrts- & Transportkosten:", session.measuredQuote ? formatChf(session.measuredQuote.lines.find(line => line.id === "travel").netCents) + " netto" : "Inbegriffen (Region Olten / Mittelland)"]
     ];
 
     doc.setFontSize(9);

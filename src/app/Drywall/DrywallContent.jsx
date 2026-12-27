@@ -22,7 +22,7 @@ export default function DrywallContent() {
                     designed around your vision.
                 </p>
                 <div className="hero-actions">
-                    <a id="drywallHeroOfferButton" href="/contact" className="primary-btn">Request An Offer</a>
+                    <a id="drywallHeroOfferButton" href="/online-booking?package=drywall&intent=enquiry#onlineBookingForm" className="primary-btn">Request An Offer</a>
                     <a id="drywallHeroWorkButton" href="#drywall-process" className="secondary-btn">View Our Work</a>
                 </div>
             </div>
@@ -551,11 +551,11 @@ export default function DrywallContent() {
                 </p>
 
                 <div className="cta-buttons">
-                    <a id="drywallFinalOfferButton" href="/contact" className="primary-btn">
+                    <a id="drywallFinalOfferButton" href="/online-booking?package=drywall&intent=enquiry#onlineBookingForm" className="primary-btn">
                         Request A Free Offer
                     </a>
 
-                    <a id="drywallFinalWorkButton" href="/contact" className="secondary-btn">
+                    <a id="drywallFinalWorkButton" href="/online-booking?package=drywall&intent=enquiry#onlineBookingForm" className="secondary-btn">
                         Discuss Project
                     </a>
                 </div>

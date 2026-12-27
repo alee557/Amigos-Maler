@@ -1,7 +1,17 @@
+export const damageCategories = {
+  "Mould": "Schimmel-Service",
+  "Water damage": "Wasserschaden-Service",
+  "Moisture": "Feuchtigkeit",
+  "Hail or storm": "Hagel oder Sturm",
+  "Other": "Sonstiger Schaden"
+};
+
 export const requestFields = {
   "Damage report": [
-    { name: "damage", label: "Damage type", options: ["Water damage", "Mould", "Moisture", "Hail or storm", "Other"] },
+    { name: "damage", label: "Damage type", options: Object.keys(damageCategories) },
     { name: "incidentDate", label: "Date of incident", type:"date", optional:true },
+    { name: "preferredInspectionDate", label: "Preferred inspection date (optional)", type: "date", optional: true },
+    { name: "preferredInspectionTime", label: "Preferred inspection time (optional)", type: "time", optional: true },
     { name: "insurance", label: "Insurer or claim reference (optional)", optional:true },
     { name: "urgency", label: "Urgency", options: ["Active damage", "Inspection requested", "Planning repairs"] },
     { name: "address", label: "Property address" },

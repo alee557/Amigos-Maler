@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "./LanguageProvider";
 import { requestFields } from "@/lib/requestFields";
 import styles from "./ClientRequestForm.module.css";
@@ -8,6 +8,21 @@ import styles from "./ClientRequestForm.module.css";
 export default function ClientRequestForm({ kind, id, heading, detail = "", makeAttachment }) {
   const { t, locale } = useLanguage();
   const isPartnerApplication = kind === "Partner application";
+  const formRef = useRef(null);
+  useEffect(() => {
+    if (kind !== "Damage report") return;
+    function selectDamage(value) {
+      const select = formRef.current?.elements.namedItem("damage");
+      if (select && [...select.options].some(option => option.value === value)) select.value = value;
+    }
+    function handleLink(event) {
+      const link = event.target.closest?.('a[href="#report-damage"][data-damage]');
+      if (link && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) selectDamage(link.dataset.damage);
+    }
+    selectDamage(new URLSearchParams(window.location.search).get("damage"));
+    document.addEventListener("click", handleLink);
+    return () => document.removeEventListener("click", handleLink);
+  }, [kind]);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [reference, setReference] = useState("");
@@ -51,11 +66,11 @@ export default function ClientRequestForm({ kind, id, heading, detail = "", make
       </div>
       <a className={styles.partnerLogin} href="/customer/partner"><span>{t("Already a partner?")}</span>{t("Partner login")} <b aria-hidden="true">→</b></a>
     </div> : <h2>{t(heading)}</h2>}
-    <form onSubmit={submit} className={`${styles.form}${isPartnerApplication ? ` ${styles.partnerForm}` : ""}`}>
+    <form ref={formRef} onSubmit={submit} className={`${styles.form}${isPartnerApplication ? ` ${styles.partnerForm}` : ""}`}>
       {(requestFields[kind] || []).map(({name,label,options,optional,type}) => type === "checkbox"
         ? <label className={styles.checkboxLabel} key={name}><input name={name} type="checkbox" required={!optional}/><span>{t(label)}</span></label>
         : <label key={name}>{t(label)}
-          {options ? <select name={name} defaultValue="" required><option value="" disabled>{t("Please select")}</option>{options.map(value => <option key={value} value={value}>{t(value)}</option>)}</select>
+          {options ? <select name={name} defaultValue="" required><option value="" disabled>{t("Please select")}</option>{options.map(value => <option key={value} value={value}>{kind === "Damage report" && value === "Mould" && locale === "de" ? "Schimmelbefall" : t(value)}</option>)}</select>
             : <input name={name} type={type || "text"} required={!optional} maxLength={150}/>}
         </label>)}
       {isPartnerApplication && <a className={styles.privacyLink} href="/datenschutz" target="_blank" rel="noopener noreferrer">{t("View privacy policy")} <span aria-hidden="true">↗</span></a>}

@@ -3,6 +3,7 @@ import AssetPageShell from "@/components/AssetPageShell";
 import HomeBeforeOffer from "@/components/home/HomeBeforeOffer";
 import HomeBeforeProjects from "@/components/home/HomeBeforeProjects";
 import HomeProjectsAndAfter from "@/components/home/HomeProjectsAndAfter";
+import { quickQuoteAvailable } from "@/lib/offerCalculator/quickQuoteAvailability";
 import OfferCalculatorHomeCta from "@/components/offer-calculator/OfferCalculatorHomeCta";
 
 // Keep the homepage legacy stylesheet in sync with the responsive hero controls.
@@ -398,7 +399,7 @@ export default function Page() {
       shell
     >
       <HomeBeforeOffer />
-      <OfferCalculatorHomeCta enabled={process.env.QUICK_QUOTE_APPROVED === "true"} />
+      <OfferCalculatorHomeCta enabled={quickQuoteAvailable()} />
       <HomeBeforeProjects />
       <HomeProjectsAndAfter />
       <style dangerouslySetInnerHTML={{ __html: forcedHomeHeroButtonCss }} data-home-hero-button-force />

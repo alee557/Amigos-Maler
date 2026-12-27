@@ -59,7 +59,7 @@ const planCopy = {
 
 const money = (cents, locale) => new Intl.NumberFormat(locale === "de" ? "de-CH" : locale === "es" ? "es-CH" : "en-CH", { style: "currency", currency: "CHF", minimumFractionDigits: cents % 100 === 0 ? 0 : 2 }).format(cents / 100);
 
-export default function OrderConfigurator({ initialPlan, customerEmail = "" }) {
+export default function OrderConfigurator({ initialPlan, appointmentRequested = false, customerEmail = "" }) {
   const { locale } = useLanguage();
   const c = copy[locale] || copy.en;
   const localizedPlans = planCopy[locale] || planCopy.en;
@@ -92,9 +92,9 @@ export default function OrderConfigurator({ initialPlan, customerEmail = "" }) {
     try {
       const response = await fetch("/api/subscription-orders", { method: "POST", body: data });
       const result = await response.json();
-      if (!response.ok) throw new Error(c.submitError);
+      if (!response.ok) throw new Error(result.error || c.submitError);
       setOrder(result.order);
-    } catch { setError(c.submitError); }
+    } catch (failure) { setError(failure.message); }
     finally { setSending(false); }
   }
 
@@ -135,6 +135,10 @@ export default function OrderConfigurator({ initialPlan, customerEmail = "" }) {
         <section className={styles.step}>
           <div className={styles.stepTitle}><span>03</span><div><h2>{c.detailsTitle}</h2><p>{c.detailsText}</p></div></div>
           <div className={styles.fields}><label><span>{c.name}</span><input name="name" placeholder={c.namePlaceholder} required /></label><label><span>{c.email}</span><input type="email" name="email" defaultValue={customerEmail} readOnly={Boolean(customerEmail)} placeholder="you@example.com" required /></label><label><span>{c.phone}</span><input type="tel" name="phone" placeholder={c.phonePlaceholder} /></label><label><span>{c.address}</span><input name="propertyAddress" placeholder={c.addressPlaceholder} required /></label><label className={styles.full}><span>{c.notes}</span><textarea name="notes" rows="3" placeholder={c.notesPlaceholder} /></label></div>
+          {appointmentRequested && <div className={styles.fields}>
+            <label><span>{locale === "de" ? "Wunschtermin" : locale === "es" ? "Fecha preferida" : "Preferred date"}</span><input name="preferredDate" type="date" required /></label>
+            <label><span>{locale === "de" ? "Wunschzeit" : locale === "es" ? "Hora preferida" : "Preferred time"}</span><input name="preferredTime" type="time" required /></label>
+          </div>}
           <label className={styles.terms}><input type="checkbox" name="terms" value="accepted" required /><span>{c.termsBefore} <Link href="/agb" target="_blank">{c.termsLink}</Link> {c.termsAfter}</span></label>
           {error && <p className={styles.error} role="alert">{error}</p>}
         </section>

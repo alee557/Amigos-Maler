@@ -1,6 +1,6 @@
 import AdminShell from "@/components/admin/AdminShell";
 import { getCurrentAdmin } from "@/lib/currentAdmin";
-import { loadPricingSettings } from "@/lib/offerCalculator/pricingStore";
+import { canManagePricing, getPricingHistory, loadPricingSettings } from "@/lib/offerCalculator/pricingStore";
 import PricingEditor from "./PricingEditor";
 
 export const metadata = {
@@ -15,11 +15,13 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminPricingPage() {
   const admin = await getCurrentAdmin();
-  const settings = await loadPricingSettings();
+  const [settings, history, canEdit] = await Promise.all([
+    loadPricingSettings(), getPricingHistory(), canManagePricing(admin.email)
+  ]);
 
   return (
-    <AdminShell activePath="/admin/pricing" admin={admin} eyebrow="Offer Calculators" title="Calculator Pricing Manager">
-      <PricingEditor initialSettings={settings} />
+    <AdminShell activePath="/admin/pricing" admin={admin} eyebrow="Angebotsrechner" title="Kalkulator-Preisverwaltung">
+      <PricingEditor initialSettings={settings} initialHistory={history} canEdit={canEdit} />
     </AdminShell>
   );
 }

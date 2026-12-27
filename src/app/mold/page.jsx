@@ -9,10 +9,10 @@ export const metadata = {
 };
 
 const cards = [
-  ["/assets/Plastering/plaster-repair.webp", "Moisture measurement and surface diagnostics", "Diagnostics & Moisture Check", "We check moisture and thermal bridges to find the cause.", "/contact", "Book Inspection →"],
-  ["/assets/Plastering/Surface-Finishes.webp", "Safe certified mold remediation", "Certified Remediation", "Certified removal keeps your rooms safe and spore-free.", "/contact", "Learn More →"],
-  ["/assets/services/pexels-kseniachernaya-5691592.webp", "Anti-mold mineral paint finish", "Mineral Anti-Mold Paint", "Breathable mineral coatings help prevent mold from returning.", "/#quote", "Calculate Project →"],
-  ["/assets/services/pexels-kseniachernaya-5691513.webp", "Final sealing and protective coating", "Sealing & Finishing", "A durable seal protects surfaces from future moisture.", "/contact", "Get a Quote →"]
+  ["/assets/Plastering/plaster-repair.webp", "Moisture measurement and surface diagnostics", "Diagnostics & Moisture Check", "We check moisture and thermal bridges to find the cause.", "/schadensservice?damage=Mould#report-damage", "Book Inspection →"],
+  ["/assets/Plastering/Surface-Finishes.webp", "Safe certified mold remediation", "Certified Remediation", "Certified removal keeps your rooms safe and spore-free.", "/schadensservice?damage=Mould#report-damage", "Learn More →"],
+  ["/assets/services/pexels-kseniachernaya-5691592.webp", "Anti-mold mineral paint finish", "Mineral Anti-Mold Paint", "Breathable mineral coatings help prevent mold from returning.", "/schadensservice?damage=Mould#report-damage", "Request an Assessment →"],
+  ["/assets/services/pexels-kseniachernaya-5691513.webp", "Final sealing and protective coating", "Sealing & Finishing", "A durable seal protects surfaces from future moisture.", "/schadensservice?damage=Mould#report-damage", "Get a Quote →"]
 ];
 
 const steps = [
@@ -142,7 +142,7 @@ export default function Page() {
               <span className="eyebrow">MOLD REMEDIATION · AIR HYGIENE · SUSTAINABLE PROTECTION</span>
               <h1 id="moldHeroHeading">Professional Mold Remediation With Long-Term Protection.</h1>
               <p id="moldHeroDescription">Mold affects both your property&apos;s value and your health. Amigos Maler provides thorough diagnostics, certified removal of fungal growth, and breathable, mineral coatings that permanently prevent recurrence.</p>
-              <div className="hero-buttons"><a id="moldCalculateButton" href="/#quote" className="primary-btn">Calculate Estimated Quote</a><a id="moldInspectionButton" href="/contact" className="secondary-btn">Book On-Site Inspection</a></div>
+              <div className="hero-buttons"><a id="moldCalculateButton" href="/schadensservice?damage=Mould#report-damage" className="primary-btn">Report mould damage</a><a id="moldInspectionButton" href="/schadensservice?damage=Mould#report-damage" className="secondary-btn">Book On-Site Inspection</a></div>
             </div>
             <div className="hero-image parallax"><img src="/assets/services/molding-service.webp" alt="Certified mold remediation and clean wall restoration" /></div>
           </div>
@@ -167,7 +167,7 @@ export default function Page() {
           <div className="process-grid">{steps.map(([number, title, text]) => <div className="process-card reveal" key={number}><span>{number}</span><h3>{title}</h3><p>{text}</p></div>)}</div>
         </section>
 
-        <section id="moldFinalCta" className="final-cta"><div><h2>Suspect Mold in Your Property?</h2><p>Act early to prevent structural damage and maintain healthy indoor air. We provide rapid inspection across the Olten region.</p><div className="cta-buttons"><a id="moldFinalCalculateButton" href="/#quote">Calculate Online Quote</a><a id="moldFinalInspectionButton" href="/contact">Book Immediate Inspection</a></div></div></section>
+        <section id="moldFinalCta" className="final-cta"><div><h2>Suspect Mold in Your Property?</h2><p>Act early to prevent structural damage and maintain healthy indoor air. We provide rapid inspection across the Olten region.</p><div className="cta-buttons"><a id="moldFinalCalculateButton" href="/schadensservice?damage=Mould#report-damage">Report mould damage</a><a id="moldFinalInspectionButton" href="/schadensservice?damage=Mould#report-damage">Book Immediate Inspection</a></div></div></section>
       </main>
     </ServicePageShell>
   );

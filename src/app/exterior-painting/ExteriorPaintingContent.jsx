@@ -39,7 +39,7 @@ export default function ExteriorPaintingContent() {
 
                 <div className="svc-hero-buttons">
 
-                    <a href="/contact" className="svc-btn-primary">
+                    <a href="/online-booking?package=exterior-painting&intent=enquiry#onlineBookingForm" className="svc-btn-primary">
                         Request an Offer
                     </a>
 
@@ -827,12 +827,12 @@ export default function ExteriorPaintingContent() {
 
                 <div className="cta-buttons">
 
-                    <a href="/contact" className="svc-btn-primary">
+                    <a href="/online-booking?package=exterior-painting&intent=enquiry#onlineBookingForm" className="svc-btn-primary">
                         Request A Free Offer
                     </a>
 
 
-                    <a href="/contact" className="svc-btn-secondary">
+                    <a href="/online-booking?package=exterior-painting&intent=enquiry#onlineBookingForm" className="svc-btn-secondary">
                         Discuss Your Project
                     </a>
 

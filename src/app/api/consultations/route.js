@@ -9,7 +9,7 @@ import { validExpressSlot } from "@/lib/expressBookingSlots";
 import { amountIncludingVat } from "@/lib/subscriptionCatalog";
 
 import { validWorkDate, validConsultationPreference } from "@/lib/workDates";
-import { requestDetails } from "@/lib/requestFields";
+import { damageCategories, requestDetails } from "@/lib/requestFields";
 import { enforceRateLimit, rateLimitResponse, requestClientKey } from "@/lib/rateLimit";
 
 export const runtime = "nodejs";
@@ -23,6 +23,8 @@ export async function POST(request) {
   const source = typeof formData.get("source") === "string" ? formData.get("source").slice(0, 150) : null;
   const bookingPackageId = cleanText(formData.get("bookingPackage"));
   const bookingPackage = getOnlineBookingPackage(bookingPackageId);
+  const isExpress = bookingPackage?.id === "express-service";
+  const isEnquiry = Boolean(bookingPackage && !isExpress && formData.get("bookingIntent") === "enquiry");
   if (bookingPackageId && !bookingPackage) {
     return NextResponse.json({ error: "Select a valid service package." }, { status: 400 });
   }
@@ -52,11 +54,11 @@ export async function POST(request) {
   const consultationTime = formData.get("consultationTime") || "";
   const propertyLocation = cleanText(formData.get("propertyLocation"));
   const bookingNotes = cleanText(formData.get("bookingNotes"));
-  if (bookingPackage && (!consultationDay || !consultationTime || !propertyLocation || propertyLocation.length > 150)) {
+  if (bookingPackage && ((!isEnquiry && (!consultationDay || !consultationTime)) || !propertyLocation || propertyLocation.length > 150)) {
     return NextResponse.json({ error: "Complete the package, appointment, and property location fields." }, { status: 400 });
   }
-  if (bookingPackage && (execution || !validExpressSlot(consultationDay, consultationTime) || formData.get("privacyConsent") !== "yes" || !bookingNotes)) {
-    return NextResponse.json({ error: "Choose an available Express time, describe the work and accept the privacy notice." }, { status: 400 });
+  if (bookingPackage && (execution || (isExpress && !validExpressSlot(consultationDay, consultationTime)) || formData.get("privacyConsent") !== "yes" || !bookingNotes)) {
+    return NextResponse.json({ error: "Choose a valid appointment time, describe the work and accept the privacy notice." }, { status: 400 });
   }
   if (!validConsultationPreference(consultationDay, consultationTime)) return NextResponse.json({error:"Invalid consultation date or time."}, {status:400});
   if (!execution && consultationDay) validation.values.message += `\nConsultation preference (Europe/Zurich): ${consultationDay} ${consultationTime}. Pending team confirmation.`;
@@ -66,6 +68,14 @@ export async function POST(request) {
   if (workEnd && (!workDay || !validWorkDate(workEnd) || workEnd < workDay || (Date.parse(workEnd)-Date.parse(workDay))/86400000 > 365)) return new Response(null,{status:400});
   if (workDay && !validWorkDate(workDay)) return new Response(null,{status:400});
   if (execution) validation.values.message += "\nExecution start preference: " + (workDay || "Arrange with team") + (workEnd && workEnd !== workDay ? " – " + workEnd : "");
+  const damageType = validation.values.projectType === "Damage report" ? formData.get("damage") : null;
+  const damageService = damageType ? damageCategories[damageType] : null;
+  const preferredInspectionDate = damageType ? formData.get("preferredInspectionDate") : null;
+  const preferredInspectionTime = damageType ? formData.get("preferredInspectionTime") : null;
+  if ((preferredInspectionDate && !validWorkDate(preferredInspectionDate))
+      || (preferredInspectionTime && !validConsultationPreference(preferredInspectionDate, preferredInspectionTime))) {
+    return NextResponse.json({ error: "Enter a valid preferred inspection date." }, { status: 400 });
+  }
   let attachment;
   if (validation.values.projectType === "Property listing") {
     const type = formData.get("propertyType");
@@ -84,7 +94,7 @@ export async function POST(request) {
   if (details.length) validation.values.message = [...details, validation.values.message].join("\n");
   if (bookingPackage || ["Property listing", "Damage report", "Partner application", "Visualizer enquiry"].includes(validation.values.projectType)) {
     const file = formData.get("upload");
-    if (bookingPackage && (!file?.size || !["image/jpeg", "image/png"].includes(file.type))) {
+    if (isExpress && (!file?.size || !["image/jpeg", "image/png"].includes(file.type))) {
       return NextResponse.json({ error: "Upload a JPG or PNG photo of the work area." }, { status: 400 });
     }
     if (file?.size) {
@@ -110,12 +120,14 @@ export async function POST(request) {
       workDay,
       execution,
       workEnd,
-      consultationDay,
-      consultationTime,
+      consultationDay: consultationDay || preferredInspectionDate || "",
+      consultationTime: consultationTime || preferredInspectionTime || "",
       appointmentTitle: bookingPackage ? `Online booking: ${bookingPackage.name}` : undefined,
-      crmService: bookingPackage?.name,
+      enquiryOnly: isEnquiry,
+      crmService: damageService || bookingPackage?.name,
       metadata: { publicRequest: true, locale: ["de","en","es"].includes(formData.get("locale")) ? formData.get("locale") : "de",
         source,
+        ...(damageService ? { serviceCategory: "Damage & Service", damageType, damageService, preferredInspectionDate: preferredInspectionDate || null, preferredInspectionTime: preferredInspectionTime || null } : {}),
         ...(bookingPackage ? {
           bookingPackage: bookingPackage.id,
           bookingPackageName: bookingPackage.name,
@@ -124,9 +136,7 @@ export async function POST(request) {
           preferredTime: consultationTime,
           timezone: "Europe/Zurich",
           bookingNotes,
-          durationMinutes: 240,
-          priceNetCents: 45000,
-          priceGrossCents: amountIncludingVat(45000),
+          ...(isExpress ? { durationMinutes: 240, priceNetCents: 45000, priceGrossCents: amountIncludingVat(45000) } : {}),
           privacyAcceptedAt: new Date().toISOString()
         } : {}) },
       phone

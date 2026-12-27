@@ -20,7 +20,7 @@ export default async function OrderPage({ searchParams }) {
 
   return (
     <SharedPageShell>
-      <OrderConfigurator initialPlan={initialPlan} customerEmail={customerEmail} />
+      <OrderConfigurator initialPlan={initialPlan} appointmentRequested={params?.appointment === "1"} customerEmail={customerEmail} />
     </SharedPageShell>
   );
 }

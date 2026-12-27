@@ -1,6 +1,8 @@
 import { sql } from "@/lib/db";
+import { MEASURED_DEFAULTS } from "./measuredQuote.js";
 
 export const DEFAULT_PRICING_SETTINGS = {
+  ...MEASURED_DEFAULTS,
   "1_5_room_apartment_base_price": 1500,
   "2_5_room_apartment_base_price": 2500,
   "3_5_room_apartment_base_price": 3500,

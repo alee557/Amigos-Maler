@@ -1,3 +1,4 @@
+import { validConsultationPreference } from "@/lib/workDates";
 import { NextResponse } from "next/server";
 import { createSubscriptionOrder } from "@/lib/orderStore";
 import { sendProjectEnquiryEmail, sendServiceEmail } from "@/lib/offerCalculator/email";
@@ -24,10 +25,14 @@ export async function POST(request) {
     propertyAddress: text(formData,"propertyAddress",200),
     notes: text(formData,"notes",1000),
     locale: text(formData,"locale",5),
+    preferredDate: text(formData,"preferredDate",10),
+    preferredTime: text(formData,"preferredTime",5),
   };
   if (!values.name || !/^\S+@\S+\.\S+$/.test(values.email) || !values.propertyAddress || formData.get("terms") !== "accepted") {
     return NextResponse.json({error:"Complete your contact, property and terms details."},{status:400});
   }
+
+  if (!validConsultationPreference(values.preferredDate, values.preferredTime)) return NextResponse.json({ error: "Select a valid preferred appointment." }, { status: 400 });
 
   const limit = await enforceRateLimit({ scope: "subscription-order", key: requestClientKey(request, values.email), limit: 5, windowSeconds: 60 * 60 });
   if (!limit.allowed) return rateLimitResponse(NextResponse, limit);

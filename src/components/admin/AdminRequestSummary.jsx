@@ -1,3 +1,6 @@
+import { QuickQuoteBreakdown } from "@/components/offer-calculator/QuickCalculatorSteps";
+import AgreedTravelEditor from "./AgreedTravelEditor";
+import { normalizeQuoteTravel } from "@/lib/offerCalculator/measuredQuote";
 import styles from "./Admin.module.css";
 
 function lineValue(message, label) {
@@ -44,7 +47,25 @@ export function bookingRequestDetails(request) {
   };
 }
 
-export default function AdminRequestSummary({ request, compact = false }) {
+export default function AdminRequestSummary({ request, compact = false, canEditTravel = false }) {
+  const measured = normalizeQuoteTravel(request?.metadata?.measuredQuote);
+  if (measured) {
+    return (
+      <>
+        {canEditTravel && <AgreedTravelEditor projectId={request.id} quote={measured} />}
+        <details className={styles.bookingSummary}>
+          <summary className={styles.bookingSummaryHeading}>Quick-Angebot · Tarifversion {measured.revision}</summary>
+          <div className={styles.bookingSummaryBody}>
+            <p>{measured.input.floorAreaM2} m² · {measured.input.ceilingHeight} m Raumhöhe</p>
+            {request.metadata.customerInfo?.preferredDate && <p>Wunschtermin {request.metadata.customerInfo.preferredDate}</p>}
+            <QuickQuoteBreakdown quote={measured} german />
+            {request.calculatorPhotos?.map(photo => <p key={photo.id}><a href={`/api/admin/calculator-photos/${photo.id}`} download>{photo.name}</a></p>)}
+          </div>
+        </details>
+      </>
+    );
+  }
+
   const booking = bookingRequestDetails(request);
 
   if (!booking) {

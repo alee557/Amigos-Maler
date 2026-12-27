@@ -140,6 +140,47 @@ export async function addVisitorMessage(visitorToken, body, channel = "MAIN") {
   };
 }
 
+export async function getAssistantContext(conversationId) {
+  const messages = await sql`
+    select sender_type as "senderType", body
+    from chat_messages
+    where conversation_id = ${conversationId}
+      and (sender_type = 'VISITOR' or (sender_type = 'SYSTEM' and sender_name = 'Amigos AI'))
+      and not exists (
+        select 1 from chat_messages
+        where conversation_id = ${conversationId} and sender_type = 'ADMIN'
+      )
+    order by created_at desc, id desc
+    limit 8
+  `;
+  return messages.reverse();
+}
+
+export async function saveAssistantReply(conversationId, visitorMessageId, body) {
+  await sql.begin(async (transaction) => {
+    await transaction`
+      select id from chat_conversations where id = ${conversationId} for update
+    `;
+    const [message] = await transaction`
+      insert into chat_messages (id, conversation_id, sender_type, sender_name, body)
+      select ${crypto.randomUUID()}, ${conversationId}, 'SYSTEM', 'Amigos AI', ${body.slice(0, MAX_MESSAGE_LENGTH)}
+      where (select id from chat_messages where conversation_id = ${conversationId}
+             order by created_at desc, id desc limit 1) = ${visitorMessageId}
+        and not exists (
+          select 1 from chat_messages
+          where conversation_id = ${conversationId} and sender_type = 'ADMIN'
+        )
+      returning id
+    `;
+    if (message) {
+      await transaction`
+        update chat_conversations set last_message_at = now(), updated_at = now()
+        where id = ${conversationId}
+      `;
+    }
+  });
+}
+
 export async function getAdminChatConversations(channel = "ALL") {
   const activeChannel = channel === "ALL" ? "ALL" : normalizeChannel(channel);
   const conversations = await sql`

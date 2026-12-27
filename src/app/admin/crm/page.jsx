@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { canManagePricing } from "@/lib/offerCalculator/pricingStore";
 import AdminShell from "@/components/admin/AdminShell";
 import AdminRequestSummary from "@/components/admin/AdminRequestSummary";
 import { getAdminCrmData } from "@/lib/adminStore";
@@ -33,6 +34,7 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminCrmPage() {
   const admin = await getCurrentAdmin();
+  const canEditTravel = await canManagePricing(admin.email);
   const { notes, projects, tasks } = await getAdminCrmData();
   const activeProjects = projects.filter((project) => !["COMPLETED", "LOST"].includes(project.stage));
   const stageMetrics = stages.map((stage) => ({
@@ -106,7 +108,7 @@ export default async function AdminCrmPage() {
                 <td className={styles.estimateCell}>{project.estimateRange}</td>
                 <td className={styles.priorityCell}>{project.priority}</td>
                 <td className={styles.photoCell}>{project.photoCount}</td>
-                <td className={styles.messageCell}><AdminRequestSummary request={project} compact />{project.message && !project.metadata?.bookingPackage && !project.message.startsWith("Online booking request") && <details className={styles.requestDetails}><summary>View full request</summary><p>{project.message}</p></details>}</td>
+                <td className={styles.messageCell}><AdminRequestSummary request={project} compact canEditTravel={canEditTravel} />{project.message && !project.metadata?.bookingPackage && !project.message.startsWith("Online booking request") && <details className={styles.requestDetails}><summary>View full request</summary><p>{project.message}</p></details>}</td>
                 <td className={styles.dateCell}>{project.created}</td>
               </tr>
             ))}

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { sendVerificationEmail } from "@/lib/offerCalculator/email";
+import { canSendVerificationCode, sendVerificationEmail } from "@/lib/offerCalculator/email";
 import { attachVerificationCode, createVerificationCode } from "@/lib/offerCalculator/store";
 import { validateEmailPayload } from "@/lib/offerCalculator/validation";
 import { enforceRateLimit, rateLimitResponse, requestClientKey } from "@/lib/rateLimit";
@@ -17,6 +17,10 @@ export async function POST(request) {
     return NextResponse.json({ errors: validation.errors }, { status: 400 });
   }
 
+  if (!canSendVerificationCode()) {
+    return NextResponse.json({ error: "Verification email is temporarily unavailable." }, { status: 503 });
+  }
+
   const limit = await enforceRateLimit({ scope: "calculator-code", key: requestClientKey(request, validation.values.email), limit: 10, windowSeconds: 60 * 60 });
   if (!limit.allowed) return rateLimitResponse(NextResponse, limit);
 
@@ -31,6 +35,8 @@ export async function POST(request) {
       phone: validation.values.phone,
       email: validation.values.email,
       address: typeof payload.address === "string" ? payload.address.trim().slice(0, 200) : "",
+      company: typeof payload.company === "string" ? payload.company.trim().slice(0, 160) : "",
+      preferredDate: typeof payload.preferredDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(payload.preferredDate) ? payload.preferredDate : null,
       ...(payload.consent === true ? { privacyAcceptedAt: new Date().toISOString() } : {})
     }
   });
@@ -44,12 +50,14 @@ export async function POST(request) {
     return NextResponse.json({ error: session.message }, { status: 429 });
   }
 
-  const delivery = await sendVerificationEmail({ email: validation.values.email, code });
-  const isDev = process.env.NODE_ENV !== "production";
-
-  return NextResponse.json({
-    ok: true,
-    delivered: delivery.delivered,
-    developmentCode: isDev ? delivery.developmentCode : undefined
-  });
+  try {
+    const delivery = await sendVerificationEmail({ email: validation.values.email, code });
+    if (!delivery.delivered && !delivery.developmentCode) {
+      return NextResponse.json({ error: "Verification email is temporarily unavailable." }, { status: 503 });
+    }
+    return NextResponse.json({ ok: true, ...delivery });
+  } catch (error) {
+    console.error("Calculator verification email failed:", error);
+    return NextResponse.json({ error: "Unable to send the verification email right now." }, { status: 502 });
+  }
 }

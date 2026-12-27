@@ -1,5 +1,4 @@
 import { calculateTravelCost, DEFAULT_PRICING_SETTINGS } from "./pricingSettings";
-import { amountIncludingVat } from "../subscriptionCatalog.js";
 
 /* Maps each component to the quantity field it measures. The prices themselves live in
    the admin-editable pricing settings, not here. */
@@ -19,45 +18,6 @@ const QUANTITY_KEYS = {
   pressure_cleaning: "cleaningArea",
   spray_painting: "sprayUnits",
   other: "otherUnits"
-};
-
-const QUICK_BASE_PRICE_KEYS = {
-  "1_5_apartment": "1_5_room_apartment_base_price",
-  "2_5_apartment": "2_5_room_apartment_base_price",
-  "3_5_apartment": "3_5_room_apartment_base_price",
-  "4_5_apartment": "4_5_room_apartment_base_price",
-  "5_5_apartment": "5_5_room_apartment_base_price",
-  "6_5_apartment": "6_5_room_apartment_base_price",
-  "6_5_plus_apartment": "6_5_room_apartment_base_price",
-  house: "house_base_price",
-  commercial: "commercial_base_price",
-  other: "other_base_price"
-};
-
-const SCOPE_MODIFIER_KEYS = {
-  walls: "walls_modifier",
-  ceilings: "ceilings_modifier",
-  walls_ceilings: "walls_and_ceilings_modifier",
-  individual_walls: "individual_walls_modifier",
-  individual_rooms: "individual_rooms_modifier",
-  floor: "floor_modifier",
-  other: "other_modifier"
-};
-
-const CONDITION_MODIFIER_KEYS = {
-  good: "good_condition_modifier",
-  minor_repairs: "minor_repairs_modifier",
-  renovation: "renovation_modifier"
-};
-
-const SPECIAL_WORK_MODIFIER_KEYS = {
-  mould: "special_work_mould_modifier",
-  nicotine: "special_work_nicotine_modifier",
-  water_damage: "special_work_water_damage_modifier",
-  cracks: "special_work_cracks_modifier",
-  wallpaper_removal: "special_work_wallpaper_removal_modifier",
-  substrate_preparation: "special_work_substrate_preparation_modifier",
-  other: "special_work_other_modifier"
 };
 
 function settingValue(settings, key) {
@@ -242,46 +202,5 @@ export function calculateOfferPrice(project, options = {}) {
     minCents: total,
     maxCents: total,
     travelCostChf
-  };
-}
-
-/**
- * Quick Quote pricing (spec §7A + §13).
- *
- * Measured quotes use net floor area. Older callers without measurements retain the
- * reference price by property type. Both flows apply configured adjustments and travel.
- */
-export function calculateQuickQuotePrice(input = {}, settings = DEFAULT_PRICING_SETTINGS) {
-  const baseKey = QUICK_BASE_PRICE_KEYS[input.propertyType] || QUICK_BASE_PRICE_KEYS["3_5_apartment"];
-  const scopeKey = SCOPE_MODIFIER_KEYS[input.workScope] || SCOPE_MODIFIER_KEYS.walls_ceilings;
-  const conditionKey = CONDITION_MODIFIER_KEYS[input.condition] || CONDITION_MODIFIER_KEYS.good;
-
-  const measuredArea = Number.isFinite(input.floorAreaM2) && input.floorAreaM2 > 0;
-  const configuredRate = Number(process.env.QUICK_QUOTE_NET_CHF_PER_M2);
-  const areaRate = Number.isFinite(configuredRate) && configuredRate > 0 ? configuredRate : 45;
-  const basePriceChf = measuredArea ? input.floorAreaM2 * areaRate : settingValue(settings, baseKey);
-  const scopeModifier = settingValue(settings, scopeKey);
-  const conditionModifier = settingValue(settings, conditionKey);
-  const specialWorkModifier = unique(input.specialWork).reduce((factor, item) => {
-    const key = SPECIAL_WORK_MODIFIER_KEYS[item];
-    return key ? factor * (settingValue(settings, key) || 1) : factor;
-  }, 1);
-  const travelCostChf = input.postalCode
-    ? calculateTravelCost(input.postalCode, settings)
-    : 0;
-
-  const totalChf = Math.max(0, basePriceChf * scopeModifier * conditionModifier * specialWorkModifier + travelCostChf);
-  const cents = measuredArea ? amountIncludingVat(Math.round(totalChf * 100)) : Math.round(totalChf) * 100;
-
-  return {
-    currency: "CHF",
-    // Presented as a single figure per §12, not a range.
-    minCents: cents,
-    maxCents: cents,
-    travelCostChf,
-    basePriceChf,
-    scopeModifier,
-    conditionModifier,
-    specialWorkModifier
   };
 }

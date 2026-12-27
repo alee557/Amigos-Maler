@@ -1,5 +1,17 @@
+function verificationEmailConfigured() {
+  return Boolean(process.env.RESEND_API_KEY?.trim() && process.env.OFFER_EMAIL_FROM?.trim());
+}
+
+export function developmentVerificationCodesEnabled() {
+  return process.env.NODE_ENV === "development" && process.env.ALLOW_DEV_VERIFICATION_CODES === "true";
+}
+
+export function canSendVerificationCode() {
+  return verificationEmailConfigured() || developmentVerificationCodesEnabled();
+}
+
 export async function sendVerificationEmail({ email, code }) {
-  if (process.env.RESEND_API_KEY && process.env.OFFER_EMAIL_FROM) {
+  if (verificationEmailConfigured()) {
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
@@ -21,18 +33,14 @@ export async function sendVerificationEmail({ email, code }) {
     return { delivered: true };
   }
 
-  if (process.env.NODE_ENV !== "production") {
-    console.log(`[AMIGOS offer calculator] Verification code for ${email}: ${code}`);
-  }
-
   return {
     delivered: false,
-    developmentCode: process.env.NODE_ENV === "production" ? undefined : code
+    developmentCode: developmentVerificationCodesEnabled() ? code : undefined
   };
 }
 
 export async function sendCustomerRegistrationEmail({ email, code }) {
-  if (process.env.RESEND_API_KEY && process.env.OFFER_EMAIL_FROM) {
+  if (verificationEmailConfigured()) {
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
@@ -51,12 +59,10 @@ export async function sendCustomerRegistrationEmail({ email, code }) {
     return { delivered: true };
   }
 
-  if (process.env.NODE_ENV !== "production") {
-    console.log(`[AMIGOS customer registration] Verification code for ${email}: ${code}`);
-    return { delivered: false, developmentCode: code };
-  }
-
-  return { delivered: false };
+  return {
+    delivered: false,
+    developmentCode: developmentVerificationCodesEnabled() ? code : undefined
+  };
 }
 
 export async function sendProjectEnquiryEmail({ to, name, email, phone, projectType, message, deliveryKey }) {

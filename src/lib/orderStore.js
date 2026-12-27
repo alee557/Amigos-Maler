@@ -8,13 +8,15 @@ function orderNumber() {
   return `AMG-${year}-${crypto.randomBytes(4).toString("hex").toUpperCase()}`;
 }
 
-export async function createSubscriptionOrder({ customerEmail, planId, billingInterval, name, email, phone, propertyAddress, notes, locale }) {
+export async function createSubscriptionOrder({ customerEmail, planId, billingInterval, name, email, phone, propertyAddress, notes, locale, preferredDate, preferredTime }) {
   const plan = getSubscriptionPlan(planId);
   if (!plan) return { error: "Select a valid subscription plan." };
   if (!["monthly", "annual"].includes(billingInterval)) return { error: "Select a valid billing interval." };
 
   const normalizedEmail = normalizeEmail(customerEmail || email);
   const [customer] = await sql`select id, name, email from customers where email=${normalizedEmail} limit 1`;
+  const consultationId = preferredDate ? crypto.randomUUID() : null;
+  const bookingCustomerId = customerEmail ? customer?.id || null : null;
   const orderId = crypto.randomUUID();
   const subscriptionId = crypto.randomUUID();
   const projectId = crypto.randomUUID();
@@ -24,11 +26,23 @@ export async function createSubscriptionOrder({ customerEmail, planId, billingIn
   const safeEmail = customer?.email || normalizeEmail(email);
 
   await sql.begin(async (transaction) => {
+    if (consultationId) {
+      const metadata = { bookingPackage: plan.id, bookingPackageName: plan.name, preferredDate, preferredTime, propertyLocation: propertyAddress, orderNo, publicRequest: true };
+      await transaction`
+        insert into consultations (id, customer_id, name, email, phone, project_type, message, source, metadata)
+        values (${consultationId}, ${bookingCustomerId}, ${safeName}, ${safeEmail}, ${phone || null},
+          'Property Preservation', ${notes || "Subscription appointment request"}, '/bestellen', ${transaction.json(metadata)})
+      `;
+      await transaction`
+        insert into appointments (id, customer_id, consultation_id, title, date, time, status)
+        values (${crypto.randomUUID()}, ${bookingCustomerId}, ${consultationId}, ${plan.name + " consultation"}, ${preferredDate}, ${preferredTime}, 'PENDING')
+      `;
+    }
     await transaction`
       insert into subscription_orders
         (id,order_no,customer_id,name,email,phone,property_address,plan_id,plan_name,billing_interval,amount_cents,currency,status,terms_accepted_at,notes,metadata)
       values
-        (${orderId},${orderNo},${customer?.id || null},${safeName},${safeEmail},${phone || null},${propertyAddress},${plan.id},${plan.name},${billingInterval},${amountCents},'CHF','CONFIRMED',now(),${notes || null},${transaction.json({locale: locale || "de", source: "/bestellen"})})
+        (${orderId},${orderNo},${customer?.id || null},${safeName},${safeEmail},${phone || null},${propertyAddress},${plan.id},${plan.name},${billingInterval},${amountCents},'CHF','CONFIRMED',now(),${notes || null},${transaction.json({locale: locale || "de", source: "/bestellen", ...(consultationId ? { consultationId, preferredDate, preferredTime } : {})})})
     `;
     await transaction`
       insert into subscriptions
@@ -38,9 +52,9 @@ export async function createSubscriptionOrder({ customerEmail, planId, billingIn
     `;
     await transaction`
       insert into projects
-        (id,customer_id,title,service,stage,priority,estimated_value_cents,currency,source,workflow,metadata)
+        (id,customer_id,consultation_id,title,service,stage,priority,estimated_value_cents,currency,source,workflow,metadata)
       values
-        (${projectId},${customer?.id || null},${`${plan.name} Subscription`},${plan.name},'QUALIFIED','HIGH',${amountCents},'CHF','ONLINE_ORDER','Subscription activation',${transaction.json({orderId,orderNo,billingInterval,email:safeEmail,propertyAddress})})
+        (${projectId},${customer?.id || null},${consultationId},${`${plan.name} Subscription`},${plan.name},'QUALIFIED','HIGH',${amountCents},'CHF','ONLINE_ORDER','Subscription activation',${transaction.json({orderId,orderNo,billingInterval,email:safeEmail,propertyAddress})})
     `;
     await transaction`
       insert into crm_tasks (id,project_id,title,status)
@@ -59,7 +73,8 @@ export async function getAdminSubscriptionOrders() {
   const rows = await sql`
     select o.order_no as "orderNo",o.name,o.email,o.phone,o.property_address as "propertyAddress",o.plan_name as "planName",
       o.billing_interval as "billingInterval",o.amount_cents as "amountCents",o.currency,o.status,o.created_at as "createdAt",
-      s.id as "subscriptionId", s.status as "subscriptionStatus"
+      s.id as "subscriptionId", s.status as "subscriptionStatus",
+      s.starts_on::text as "startsOn", s.ends_on::text as "endsOn"
     from subscription_orders o left join subscriptions s on s.order_id = o.id order by o.created_at desc
   `;
   return rows.map(formatOrder);
