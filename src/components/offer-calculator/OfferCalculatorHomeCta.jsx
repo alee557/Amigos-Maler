@@ -2,7 +2,6 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
-import { useLanguage } from "@/components/LanguageProvider";
 import styles from "./OfferCalculatorHomeCta.module.css";
 
 const OfferCalculator = dynamic(() => import("./OfferCalculator"), {
@@ -10,14 +9,13 @@ const OfferCalculator = dynamic(() => import("./OfferCalculator"), {
   loading: () => null
 });
 
-export default function OfferCalculatorHomeCta({ enabled = false }) {
-  const { t } = useLanguage();
+export default function OfferCalculatorHomeCta() {
   const sectionRef = useRef(null);
   const [shouldLoad, setShouldLoad] = useState(false);
 
   useEffect(() => {
     const section = sectionRef.current;
-    if (!section || !enabled) return;
+    if (!section) return;
 
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) {
@@ -28,15 +26,7 @@ export default function OfferCalculatorHomeCta({ enabled = false }) {
 
     observer.observe(section);
     return () => observer.disconnect();
-  }, [enabled]);
-
-  if (!enabled) {
-    return (
-      <section id="quote" className={styles.manualQuote}>
-        <a href="/contact#contact-form">{t("Request a Free Quote")}</a>
-      </section>
-    );
-  }
+  }, []);
 
   return (
     <section ref={sectionRef} id="quote" className={`${styles.section} home-calculator-cta`}>
