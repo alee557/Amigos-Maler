@@ -2025,3 +2025,24 @@ textarea.control { min-height: 92px; resize: vertical; }
   .chatList { max-height: 290px; border-right: 0; border-bottom: 1px solid var(--admin-border); }
   .chatTimeline { min-height: 420px; }
 }
+
+.languageScope {
+  display: contents;
+}
+
+.languageSwitch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: .875rem;
+  font-weight: 700;
+}
+
+.languageSwitch select {
+  padding: 6px 8px;
+  color: var(--am-ink);
+  background: var(--am-panel);
+  border: 1px solid var(--am-line);
+  border-radius: 6px;
+}

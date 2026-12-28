@@ -297,6 +297,13 @@ export async function verifySessionCode({ sessionId, code }) {
   `;
 
   if (!verified) return { error: "The verification code changed or expired. Please try again." };
+  const verifiedSession = applyQuoteTravelState(verified);
+  const quoteStatus = verifiedSession.measuredQuote?.status;
+  const verificationNote = {
+    AWAITING_TRAVEL: "E-mail verified, provisional price shown excluding travel",
+    MANUAL_REVIEW: "E-mail verified, individual assessment required"
+  }[quoteStatus] || "E-mail verified, price shown";
+
   if (verified.projectId) {
     try {
       await sql`
@@ -306,14 +313,14 @@ export async function verifySessionCode({ sessionId, code }) {
       `;
       await sql`
         insert into crm_notes (id, project_id, author_type, body)
-        values (${crypto.randomUUID()}, ${verified.projectId}, 'SYSTEM', ${verified.measuredQuote && normalizeQuoteTravel(verified.measuredQuote).status !== "ESTIMATE" ? "E-mail verified, individual assessment required" : "E-mail verified, price shown"})
+        values (${crypto.randomUUID()}, ${verified.projectId}, 'SYSTEM', ${verificationNote})
       `;
     } catch (err) {
       console.error("Error updating verified project crm status:", err);
     }
   }
 
-  return { session: applyQuoteTravelState(verified) };
+  return { session: verifiedSession };
 }
 
 export async function getVerifiedSession(sessionId, db = sql) {

@@ -624,7 +624,7 @@ export default function OfferCalculator({
   allowDetailed = true
 }) {
   const router = useRouter();
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const { isDark, toggleTheme } = useAmigosTheme();
   const [step, setStep] = useState(0);
   const [state, setState] = useState(() => ({
@@ -2448,7 +2448,7 @@ export default function OfferCalculator({
                         </dl>
                       </div>
 
-                      {quickBreakdown ? <QuickQuoteBreakdown quote={quickBreakdown} /> : <div style={{ margin: "20px 0 8px", textAlign: "center" }}>
+                      {quickBreakdown ? <QuickQuoteBreakdown quote={quickBreakdown} german={locale === "de"} /> : <div style={{ margin: "20px 0 8px", textAlign: "center" }}>
                         <strong className={styles.priceRange}>{priceRange}</strong>
                         <p style={{ margin: "6px 0 0", fontSize: "0.9rem", color: "var(--color-muted, #888)" }}>Estimated price incl. VAT</p>
                       </div>}

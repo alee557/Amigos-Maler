@@ -45,7 +45,7 @@ export default async function AdminEnquiriesPage() {
           <tbody>
             {enquiries.map((enquiry) => (
               <tr key={enquiry.id}>
-                <td className={styles.personCell}><strong>{enquiry.customerName || enquiry.name}</strong><span>{enquiry.email}</span></td>
+                <td className={styles.personCell}><strong data-admin-record>{enquiry.customerName || enquiry.name}</strong><span>{enquiry.email}</span></td>
                 <td>{enquiry.projectType}</td>
                 <td className={styles.messageCell}><AdminRequestSummary request={enquiry} /><details className={styles.requestDetails}><summary>Open request actions</summary><div>{enquiry.metadata?.publicRequest && <RequestDelivery id={enquiry.id} staff={enquiry.metadata.staffSent} visitor={enquiry.metadata.visitorSent}/>} {enquiry.projectType === "Partner application" && enquiry.status === "APPROVED" && <PartnerControls id={enquiry.id} />}{enquiry.projectType === "Property listing" && <PropertyPublication id={enquiry.id} publication={enquiry.publication} />}{enquiry.hasAttachment && <p><a href={`/api/admin/enquiries/${enquiry.id}/attachment`}>Download attachment</a></p>}</div></details></td>
                 <td>{enquiry.created}</td>

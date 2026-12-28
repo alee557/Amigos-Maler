@@ -41,7 +41,7 @@ export default async function AdminUsersPage() {
           <tbody>
             {customers.map((customer) => (
               <tr key={customer.id}>
-                <td>{customer.name}</td>
+                <td data-admin-record>{customer.name}</td>
                 <td>{customer.email}</td>
                 <td>{customer.joined}</td>
                 <td>{customer.enquiries}</td>

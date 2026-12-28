@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AdminLanguageSwitch } from "@/components/admin/AdminLanguageProvider";
 import AdminLoginForm from "@/app/admin/login/AdminLoginForm";
 import styles from "@/components/admin/Admin.module.css";
 
@@ -20,6 +21,7 @@ export default function AdminLoginPage() {
         </Link>
         <h1>Admin Login</h1>
         <p>Manage customers, enquiries, appointments, and future client operations.</p>
+        <AdminLanguageSwitch />
         <AdminLoginForm />
       </section>
     </main>

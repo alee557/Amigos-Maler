@@ -228,6 +228,10 @@ try {
     body: JSON.stringify({ sessionId: calculatorSessionId, code: calculatorCode.body.developmentCode })
   });
   assert.equal(verified.response.status, 200, JSON.stringify(verified.body));
+  assert.equal(verified.body.breakdown.status, "AWAITING_TRAVEL");
+  assert.equal(verified.body.breakdown.lines.find(line => line.id === "travel").netCents, null);
+  assert.ok(verified.body.breakdown.beforeTravel.grossCents > 0);
+  assert.equal(verified.body.breakdown.grossCents, null);
 
   const submitted = await jsonRequest("/api/offer-calculator/submit", {
     method: "POST",

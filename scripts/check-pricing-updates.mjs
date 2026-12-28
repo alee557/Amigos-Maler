@@ -39,6 +39,10 @@ const { applyAgreedTravel, normalizeQuoteTravel, validAgreedKilometres } =
 const pending = calculateMeasuredQuote(input, MEASURED_DEFAULTS, null);
 assert.equal(pending.status, "AWAITING_TRAVEL");
 assert.equal(pending.grossCents, null);
+assert.deepEqual(pending.beforeTravel, { netCents: 344000, vatCents: 27864, grossCents: 371864 });
+assert.equal(calculateMeasuredQuote({ ...input, furniture: "prepared" }, MEASURED_DEFAULTS, null).beforeTravel.grossCents, 421864);
+assert.equal(calculateMeasuredQuote({ ...input, furniture: "heavy" }, MEASURED_DEFAULTS, null).beforeTravel, null);
+assert.deepEqual(normalizeQuoteTravel({ ...pending, beforeTravel: undefined }).beforeTravel, pending.beforeTravel);
 assert.equal(applyAgreedTravel(pending, 25).grossCents, 375107);
 assert.equal(applyAgreedTravel(pending, 0).grossCents, 371864);
 assert.equal(applyAgreedTravel(calculateMeasuredQuote({ ...input, furniture: "heavy" }, MEASURED_DEFAULTS, null), 25).status, "MANUAL_REVIEW");

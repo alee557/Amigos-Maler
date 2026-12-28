@@ -19,10 +19,9 @@ function consultationPreference(message) {
 function formatBookingDate(value) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value || ""))) return value || "Not provided";
 
-  return new Intl.DateTimeFormat("en-GB", {
-    weekday: "short",
+  return new Intl.DateTimeFormat("de-CH", {
     day: "2-digit",
-    month: "short",
+    month: "2-digit",
     year: "numeric",
     timeZone: "Europe/Zurich"
   }).format(new Date(`${value}T12:00:00Z`));
@@ -59,7 +58,7 @@ export default function AdminRequestSummary({ request, compact = false, canEditT
             <p>{measured.input.floorAreaM2} m² · {measured.input.ceilingHeight} m Raumhöhe</p>
             {request.metadata.customerInfo?.preferredDate && <p>Wunschtermin {request.metadata.customerInfo.preferredDate}</p>}
             <QuickQuoteBreakdown quote={measured} german />
-            {request.calculatorPhotos?.map(photo => <p key={photo.id}><a href={`/api/admin/calculator-photos/${photo.id}`} download>{photo.name}</a></p>)}
+            {request.calculatorPhotos?.map(photo => <p key={photo.id}><a href={`/api/admin/calculator-photos/${photo.id}`} download data-admin-record>{photo.name}</a></p>)}
           </div>
         </details>
       </>
@@ -69,7 +68,7 @@ export default function AdminRequestSummary({ request, compact = false, canEditT
   const booking = bookingRequestDetails(request);
 
   if (!booking) {
-    return <p className={styles.messagePreview}>{request?.message || "No additional message provided."}</p>;
+    return <p className={styles.messagePreview}>{request?.message ? <span data-admin-record>{request.message}</span> : "No additional message provided."}</p>;
   }
 
   return (
@@ -81,11 +80,11 @@ export default function AdminRequestSummary({ request, compact = false, canEditT
       </summary>
       <div className={styles.bookingSummaryBody}>
         <dl className={styles.bookingSummaryGrid}>
-          <div><dt>Property</dt><dd>{booking.location}</dd></div>
+          <div><dt>Property</dt><dd data-admin-record>{booking.location}</dd></div>
           <div><dt>Preferred date</dt><dd>{formatBookingDate(booking.date)}</dd></div>
           <div><dt>Preferred time</dt><dd>{booking.time || "Not provided"}</dd></div>
           <div><dt>Timezone</dt><dd>{booking.timezone}</dd></div>
-          <div className={styles.bookingSummaryNotes}><dt>Notes</dt><dd>{booking.notes}</dd></div>
+          <div className={styles.bookingSummaryNotes}><dt>Notes</dt><dd>{booking.notes === "No additional notes" ? booking.notes : <span data-admin-record>{booking.notes}</span>}</dd></div>
         </dl>
         <span className={styles.bookingConfirmation}>{booking.confirmation}</span>
       </div>

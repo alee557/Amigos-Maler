@@ -9,9 +9,10 @@ const POLL_INTERVAL_MS = 2500;
 function formatTime(value) {
   if (!value) return "";
 
-  return new Intl.DateTimeFormat("en-GB", {
+  return new Intl.DateTimeFormat("de-CH", {
     day: "2-digit",
-    month: "short",
+    month: "2-digit",
+    timeZone: "Europe/Zurich",
     hour: "2-digit",
     minute: "2-digit"
   }).format(new Date(value));
@@ -141,10 +142,10 @@ export default function AdminChatClient({ initialConversations, initialChannel =
                 <InitialAvatar className={styles.avatar} name={conversation.visitorName} />
                 <div className={styles.chatListMeta}>
                   <span>
-                    <strong>{conversation.visitorName}</strong>
+                    <strong data-admin-record>{conversation.visitorName}</strong>
                     <small>{formatTime(conversation.lastMessageAt)}</small>
                   </span>
-                  <p>{conversation.preview}</p>
+                  <p data-admin-record>{conversation.preview}</p>
                 </div>
               </div>
               {conversation.unreadCount > 0 && <em>{conversation.unreadCount}</em>}
@@ -161,7 +162,7 @@ export default function AdminChatClient({ initialConversations, initialChannel =
                 <InitialAvatar className={styles.avatar} name={activeConversation.visitorName} />
                 <div>
                   <span>{activeConversation.channel === "PROJECTS" ? "Projects conversation" : "Main website conversation"}</span>
-                  <h2>{activeConversation.visitorName}</h2>
+                  <h2 data-admin-record>{activeConversation.visitorName}</h2>
                 </div>
               </div>
               <strong>{activeConversation.status}</strong>
@@ -177,7 +178,7 @@ export default function AdminChatClient({ initialConversations, initialChannel =
                 >
                   <div className={styles.chatBubble}>
                     <span>{message.senderType === "VISITOR" ? "Visitor" : message.senderName || "Amigos"}</span>
-                    <p>{message.body}</p>
+                    <p data-admin-record>{message.body}</p>
                     <small>{formatTime(message.createdAt)}</small>
                   </div>
                 </article>
@@ -213,7 +214,7 @@ export default function AdminChatClient({ initialConversations, initialChannel =
           {activeConversation ? (
             <>
               <InitialAvatar className={styles.avatar} name={activeConversation.visitorName} />
-              <h3>{activeConversation.visitorName}</h3>
+              <h3 data-admin-record>{activeConversation.visitorName}</h3>
               <p>{activeConversation.visitorEmail || "No email captured yet"}</p>
               <ul>
                 <li>

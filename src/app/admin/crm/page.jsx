@@ -96,10 +96,10 @@ export default async function AdminCrmPage() {
             {projects.map((project) => (
               <tr key={project.id}>
                 <td className={styles.projectCell}>
-                  <strong>{project.title}</strong>
+                  <strong data-admin-record>{project.title}</strong>
                   <span>{project.email}</span>
                 </td>
-                <td className={styles.customerCell}>{project.customerName || "Unassigned lead"}</td>
+                <td className={styles.customerCell}>{project.customerName ? <span data-admin-record>{project.customerName}</span> : "Unassigned lead"}</td>
                 <td className={styles.serviceCell}>{readableList(project.service)}</td>
                 <td>
                   <span className={styles.stagePill} data-stage={project.stage}>{project.stageLabel}</span>
@@ -108,7 +108,7 @@ export default async function AdminCrmPage() {
                 <td className={styles.estimateCell}>{project.estimateRange}</td>
                 <td className={styles.priorityCell}>{project.priority}</td>
                 <td className={styles.photoCell}>{project.photoCount}</td>
-                <td className={styles.messageCell}><AdminRequestSummary request={project} compact canEditTravel={canEditTravel} />{project.message && !project.metadata?.bookingPackage && !project.message.startsWith("Online booking request") && <details className={styles.requestDetails}><summary>View full request</summary><p>{project.message}</p></details>}</td>
+                <td className={styles.messageCell}><AdminRequestSummary request={project} compact canEditTravel={canEditTravel} />{project.message && !project.metadata?.bookingPackage && !project.message.startsWith("Online booking request") && <details className={styles.requestDetails}><summary>View full request</summary><p data-admin-record>{project.message}</p></details>}</td>
                 <td className={styles.dateCell}>{project.created}</td>
               </tr>
             ))}
@@ -129,7 +129,7 @@ export default async function AdminCrmPage() {
             <tbody>
               {tasks.map((task) => (
                 <tr key={task.id}>
-                  <td>{task.title}</td>
+                  <td data-admin-record>{task.title}</td>
                   <td>{task.projectTitle}</td>
                   <td>{task.due}</td>
                   <td>{task.statusLabel}</td>
@@ -151,7 +151,7 @@ export default async function AdminCrmPage() {
               {notes.map((note) => (
                 <tr key={note.id}>
                   <td>{note.projectTitle}</td>
-                  <td className={styles.messageCell}>{note.body}</td>
+                  <td className={styles.messageCell} data-admin-record>{note.body}</td>
                   <td>{note.created}</td>
                 </tr>
               ))}

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AdminLanguageSwitch } from "./AdminLanguageProvider";
 import Image from "next/image";
 import AdminLogoutButton from "@/components/admin/AdminLogoutButton";
 import InitialAvatar from "@/components/InitialAvatar";
@@ -42,6 +43,7 @@ export default function AdminShell({ activePath, admin, children, eyebrow, title
           </Link>
         </div>
 
+        <AdminLanguageSwitch />
         <nav className={styles.nav} aria-label="Admin navigation">
           <span className={styles.navLabel}>Workspace</span>
           {navItems.map((item) => (
