@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from "react";
 import { calculateMeasuredQuote, MEASURED_EXTRAS, MEASURED_RATE_FIELDS, validAgreedKilometres, validateMeasuredQuote } from "@/lib/offerCalculator/measuredQuote";
+import { useAdminLanguage } from "@/components/admin/AdminLanguageProvider";
 import { QuickQuoteBreakdown } from "@/components/offer-calculator/QuickCalculatorSteps";
 import styles from "./PricingEditor.module.css";
 
@@ -233,6 +234,7 @@ const TRAVEL_ZONES = [
 ];
 
 export default function PricingEditor({ initialSettings = {}, initialHistory = [], canEdit = false }) {
+  const { t } = useAdminLanguage();
   const [activeTab, setActiveTab] = useState("quick"); // "quick" | "advanced" | "travel" | "simulator"
   const [settings, setSettings] = useState(initialSettings);
   const [modified, setModified] = useState({});
@@ -307,7 +309,7 @@ export default function PricingEditor({ initialSettings = {}, initialHistory = [
 
   // Reset to averages
   const handleResetDefaults = async () => {
-    if (!canEdit || !confirm("Alle Kalkulatorpreise auf die Vorgabewerte zurücksetzen? Auch freigegebene Preisänderungen werden überschrieben.")) {
+    if (!canEdit || !confirm(t("Alle Kalkulatorpreise auf die Vorgabewerte zurücksetzen? Auch freigegebene Preisänderungen werden überschrieben."))) {
       return;
     }
     setSaving(true);
@@ -378,7 +380,7 @@ export default function PricingEditor({ initialSettings = {}, initialHistory = [
             onClick={handleSave}
             disabled={!canEdit || !hasChanges || saving}
           >
-            {saving ? "Speichern…" : `Änderungen speichern ${hasChanges ? `(${Object.keys(modified).length})` : ""}`}
+            {saving ? "Speichern…" : `${t("Save changes")}${hasChanges ? ` (${Object.keys(modified).length})` : ""}`}
           </button>
         </div>
       </div>

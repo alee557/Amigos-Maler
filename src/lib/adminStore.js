@@ -42,20 +42,21 @@ function readableStatus(status) {
 function formatDate(value) {
   if (!value) return "Not set";
 
-  return new Intl.DateTimeFormat("en-GB", {
+  return new Intl.DateTimeFormat("de-CH", {
     day: "2-digit",
-    month: "short",
-    year: "numeric"
+    month: "2-digit",
+    year: "numeric",
+    timeZone: "Europe/Zurich"
   }).format(value);
 }
 
 function formatScheduledDateTime(value) {
   if (!value) return "Not scheduled";
 
-  return new Intl.DateTimeFormat("en-GB", {
-    weekday: "long",
+  return new Intl.DateTimeFormat("de-CH", {
     day: "2-digit",
-    month: "long",
+    month: "2-digit",
+    timeZone: "Europe/Zurich",
     year: "numeric",
     hour: "2-digit",
     minute: "2-digit"
@@ -66,10 +67,9 @@ function formatRequestedDate(value) {
   if (!value || value === "To be scheduled") return value || "Not scheduled";
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
 
-  return new Intl.DateTimeFormat("en-GB", {
-    weekday: "short",
+  return new Intl.DateTimeFormat("de-CH", {
     day: "2-digit",
-    month: "short",
+    month: "2-digit",
     year: "numeric",
     timeZone: "Europe/Zurich"
   }).format(new Date(`${value}T12:00:00Z`));

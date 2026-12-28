@@ -78,7 +78,7 @@ export default async function AdminDashboardPage() {
               const dateParts = requestedDateParts(appointment.date);
               return <div className={styles.appointmentRow} key={appointment.id}>
                 <div className={styles.dateTile}><strong>{dateParts.day}</strong><span>{dateParts.month}</span></div>
-                <div className={styles.appointmentMain}><strong>{appointment.customerName}</strong><span>{appointment.title}</span><small>Received {appointment.created} · Preferred {appointment.scheduled}{appointment.time && appointment.time !== "Pending" ? ` at ${appointment.time}` : ""}</small></div>
+                <div className={styles.appointmentMain}><strong data-admin-record>{appointment.customerName}</strong><span>{appointment.title}</span><small>Received {appointment.created} · Preferred {appointment.scheduled}{appointment.time && appointment.time !== "Pending" ? <> <span>at</span> {appointment.time}</> : ""}</small></div>
                 <div className={styles.dashboardStatus} data-status={String(appointment.status || "").toLowerCase()}>{appointment.statusLabel}</div>
                 <AdminStatusSelect endpoint={`/api/admin/appointments/${appointment.id}`} options={["PENDING", "CONFIRMED", "COMPLETED", "CANCELLED"]} value={appointment.status} />
               </div>;
@@ -95,7 +95,7 @@ export default async function AdminDashboardPage() {
       <section className={styles.operationPanel}>
         <div className={styles.panelHeading}><div><span>Inbox</span><h2>Newest customer requests</h2><p>See who contacted Amigos, why, and on which date.</p></div><Link href="/admin/enquiries">View all enquiries</Link></div>
         <div className={styles.enquiryList}>
-          {latestEnquiries.length ? latestEnquiries.map((enquiry) => <div className={styles.enquiryRow} key={enquiry.id}><div><strong>{enquiry.name}</strong><span>{enquiry.email}</span></div><div><strong>{enquiry.projectType}</strong><span>Received {enquiry.created}</span></div><p>{enquiry.message || "No additional message provided."}</p><AdminStatusSelect endpoint={`/api/admin/enquiries/${enquiry.id}`} options={["PENDING", "REVIEWING", "SCHEDULED", "COMPLETED", "CANCELLED"]} value={enquiry.status} /></div>) : <div className={styles.emptyState}><strong>Inbox is clear</strong><p>New website enquiries will appear here as soon as they arrive.</p></div>}
+          {latestEnquiries.length ? latestEnquiries.map((enquiry) => <div className={styles.enquiryRow} key={enquiry.id}><div><strong data-admin-record>{enquiry.name}</strong><span>{enquiry.email}</span></div><div><strong>{enquiry.projectType}</strong><span>Received {enquiry.created}</span></div><p>{enquiry.message ? <span data-admin-record>{enquiry.message}</span> : "No additional message provided."}</p><AdminStatusSelect endpoint={`/api/admin/enquiries/${enquiry.id}`} options={["PENDING", "REVIEWING", "SCHEDULED", "COMPLETED", "CANCELLED"]} value={enquiry.status} /></div>) : <div className={styles.emptyState}><strong>Inbox is clear</strong><p>New website enquiries will appear here as soon as they arrive.</p></div>}
         </div>
       </section>
     </AdminShell>

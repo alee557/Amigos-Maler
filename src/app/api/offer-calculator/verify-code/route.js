@@ -58,6 +58,7 @@ function quoteResult(session) {
     breakdown: quote ? {
       status: quote.status,
       agreedKm: quote.agreedKm,
+      beforeTravel: quote.beforeTravel,
       lines: quote.lines,
       reasons: quote.reasons,
       netCents: quote.netCents,

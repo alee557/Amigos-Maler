@@ -97,7 +97,7 @@ function formatOrder(order) {
   return {
     ...order,
     amount: new Intl.NumberFormat("de-CH", {style:"currency",currency:order.currency || "CHF"}).format(order.amountCents / 100),
-    created: new Intl.DateTimeFormat("en-GB", {day:"2-digit",month:"short",year:"numeric",timeZone:"Europe/Zurich"}).format(order.createdAt),
+    created: new Intl.DateTimeFormat("de-CH", {day:"2-digit",month:"2-digit",year:"numeric",timeZone:"Europe/Zurich"}).format(order.createdAt),
     statusLabel: String(order.subscriptionStatus || order.status).toLowerCase().split("_").map((part)=>part[0].toUpperCase()+part.slice(1)).join(" ")
   };
 }

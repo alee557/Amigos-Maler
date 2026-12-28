@@ -2,13 +2,8 @@ import { NextResponse } from "next/server";
 import { createOrUpdateCalculation } from "@/lib/offerCalculator/store";
 import { calculateMeasuredQuote, validateMeasuredQuote } from "@/lib/offerCalculator/measuredQuote";
 import { loadMeasuredPricing } from "@/lib/offerCalculator/pricingStore";
-import { quickQuoteAvailable } from "@/lib/offerCalculator/quickQuoteAvailability";
 
 export async function POST(request) {
-  if (!quickQuoteAvailable()) {
-    return NextResponse.json({ error: "Online estimates are currently unavailable. Please request an individual quotation." }, { status: 503 });
-  }
-
   try {
     const payload = await request.json().catch(() => null);
     if (!payload || typeof payload !== "object") return NextResponse.json({ error: "Provide your project details." }, { status: 400 });

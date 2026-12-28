@@ -157,6 +157,7 @@ export function applyAgreedTravel(quote, agreedKm) {
   return {
     ...quote, agreedKm, furnitureGrossCents, lines, status,
     reasons: agreedKm === null ? [...reviewReasons, AGREED_TRAVEL_LABEL] : reviewReasons,
+    beforeTravel: status === "AWAITING_TRAVEL" ? { netCents, vatCents, grossCents } : null,
     netCents: status === "ESTIMATE" ? netCents : null,
     vatCents: status === "ESTIMATE" ? vatCents : null,
     grossCents: status === "ESTIMATE" ? grossCents : null
@@ -165,5 +166,9 @@ export function applyAgreedTravel(quote, agreedKm) {
 
 export function normalizeQuoteTravel(quote) {
   // Earlier snapshots used postal zones. Those distances require explicit confirmation.
-  return quote && !Object.hasOwn(quote, "agreedKm") ? applyAgreedTravel(quote, null) : quote;
+  if (!quote) return quote;
+  if (!Object.hasOwn(quote, "agreedKm") || (quote.status === "AWAITING_TRAVEL" && !quote.beforeTravel)) {
+    return applyAgreedTravel(quote, null);
+  }
+  return quote;
 }

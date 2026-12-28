@@ -22,7 +22,6 @@ const base = process.env.TEST_BASE_URL || "http://localhost:3001";
 assert.ok(["localhost", "127.0.0.1"].includes(new URL(base).hostname), "Run this write-and-clean-up test only against a local app.");
 assert.ok(["localhost", "127.0.0.1"].includes(new URL(process.env.DATABASE_URL).hostname), "Use a local database for the live-flow test.");
 assert.ok(!process.env.RESEND_API_KEY && !process.env.WHATSAPP_ACCESS_TOKEN, "Disable real email and WhatsApp delivery for this test.");
-const quoteEnabled = process.env.QUICK_QUOTE_APPROVED === "true";
 const photo = new Blob([Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/5XcAAAAASUVORK5CYII=", "base64")], { type: "image/png" });
 const marker = `${Date.now()}-${Math.random().toString(16).slice(2)}`;
 const email = `launch-test-${marker}@example.com`;
@@ -102,8 +101,12 @@ try {
   `;
   assert.ok(testDay, "Could not reserve a test calendar day.");
   testCapacityDay = testDay.day;
+  await sql`
+    insert into express_start_times (work_day, start_time)
+    values (${testCapacityDay}::date, '09:15'), (${testCapacityDay}::date, '14:15')
+  `;
   const bookingForm = new FormData();
-  Object.entries({ name: "Launch Test", email, phone: "+41 79 000 00 00", bookingPackage: "express-service", consultationDay: testCapacityDay, consultationTime: "08:00", propertyLocation: "Teststrasse 1, 8000 Zurich", bookingNotes: "Test surface repair.", privacyConsent: "yes", message: "Automated online booking request.", source: "/online-booking", locale: "en" })
+  Object.entries({ name: "Launch Test", email, phone: "+41 79 000 00 00", bookingPackage: "express-service", consultationDay: testCapacityDay, consultationTime: "09:15", propertyLocation: "Teststrasse 1, 8000 Zurich", bookingNotes: "Test surface repair.", privacyConsent: "yes", message: "Automated online booking request.", source: "/online-booking", locale: "en" })
     .forEach(([key, value]) => bookingForm.set(key, value));
   bookingForm.set("upload", photo, "test.png");
   const book = () => jsonRequest("/api/consultations", { method: "POST", body: bookingForm, headers: { cookie: customerCookie } });
@@ -111,7 +114,7 @@ try {
   assert.deepEqual(concurrentBookings.map(({ response }) => response.status).sort(), [200, 409],
     JSON.stringify(concurrentBookings.map(({ body }) => body)));
   const calendar = await jsonRequest(`/api/capacity/express?day=${testCapacityDay}`);
-  assert.deepEqual(calendar.body.times, ["13:00"]);
+  assert.deepEqual(calendar.body.times, ["14:15"]);
   const [bookingLead] = await sql`
     select count(*)::integer as count from consultations c join projects p on p.consultation_id = c.id
     join property_listing_attachments a on a.consultation_id = c.id
@@ -138,7 +141,7 @@ try {
     const appointment = concurrentBookings.find(({ response }) => response.ok).body.consultation.appointmentId;
     const schedule = await jsonRequest(`/api/admin/appointments/${appointment}/schedule`, {
       method: "PATCH", headers: { cookie: adminCookie, "Content-Type": "application/json" },
-      body: JSON.stringify({ scheduledAt: `${testCapacityDay}T08:00` })
+      body: JSON.stringify({ scheduledAt: `${testCapacityDay}T09:15` })
     });
     assert.equal(schedule.response.status, 200, JSON.stringify(schedule.body));
     const [held] = await sql`select held_until from express_booking_slots where appointment_id = ${appointment}`;
@@ -149,7 +152,7 @@ try {
     });
     assert.equal(cancel.response.status, 200, JSON.stringify(cancel.body));
     const reopened = await jsonRequest(`/api/capacity/express?day=${testCapacityDay}`);
-    assert.deepEqual(reopened.body.times, ["08:00", "13:00"], "Cancellation must release capacity.");
+    assert.deepEqual(reopened.body.times, ["09:15", "14:15"], "Cancellation must release capacity.");
 
     const [subscription] = await sql`
       select s.id from subscriptions s join subscription_orders o on o.id = s.order_id where o.order_no = ${orderNo}
@@ -199,11 +202,8 @@ try {
   const calculation = await jsonRequest("/api/offer-calculator/quick-calculate", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ propertyType: "2_5_apartment", floorAreaM2: 60.5, workScope: "walls_ceilings", condition: "good", postalCode: "8000", locationCity: "Zurich" })
+    body: JSON.stringify({ propertyType: "2_5_apartment", floorAreaM2: 60.5, workScope: "walls_ceilings", condition: "good", furniture: "empty", ceilingHeight: 2.6, customerType: "private", postalCode: "8000", locationCity: "Zurich" })
   });
-  if (!quoteEnabled) {
-    assert.equal(calculation.response.status, 503, "Draft estimates must be unavailable by default.");
-  } else {
   assert.equal(calculation.response.status, 200, JSON.stringify(calculation.body));
   calculatorSessionId = calculation.body.sessionId;
 
@@ -228,6 +228,10 @@ try {
     body: JSON.stringify({ sessionId: calculatorSessionId, code: calculatorCode.body.developmentCode })
   });
   assert.equal(verified.response.status, 200, JSON.stringify(verified.body));
+  assert.equal(verified.body.breakdown.status, "AWAITING_TRAVEL");
+  assert.equal(verified.body.breakdown.lines.find(line => line.id === "travel").netCents, null);
+  assert.ok(verified.body.breakdown.beforeTravel.grossCents > 0);
+  assert.equal(verified.body.breakdown.grossCents, null);
 
   const submitted = await jsonRequest("/api/offer-calculator/submit", {
     method: "POST",
@@ -251,9 +255,8 @@ try {
   assert.equal(leadCount.count, 1, "Calculator created duplicate CRM consultations.");
   const [noteCount] = await sql`select count(*)::int as count from crm_notes where project_id = ${submitted.body.projectId}`;
   assert.ok(noteCount.count >= 2, "Calculator verification and submission CRM notes were not saved.");
-  }
 
-  console.log(`Local flow checks passed: account linking, subscription balances, Express collision, confirmation and cancellation, CRM photo, and ${quoteEnabled ? "calculator verification and CRM reuse" : "draft pricing lock"}.`);
+  console.log("Local flow checks passed: account linking, subscription balances, Express collision, confirmation and cancellation, CRM photo, and calculator verification and CRM reuse.");
 } finally {
   try {
     const consultations = await sql`select id from consultations where email = ${email}`;

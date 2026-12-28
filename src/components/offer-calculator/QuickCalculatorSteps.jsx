@@ -217,12 +217,8 @@ export function QuickCalculatorStep4({
 
 export function QuickQuoteBreakdown({ quote, german = false }) {
   const money = (cents) => new Intl.NumberFormat("de-CH", { style: "currency", currency: "CHF" }).format(cents / 100);
-  if (quote.status === "AWAITING_TRAVEL") {
-    return <div className={styles.summaryPanel}>
-      <h3>{german ? "Anfahrt noch zu vereinbaren" : "Travel distance to be agreed"}</h3>
-      <p>{german ? "Der Richtpreis erscheint nach Erfassung der vereinbarten Kilometer." : "Your estimate will be ready after the agreed kilometres are recorded."}</p>
-    </div>;
-  }
+  const awaitingTravel = quote.status === "AWAITING_TRAVEL";
+  const totals = awaitingTravel ? quote.beforeTravel : quote;
   if (quote.status === "MANUAL_REVIEW") {
     return <div className={styles.summaryPanel}><h3>{german ? "Individuelle Prüfung erforderlich" : "Individual assessment required"}</h3>
       <ul>{quote.reasons.map((reason, index) => <li key={index}>{reason}</li>)}</ul>
@@ -231,13 +227,26 @@ export function QuickQuoteBreakdown({ quote, german = false }) {
   return (
     <div className={styles.summaryPanel}>
       <h3>{german ? "Unverbindliche Kalkulation" : "Non-binding estimate"}</h3>
+      {awaitingTravel && <p>{german
+        ? "Die Anfahrt ist im Richtpreis nicht enthalten. Sie wird separat nach den vereinbarten Kilometern berechnet."
+        : "This estimate excludes travel. Travel is calculated separately using the agreed kilometres."}</p>}
       <dl>
         {quote.lines.map(line => <div key={line.id}>
-          <dt>{line.label} · {line.quantity} {line.unit}</dt><dd>{money(line.netCents)}</dd>
+          {line.id === "travel" && awaitingTravel ? <>
+            <dt>{german ? "Anfahrt noch zu vereinbaren" : "Travel distance to be agreed"}</dt>
+            <dd>{money(line.unitRateChf * 100)}/km {german ? "exkl. MWST" : "excl. VAT"}</dd>
+          </> : <>
+            <dt>{line.label} · {line.quantity} {line.unit}</dt><dd>{money(line.netCents)}</dd>
+          </>}
         </div>)}
-        <div><dt>{german ? "Total netto" : "Total excl. VAT"}</dt><dd>{money(quote.netCents)}</dd></div>
-        <div><dt>{german ? "MWST" : "VAT"} {(quote.vatRate * 100).toFixed(1)}%</dt><dd>{money(quote.vatCents)}</dd></div>
-        <div><dt><strong>{german ? "Total inkl. MWST" : "Total incl. VAT"}</strong></dt><dd><strong>{money(quote.grossCents)}</strong></dd></div>
+        <div><dt>{german ? "Total netto" : "Total excl. VAT"}</dt><dd>{money(totals.netCents)}</dd></div>
+        <div><dt>{german ? "MWST" : "VAT"} {(quote.vatRate * 100).toFixed(1)}%</dt><dd>{money(totals.vatCents)}</dd></div>
+        <div>
+          <dt><strong>{awaitingTravel
+            ? (german ? "Richtpreis ohne Anfahrt, inkl. MWST" : "Estimate excluding travel, incl. VAT")
+            : (german ? "Total inkl. MWST" : "Total incl. VAT")}</strong></dt>
+          <dd><strong>{money(totals.grossCents)}</strong></dd>
+        </div>
       </dl>
     </div>
   );

@@ -3,7 +3,6 @@ import { sql } from "@/lib/db";
 import { calculateOfferPrice } from "@/lib/offerCalculator/pricing";
 import { getPricingSettings } from "@/lib/offerCalculator/pricingSettings";
 import { normalizeQuoteTravel } from "@/lib/offerCalculator/measuredQuote";
-import { quickQuoteAvailable } from "@/lib/offerCalculator/quickQuoteAvailability";
 
 const globalForOfferCalculator = globalThis;
 const memorySessions = globalForOfferCalculator.__offerCalculatorMemorySessions || new Map();
@@ -166,16 +165,11 @@ export async function attachVerificationCode({ sessionId, email, code, customerI
 }
 
 function quickQuoteVerificationError(customerInfo, hasPhoto) {
-  if (!quickQuoteAvailable()) return "Online estimates are currently unavailable.";
   if (!hasPhoto || (customerInfo?.firstName?.length ?? 0) < 2 || (customerInfo?.lastName?.length ?? 0) < 2
       || (customerInfo?.phone?.length ?? 0) < 6 || (customerInfo?.address?.length ?? 0) < 3 || !customerInfo?.privacyAcceptedAt) {
     return "Please provide your phone, property address and a photo, and accept the privacy notice.";
   }
   return null;
-}
-
-function quoteAvailable(session) {
-  return session.source !== "QUICK_QUOTE" || quickQuoteAvailable();
 }
 
 async function createProvisionalCrmLead(session) {
@@ -255,7 +249,6 @@ async function createProvisionalCrmLead(session) {
 export async function verifySessionCode({ sessionId, code }) {
   const memorySession = memorySessions.get(sessionId);
   if (memorySession) {
-    if (!quoteAvailable(memorySession)) return { error: "Online estimates are currently unavailable." };
     if (memorySession.verificationAttempts >= 5) return { error: "Too many attempts. Please resend a new code." };
     if (!memorySession.expiresAt || new Date(memorySession.expiresAt).getTime() < Date.now()) return { error: "This code expired. Please resend it." };
 
@@ -280,7 +273,6 @@ export async function verifySessionCode({ sessionId, code }) {
   `;
 
   if (!session) return { error: "Calculation session not found." };
-  if (!quoteAvailable(session)) return { error: "Online estimates are currently unavailable." };
   if (session.attempts >= 5) return { error: "Too many attempts. Please resend a new code." };
   if (!session.expiresAt || new Date(session.expiresAt).getTime() < Date.now()) return { error: "This code expired. Please resend it." };
 
@@ -305,6 +297,13 @@ export async function verifySessionCode({ sessionId, code }) {
   `;
 
   if (!verified) return { error: "The verification code changed or expired. Please try again." };
+  const verifiedSession = applyQuoteTravelState(verified);
+  const quoteStatus = verifiedSession.measuredQuote?.status;
+  const verificationNote = {
+    AWAITING_TRAVEL: "E-mail verified, provisional price shown excluding travel",
+    MANUAL_REVIEW: "E-mail verified, individual assessment required"
+  }[quoteStatus] || "E-mail verified, price shown";
+
   if (verified.projectId) {
     try {
       await sql`
@@ -314,19 +313,19 @@ export async function verifySessionCode({ sessionId, code }) {
       `;
       await sql`
         insert into crm_notes (id, project_id, author_type, body)
-        values (${crypto.randomUUID()}, ${verified.projectId}, 'SYSTEM', ${verified.measuredQuote && normalizeQuoteTravel(verified.measuredQuote).status !== "ESTIMATE" ? "E-mail verified, individual assessment required" : "E-mail verified, price shown"})
+        values (${crypto.randomUUID()}, ${verified.projectId}, 'SYSTEM', ${verificationNote})
       `;
     } catch (err) {
       console.error("Error updating verified project crm status:", err);
     }
   }
 
-  return { session: applyQuoteTravelState(verified) };
+  return { session: verifiedSession };
 }
 
 export async function getVerifiedSession(sessionId, db = sql) {
   const memorySession = memorySessions.get(sessionId);
-  if (memorySession) return memorySession.emailVerifiedAt && quoteAvailable(memorySession) ? memorySession : null;
+  if (memorySession) return memorySession.emailVerifiedAt ? memorySession : null;
 
   const [session] = await db`
     select id, mode, status, email, email_verified_at as "emailVerifiedAt",
@@ -338,7 +337,7 @@ export async function getVerifiedSession(sessionId, db = sql) {
     where id = ${sessionId}
   `;
 
-  if (!session || !session.emailVerifiedAt || !quoteAvailable(session)) return null;
+  if (!session?.emailVerifiedAt) return null;
 
   return applyQuoteTravelState(session);
 }
