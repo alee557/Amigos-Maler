@@ -33,6 +33,29 @@ export const MEASURED_EXTRAS = [
   ["special_material", "Spezialmaterial / Sonderarbeit", "m²", null]
 ].map(([id, label, unit, rate]) => ({ id, label, unit, rate, key: "quick_extra_" + id }));
 
+export const MEASURED_EXTRA_ENGLISH_LABELS = {
+  door_one: "Door, one side without frame",
+  door_two: "Door, both sides without frame",
+  door_frame: "Door frame separately",
+  door_one_frame: "Door, one side including frame",
+  door_two_frame: "Door, both sides including frame",
+  window_frame: "Interior window frame",
+  window_complete: "Complete interior window",
+  window_sill: "Window sill",
+  radiator_small: "Small radiator",
+  radiator_large: "Large radiator",
+  heating_pipe: "Heating pipes",
+  skirting: "Paint skirting boards",
+  wood_panelling: "Paint wood panelling",
+  built_in: "Built-in cabinet",
+  accent: "Accent wall",
+  latex: "Latex paint",
+  wallpaper_remove: "Remove wallpaper",
+  wallpaper_install: "Install wallpaper",
+  decorative_finish: "Decorative finishes",
+  special_material: "Special materials or work"
+};
+
 export const QUICK_SCOPE = {
   walls: "walls_modifier", ceilings: "ceilings_modifier", walls_ceilings: "walls_and_ceilings_modifier"
 };

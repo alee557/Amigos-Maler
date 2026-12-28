@@ -1,4 +1,4 @@
-import { MEASURED_EXTRAS } from "@/lib/offerCalculator/measuredQuote";
+import { MEASURED_EXTRAS, MEASURED_EXTRA_ENGLISH_LABELS } from "@/lib/offerCalculator/measuredQuote";
 import styles from "./OfferCalculator.module.css";
 
 function cx(...classes) {
@@ -64,44 +64,47 @@ export function QuickCalculatorStep2({ LocationFields, state, onFieldChange, onS
   );
 }
 
-export function QuickCalculatorStep3({ state, onChange }) {
+export function QuickCalculatorStep3({ state, onChange, locale }) {
   const roomAreas = state.measuredRoomAreas || [];
+  const isGerman = locale === "de";
   return (
     <div className={styles.stepPanel}>
       <span className={styles.stepKicker}>03 Net living area</span>
       <h2>How large is the living space?</h2>
+      <p>{isGerman ? "Geben Sie die gesamte Nettowohnfläche ein oder erfassen Sie die Fläche jedes Raums einzeln." : "Enter the total net living area, or add each room area separately."}</p>
       <div className={styles.customerGrid}>
         <label>
-          <span>Customer type</span>
+          <span>{isGerman ? "Kundentyp" : "Customer type"}</span>
           <select className={styles.detailSelect} value={state.measuredCustomerType || "private"} onChange={(event) => onChange("measuredCustomerType", event.target.value)}>
-            <option value="private">Private</option><option value="business">Business</option>
+            <option value="private">{isGerman ? "Privat" : "Private"}</option><option value="business">{isGerman ? "Geschäftlich" : "Business"}</option>
           </select>
         </label>
         <label>
-          <span>Work scope</span>
+          <span>{isGerman ? "Leistungsumfang" : "Work scope"}</span>
           <select className={styles.detailSelect} value={state.workScope} onChange={(event) => onChange("workScope", event.target.value)}>
-            <option value="walls_ceilings">Walls and ceilings</option><option value="walls">Walls only</option><option value="ceilings">Ceilings only</option>
+            <option value="walls_ceilings">{isGerman ? "Wände und Decken" : "Walls and ceilings"}</option><option value="walls">{isGerman ? "Nur Wände" : "Walls only"}</option><option value="ceilings">{isGerman ? "Nur Decken" : "Ceilings only"}</option>
           </select>
         </label>
         <label>
-          <span>Ceiling height (m)</span>
+          <span>{isGerman ? "Raumhöhe (m)" : "Ceiling height (m)"}</span>
           <input type="number" min="0.01" max="30" step="0.01" inputMode="decimal" value={state.measuredCeilingHeight ?? "2.80"} onChange={(event) => onChange("measuredCeilingHeight", event.target.value)} />
         </label>
         {!roomAreas.length && <label>
-          <span>Total net living area (m²)</span>
+          <span>{isGerman ? "Gesamte Nettowohnfläche (m²)" : "Total net living area (m²)"}</span>
           <input type="number" min="0.01" max="10000" step="0.01" inputMode="decimal" value={state.livingArea} onChange={(event) => onChange("livingArea", event.target.value)} />
         </label>}
         {roomAreas.map((area, index) => (
           <label key={index}>
-            <span>Room {index + 1} (m²)</span>
+            <span>{isGerman ? "Raum" : "Room"} {index + 1} (m²)</span>
             <input type="number" min="0.01" max="10000" step="0.01" value={area} onChange={(event) => onChange("measuredRoomAreas", roomAreas.map((value, i) => i === index ? event.target.value : value))} />
           </label>
         ))}
       </div>
-      {roomAreas.length > 0 && <p>Total: {roomAreas.reduce((sum, area) => sum + (Number(area) || 0), 0).toFixed(2)} m²</p>}
+      {roomAreas.length > 0 && <p>{isGerman ? "Gesamtfläche" : "Total"}: {roomAreas.reduce((sum, area) => sum + (Number(area) || 0), 0).toFixed(2)} m²</p>}
       <div className={styles.navActions}>
-        <button type="button" className={styles.secondaryAction} disabled={roomAreas.length >= 50} onClick={() => onChange("measuredRoomAreas", [...roomAreas, ""])}>+ Add room area</button>
-        {roomAreas.length > 0 && <button type="button" className={styles.textButton} onClick={() => onChange("measuredRoomAreas", roomAreas.slice(0, -1))}>Remove last room</button>}
+        <button type="button" className={styles.secondaryAction} disabled={roomAreas.length >= 50} onClick={() => onChange("measuredRoomAreas", [...roomAreas, ""])}>+ {isGerman ? "Raumfläche hinzufügen" : "Add room area"}</button>
+        {roomAreas.length > 0 && <button type="button" className={styles.textButton} onClick={() => onChange("measuredRoomAreas", roomAreas.slice(0, -1))}>{isGerman ? "Letzten Raum entfernen" : "Remove last room"}</button>}
+        {roomAreas.length > 0 && <button type="button" className={styles.textButton} onClick={() => onChange("measuredRoomAreas", [])}>{isGerman ? "Stattdessen Gesamtfläche eingeben" : "Use total area instead"}</button>}
       </div>
     </div>
   );
@@ -120,8 +123,11 @@ export function QuickCalculatorStep4({
   onPhotosChange,
   pendingPhotoCount,
   measuredState,
-  onMeasuredChange
+  onMeasuredChange,
+  locale
 }) {
+  const isGerman = locale === "de";
+  const selectedExtras = MEASURED_EXTRAS.filter((item) => Number(measuredState.measuredExtras?.[item.id]) > 0).length;
   return (
     <div className={styles.stepPanel}>
       <span className={styles.stepKicker}>04 Condition &amp; Photos</span>
@@ -150,31 +156,40 @@ export function QuickCalculatorStep4({
 
       <div className={styles.customerGrid}>
         <label>
-          <span>Furniture</span>
+          <span>{isGerman ? "Möblierung" : "Furniture"}</span>
           <select className={styles.detailSelect} value={measuredState.measuredFurniture || "empty"} onChange={(event) => onMeasuredChange("measuredFurniture", event.target.value)}>
-            <option value="empty">Empty or fully cleared</option><option value="prepared">Prepared and furnished</option><option value="heavy">Heavily furnished</option>
+            <option value="empty">{isGerman ? "Leer oder vollständig geräumt" : "Empty or fully cleared"}</option><option value="prepared">{isGerman ? "Vorbereitet und möbliert" : "Prepared and furnished"}</option><option value="heavy">{isGerman ? "Stark möbliert" : "Heavily furnished"}</option>
           </select>
         </label>
         <label>
-          <span>Surface</span>
+          <span>{isGerman ? "Oberfläche" : "Surface"}</span>
           <select className={styles.detailSelect} value={measuredState.measuredSurface || "standard"} onChange={(event) => onMeasuredChange("measuredSurface", event.target.value)}>
-            <option value="standard">Standard</option><option value="complex">Complex surface or extensive damage</option>
+            <option value="standard">Standard</option><option value="complex">{isGerman ? "Schwierige Oberfläche oder grössere Schäden" : "Complex surface or extensive damage"}</option>
           </select>
         </label>
         <label>
-          <span>Finish</span>
+          <span>{isGerman ? "Anstrich" : "Finish"}</span>
           <select className={styles.detailSelect} value={measuredState.measuredFinish || "white"} onChange={(event) => onMeasuredChange("measuredFinish", event.target.value)}>
-            <option value="white">Standard white</option><option value="custom">Special colour or coating</option>
+            <option value="white">{isGerman ? "Standardweiss" : "Standard white"}</option><option value="custom">{isGerman ? "Sonderfarbe oder Spezialbeschichtung" : "Special colour or coating"}</option>
           </select>
         </label>
       </div>
-      <details>
-        <summary>Additional work and quantities</summary>
-        <p>Count each door or window in one variant. For doors, choose separate frames or the option including the frame.</p>
-        <div className={styles.customerGrid}>
+      <details className={styles.quickExtras}>
+        <summary className={styles.quickExtrasToggle}>
+          <span className={styles.quickExtrasIcon} aria-hidden="true">+</span>
+          <span className={styles.quickExtrasHeading}>
+            <strong>{isGerman ? "Zusätzliche Arbeiten" : "Additional work"}</strong>
+            <small>{isGerman ? "Türen, Fenster, Heizkörper und weitere Leistungen" : "Doors, windows, radiators and more"}</small>
+          </span>
+          {selectedExtras > 0 && <span className={styles.quickExtrasCount}>{selectedExtras} {isGerman ? "ausgewählt" : "selected"}</span>}
+          <span className={styles.quickExtrasChevron} aria-hidden="true">⌄</span>
+        </summary>
+        <div className={styles.quickExtrasBody}>
+        <p>{isGerman ? "Jede Tür oder jedes Fenster nur in einer Variante zählen. Wählen Sie Türrahmen separat oder die Option inklusive Rahmen." : "Count each door or window in one variant. For doors, choose separate frames or the option including the frame."}</p>
+        <div className={cx(styles.customerGrid, styles.quickExtrasGrid)}>
           {MEASURED_EXTRAS.map(item => (
             <label key={item.id}>
-              <span>{item.label} ({item.unit}){item.rate === null ? " · Individual quote" : ""}</span>
+              <span>{isGerman ? item.label : MEASURED_EXTRA_ENGLISH_LABELS[item.id]} ({isGerman ? (item.unit === "pcs" ? "Stk." : item.unit === "lm" ? "lfm" : item.unit) : item.unit}){item.rate === null ? (isGerman ? " · Individuelle Offerte" : " · Individual quote") : ""}</span>
               <input type="number" min="0" max="10000" step={item.unit === "pcs" ? "1" : "0.01"}
                 value={measuredState.measuredExtras?.[item.id] ?? ""}
                 placeholder="0"
@@ -182,6 +197,7 @@ export function QuickCalculatorStep4({
               />
             </label>
           ))}
+        </div>
         </div>
       </details>
 

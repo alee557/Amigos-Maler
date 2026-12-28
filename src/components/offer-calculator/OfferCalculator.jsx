@@ -105,15 +105,23 @@ const COMPONENT_PRIMARY_SERVICE = {
   facade: "wall_paint_2_coats"
 };
 
-const apartmentImage = "/assets/external/appartment-renovation/photo-1600210492486-724fe5c67fb0.webp";
+const homeQuickImages = [
+  "/assets/external/appartment-renovation/photo-1600210492486-724fe5c67fb0.webp",
+  "/assets/external/appartment-renovation/photo-1600566753086-00f18fb6b3ea.webp",
+  "/assets/external/appartment-renovation/photo-1600566753190-17f0baa2a6c3.webp",
+  "/assets/external/appartment-renovation/photo-1600607687920-4e2a09cf159d.webp",
+  "/assets/external/appartment-renovation/photo-1600607687939-ce8a6c25118c.webp",
+  "/assets/external/appartment-renovation/photo-1616486338812-3dadae4b4ace.webp",
+  "/assets/external/appartment-renovation/photo-1600585154340-be6161a56a0c.webp"
+];
 const homeQuickPropertyTypes = [
   ...ROOM_GUIDE.map(([id, rooms, area], index) => ({
     id, title: rooms + "-room apartment", subtitle: area + " m² guidance",
-    roomCount: index + 1, packageBackTitle: rooms + "-room apartment", image: apartmentImage
+    roomCount: index + 1, packageBackTitle: rooms + "-room apartment", image: homeQuickImages[index]
   })),
-  { id: "larger", title: "7 rooms or larger property", subtitle: "Individual assessment", image: apartmentImage },
-  { id: "commercial", title: "Commercial property", subtitle: "Individual assessment", image: apartmentImage },
-  { id: "other", title: "Other property", subtitle: "Individual assessment", image: apartmentImage }
+  { id: "larger", title: "7 rooms or larger property", subtitle: "Individual assessment", image: "/assets/optimized/projects/penthouse.webp" },
+  { id: "commercial", title: "Commercial property", subtitle: "Individual assessment", image: "/assets/optimized/projects/city-apartment.webp" },
+  { id: "other", title: "Other property", subtitle: "Individual assessment", image: "/assets/optimized/projects/modern-villa.webp" }
 ];
 
 const homeQuickConditionOptions = [
@@ -1957,7 +1965,8 @@ export default function OfferCalculator({
                       setState((current) => ({
                         ...current,
                         propertyType: option.id,
-                        roomCount: option.roomCount
+                        roomCount: option.roomCount,
+                        ...(current.propertyType !== option.id ? { livingArea: "", measuredRoomAreas: [] } : {})
                       }));
                       setStep(1);
                     }}
@@ -2018,6 +2027,7 @@ export default function OfferCalculator({
                 <QuickCalculatorStep3
                   state={state}
                   onChange={updateField}
+                  locale={locale}
                 />
               )}
 
@@ -2255,6 +2265,7 @@ export default function OfferCalculator({
                   pendingPhotoCount={pendingPhotos.length}
                   measuredState={state}
                   onMeasuredChange={updateField}
+                  locale={locale}
                 />
               )}
 
