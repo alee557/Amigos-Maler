@@ -4485,6 +4485,70 @@
   font-family: "themeFont", Arial, sans-serif !important;
 }
 
+.quickExtras {
+  margin-top: 28px;
+  overflow: hidden;
+  border: 1px solid rgba(91, 122, 160, .28);
+  border-radius: 20px;
+  background: var(--soft);
+  color: var(--ink);
+  box-shadow: 0 12px 30px rgba(9, 27, 56, .1);
+}
+
+.quickExtrasToggle {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 92px;
+  padding: 18px 22px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.quickExtrasToggle::-webkit-details-marker { display: none; }
+.quickExtrasToggle::marker { content: ""; }
+.quickExtrasToggle:hover { background: rgba(116, 149, 187, .09); }
+.quickExtrasToggle:focus-visible { outline: 3px solid #f6b71b; outline-offset: -4px; }
+
+.quickExtrasIcon {
+  display: grid;
+  flex: 0 0 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #ffbb13, #f45754);
+  color: #071a33;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1;
+}
+.quickExtras[open] .quickExtrasIcon { transform: rotate(45deg); }
+.quickExtrasHeading { display: grid; flex: 1; gap: 4px; min-width: 0; }
+.quickExtrasHeading strong { font-size: clamp(17px, 1.5vw, 22px); line-height: 1.2; }
+.quickExtrasHeading small { font-size: 14px; opacity: .72; }
+.quickExtrasCount { padding: 7px 11px; border-radius: 999px; background: rgba(32, 144, 93, .13); color: #08794c; font-size: 13px; font-weight: 700; white-space: nowrap; }
+.quickExtrasChevron { font-size: 28px; line-height: 1; transition: transform .2s ease; }
+.quickExtras[open] .quickExtrasChevron { transform: rotate(180deg); }
+.quickExtrasBody { padding: 0 22px 24px; border-top: 1px solid rgba(91, 122, 160, .2); }
+.quickExtrasBody > p { margin: 18px 0 0; font-size: 14px; line-height: 1.5; opacity: .78; }
+.quickExtrasGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+.quickExtrasGrid label { box-shadow: none; }
+.quickExtrasGrid input[type="number"] { appearance: textfield; -moz-appearance: textfield; }
+.quickExtrasGrid input[type="number"]::-webkit-inner-spin-button,
+.quickExtrasGrid input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+@media (max-width: 1000px) {
+  .quickExtrasGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 620px) {
+  .quickExtrasToggle { gap: 12px; padding: 16px; }
+  .quickExtrasHeading small { font-size: 12px; }
+  .quickExtrasCount { display: none; }
+  .quickExtrasBody { padding: 0 16px 18px; }
+  .quickExtrasGrid { grid-template-columns: 1fr; }
+}
+
 :global(#calculator-back-selection-button)::after,
 :global(#calculator-back-selection-link)::after,
 :global(#calculator-back-step-button)::after,
