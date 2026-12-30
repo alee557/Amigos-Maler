@@ -1,5 +1,5 @@
 export const ONLINE_BOOKING_PACKAGES = [
-  { id: "consultation", name: "Consultation", projectType: "Other" },
+  { id: "consultation", name: "Project Consultation", projectType: "Other" },
   { id: "painting", name: "Interior painting", projectType: "Painting" },
   { id: "exterior-painting", name: "Exterior painting", projectType: "Painting" },
   { id: "apartment-renovation", name: "Apartment Renovations", projectType: "Renovation" },

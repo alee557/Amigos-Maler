@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import styles from "./PropertyValuePreservation.module.css";
+import PropertyCareFaq from "./PropertyCareFaq";
 import { useLanguage } from "@/components/LanguageProvider";
 import { SUBSCRIPTION_PLANS, amountIncludingVat } from "@/lib/subscriptionCatalog";
 
@@ -32,7 +33,7 @@ function HeroSection() {
         <p className={styles.eyebrow}>{t("IMMOBILIENPFLEGE")}</p>
         <h1>{t("Werterhalt")} <span>{t("für Ihr Zuhause.")}</span></h1>
         <p className={styles.lead}>{t("Schön. Gepflegt. Langfristig wertvoll. Regelmässige Kontrollen, professionelle Ausbesserungen und individuelle Betreuung für Hausbesitzer und Eigentümer.")}</p>
-        <ActionLink>{t("Jetzt Paket entdecken")}</ActionLink>
+        <ActionLink href="#plans">{t("Jetzt Paket entdecken")}</ActionLink>
       </div>
       <img className={styles.imagePlaceholder} src="/assets/property-value-home.webp" alt={t("Gepflegtes, hochwertiges Wohnhaus")} />
     </section>
@@ -283,9 +284,7 @@ function FinalCTA() {
         <h2>{t("Your property deserves a")}<br />{t("solution that lasts.")}</h2>
         <p>{t("Whether it is maintenance, renovation, facade work or long-term property value preservation — we provide personal advice and develop the right approach for your property.")}</p>
         <div className={styles.finalActions}>
-          <ActionLink>{t("Discuss Property Value")}</ActionLink>
-          <ActionLink>{t("Request a Free Consultation")}</ActionLink>
-          <ActionLink href="/contact#contact-form">{t("Frequently Asked Questions")}</ActionLink>
+          <ActionLink href="#faq">{t("Frequently Asked Questions")}</ActionLink>
         </div>
         <div className={styles.finalMeta}><span>AMIGOS MALER GMBH</span><span>{t("OLTEN · SWITZERLAND")}</span><span>{t("PROPERTY VALUE PRESERVATION")}</span></div>
       </div>
@@ -590,6 +589,7 @@ export default function PropertyValuePreservationContent() {
       <AudienceSection />
       <ApproachSection />
       <FinalCTA />
+      <PropertyCareFaq />
     </main>
   );
 }
