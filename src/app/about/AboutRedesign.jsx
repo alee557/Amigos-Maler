@@ -2,6 +2,7 @@
 
 import styles from './AboutRedesign.module.css';
 import { useEffect, useRef, useState } from 'react';
+import { useLanguage } from '@/components/LanguageProvider';
 
 const storyCards = [
   { year: '2016', title: 'The Founding of Amigos Maler', image: '/assets/about-redesign/founding-team.webp', text: 'In 2016, Patricio Arias and his best friend Marco Castillo Guzman founded Amigos Maler GmbH together. Built on friendship, mutual trust, and a shared passion for the painting trade, they established an independent company.' },
@@ -47,6 +48,33 @@ const customerReviews = [
   ['Benjamin Allemann', 'Switzerland', 'You guys are great, friendly, and very helpful. We would book you again anytime.'],
 ];
 
+const heroCopy = {
+  de: {
+    kicker: 'ÜBER UNS',
+    headline: 'Jeder Unternehmer hat ',
+    accent: 'seine Geschichte.',
+    description: 'Unsere Geschichte wird von Menschen, Leidenschaft und dem Vertrauen unserer Kunden geprägt.',
+    photoAlt: 'Amigos Maler Firmengebäude und Servicefahrzeug',
+    action: 'Unsere Geschichte entdecken',
+  },
+  en: {
+    kicker: 'ABOUT US',
+    headline: 'Every entrepreneur has ',
+    accent: 'a story.',
+    description: 'Our story is shaped by people, passion and the trust of our customers.',
+    photoAlt: 'Amigos Maler company building and service van',
+    action: 'Discover our story',
+  },
+  es: {
+    kicker: 'SOBRE NOSOTROS',
+    headline: 'Cada emprendedor tiene ',
+    accent: 'su historia.',
+    description: 'Nuestra historia está formada por personas, pasión y la confianza de nuestros clientes.',
+    photoAlt: 'Edificio y vehículo de servicio de Amigos Maler',
+    action: 'Descubre nuestra historia',
+  },
+};
+
 function Arrow() { return <span className={styles.arrow} aria-hidden="true">→</span>; }
 
 function FounderSection() {
@@ -54,7 +82,7 @@ function FounderSection() {
     <section className="founder-section" id="founder">
       <div className="section-shell founder-grid">
         <div className="founder-visual-wrap reveal-image" id="founderCardWrap"><div className="founder-ambient-glow" id="founderAmbientGlow" aria-hidden="true"></div><div className="founder-card-3d" id="founderCard3d"><figure className="founder-image"><img src="/assets/about-redesign/patricio-arias-portrait.webp" alt="Patricio Arias, Founder and Managing Director of Amigos Maler GmbH" loading="lazy" decoding="async" /><div className="founder-image-glare" id="founderGlare" aria-hidden="true"></div></figure><div className="founder-badge-floating"><div className="badge-icon-wrap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" fill="#FFB800" stroke="#FF7A1A" strokeWidth="1.2" /></svg></div><div className="badge-text"><strong>Swiss Craftsmanship</strong><span>Olten &amp; Greater Switzerland</span></div></div></div></div>
-        <div className="founder-editorial-copy"><div className="reveal-block"><div className="founder-eyebrow"><span className="eyebrow-text">FOUNDER &amp; MANAGING DIRECTOR</span></div><h2 className="founder-name">Patricio Arias</h2><p className="founder-mantra">Craftsmanship. Responsibility. Vision.</p></div><div className="founder-pullquote reveal-block"><span className="quote-mark" aria-hidden="true">“</span><p className="quote-text">We don&apos;t simply paint walls. We create spaces, protect substance, and preserve lasting value.</p></div><div className="founder-narrative reveal-block"><p>To me, authentic craftsmanship means far more than a technically clean finish. It is a personal responsibility toward the building, the architecture, and the trust placed in our hands.</p><p>With Amigos Maler, our ambition is not merely completing projects. We build long-term relationships, delivering meticulous execution and sustainable protection that property owners can count on for generations.</p></div><div className="founder-hallmarks reveal-block"><div className="hallmark-item"><span className="hallmark-num">01</span><div className="hallmark-body"><strong>Personal Accountability</strong><span>Direct client consultation and project oversight from start to finish.</span></div></div><div className="hallmark-item"><span className="hallmark-num">02</span><div className="hallmark-body"><strong>Substance Protection</strong><span>Premium materials and sustainable methods that preserve building value.</span></div></div></div><div className="founder-action-row reveal-block"><div className="founder-signoff"><span className="founder-sig-name">Patricio Arias</span><span className="founder-sig-title">Managing Director · Amigos Maler GmbH</span></div><a href="/contact" className={`${styles.gradientButton} founder-cta-btn`}><span className={`${styles.founderArrow} founder-arrow`} aria-hidden="true"><svg className={styles.founderArrowIcon} viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7" /></svg></span><span>Discuss Your Project</span></a></div></div>
+        <div className="founder-editorial-copy"><div className="reveal-block"><div className="founder-eyebrow"><span className="eyebrow-text">FOUNDER &amp; MANAGING DIRECTOR</span></div><h2 className="founder-name">Patricio Arias</h2><p className="founder-mantra">Craftsmanship. Responsibility. Vision.</p></div><div className="founder-pullquote reveal-block"><span className="quote-mark" aria-hidden="true">“</span><p className="quote-text">We don&apos;t simply paint walls. We create spaces, protect substance, and preserve lasting value.</p></div><div className="founder-narrative reveal-block"><p>To me, authentic craftsmanship means far more than a technically clean finish. It is a personal responsibility toward the building, the architecture, and the trust placed in our hands.</p><p>With Amigos Maler, our ambition is not merely completing projects. We build long-term relationships, delivering meticulous execution and sustainable protection that property owners can count on for generations.</p></div><div className="founder-hallmarks reveal-block"><div className="hallmark-item"><span className="hallmark-num">01</span><div className="hallmark-body"><strong>Personal Accountability</strong><span>Direct client consultation and project oversight from start to finish.</span></div></div><div className="hallmark-item"><span className="hallmark-num">02</span><div className="hallmark-body"><strong>Substance Protection</strong><span>Premium materials and sustainable methods that preserve building value.</span></div></div></div><div className="founder-action-row reveal-block"><div className="founder-signoff"><span className="founder-sig-name">Patricio Arias</span><span className="founder-sig-title">Managing Director · Amigos Maler GmbH</span></div><a href="/online-booking?package=consultation#onlineBookingForm" className={`${styles.gradientButton} founder-cta-btn`}><span className={`${styles.founderArrow} founder-arrow`} aria-hidden="true"><svg className={styles.founderArrowIcon} viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7" /></svg></span><span>Discuss Your Project</span></a></div></div>
       </div>
     </section>
   );
@@ -64,6 +92,8 @@ export default function AboutRedesign() {
   const [expandedStory, setExpandedStory] = useState(null);
   const reviewViewportRef = useRef(null);
   const reviewDragRef = useRef(null);
+  const { locale } = useLanguage();
+  const hero = heroCopy[locale] || heroCopy.de;
 
   useEffect(() => {
     const viewport = reviewViewportRef.current;
@@ -105,16 +135,16 @@ export default function AboutRedesign() {
   }
 
   return <main id="aboutPage" className={styles.aboutPage}>
-    <section className={styles.hero} data-hero>
-      <img className={styles.heroImage} src="/assets/about-redesign/amigos-building-and-van.webp" alt="Amigos Maler service van parked outside the company building" fetchPriority="high" />
-      <div className={styles.heroShade}></div>
+    <section className={styles.hero} data-hero data-i18n-skip>
       <div className={styles.heroInner}>
-        <p className={styles.kicker}>ABOUT US</p>
-        <h1>Every entrepreneur has a story.</h1>
-        <p className={styles.heroText}>Our story is shaped by people, passion,<br />and the trust of our customers.</p>
-        <a id="aboutHeroStoryCta" className={styles.gradientButton} href="#story">Discover Our Story</a>
+        <p className={styles.kicker}>{hero.kicker}</p>
+        <h1>{hero.headline}<span className={styles.heroAccent}>{hero.accent}</span></h1>
+        <figure className={styles.heroPhoto}>
+          <img src="/assets/about-redesign/amigos-building-and-van.webp" alt={hero.photoAlt} fetchPriority="high" />
+        </figure>
+        <p className={styles.heroText}>{hero.description}</p>
+        <a id="aboutHeroStoryCta" className={styles.gradientButton} href="#story">{hero.action}</a>
       </div>
-      <p className={styles.expertise}>Expertise<br /><em>connects.</em></p>
     </section>
     <section className={styles.story} id="story">
       <div className={styles.sectionIntro}><p className={styles.kicker}>OUR STORY</p><h2>Founded on Friendship. <span>Grown Through Trust.</span></h2><p>Amigos Maler GmbH is more than a painting company. It is the story of people who believe in craftsmanship, take responsibility, and passionately create beautiful spaces and better living environments.</p></div>

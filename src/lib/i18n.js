@@ -4822,6 +4822,17 @@ Object.assign(messages.es, {
   "Four working hours by a qualified painter EFZ for minor repairs and touch-ups.": "Cuatro horas de trabajo por un pintor cualificado EFZ para pequeñas reparaciones y retoques."
 });
 
+Object.assign(messages.de, {
+  "Project Consultation": "Projektberatung",
+  "Managing Director · Amigos Maler GmbH": "Geschäftsführer · Amigos Maler GmbH",
+  "Patricio Arias, Founder and Managing Director of Amigos Maler GmbH": "Patricio Arias, Gründer und Geschäftsführer der Amigos Maler GmbH",
+});
+Object.assign(messages.es, {
+  "Project Consultation": "Asesoramiento sobre proyectos",
+  "Managing Director · Amigos Maler GmbH": "Director general · Amigos Maler GmbH",
+  "Patricio Arias, Founder and Managing Director of Amigos Maler GmbH": "Patricio Arias, fundador y director general de Amigos Maler GmbH",
+});
+
 const normalizeMessage = (text) => text.replace(/\s+/g, " ").trim().toLowerCase();
 const messageSources = new Map();
 const keys = new Set(Object.values(messages).flatMap(Object.keys));

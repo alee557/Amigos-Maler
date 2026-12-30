@@ -340,18 +340,48 @@ html body[data-page="home"] #homeHero .hero-scroll-arrow path {
   [data-home-hero] .responsive-hero-copy,
   [data-home-hero] .responsive-hero-brand { display: grid !important; justify-items: center; line-height: 1; }
   html body section[data-home-hero] h1.intro-title .responsive-hero-amigos { color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; text-shadow: 0 2px 18px rgba(0, 0, 0, .35) !important; background: none !important; }
-  [data-home-hero] .responsive-hero-brand { font-weight: 800; }
-  [data-home-hero] .responsive-hero-amigos,
-  [data-home-hero] .responsive-hero-maler { font-size: clamp(3.2rem, 13.5vw, 6rem) !important; line-height: .9 !important; }
-  [data-home-hero] .responsive-hero-maler-line { display: flex !important; align-items: end !important; gap: .14em !important; }
-  [data-home-hero] .responsive-hero-maler-line small {
-    font-size: clamp(2.2rem, 9.2vw, 4.2rem) !important;
-    font-weight: 900 !important;
-    letter-spacing: 0.02em !important;
-    line-height: 0.9 !important;
-    margin-bottom: 0.04em !important;
+  [data-home-hero] .responsive-hero-copy { width: 100%; }
+  [data-home-hero] .responsive-hero-brand {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100%;
+    gap: .25em;
+    font-weight: 800;
+    white-space: nowrap;
   }
-  [data-home-hero] .responsive-hero-heading { margin: .55em 0; font-size: clamp(1.75rem,7.2vw,3rem) !important; font-weight: 500; line-height: .95 !important; }
+  [data-home-hero] .responsive-hero-amigos,
+  [data-home-hero] .responsive-hero-maler {
+    font-size: clamp(28px, 10.2vw, 44px) !important;
+    line-height: 1 !important;
+    letter-spacing: -.055em !important;
+  }
+  [data-home-hero] .responsive-hero-maler-line {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: .06em !important;
+    white-space: nowrap !important;
+  }
+  [data-home-hero] .responsive-hero-maler-line small {
+    display: inline-block !important;
+    writing-mode: vertical-rl !important;
+    transform: rotate(180deg) !important;
+    font-size: clamp(9px, 2.5vw, 12px) !important;
+    font-weight: 800 !important;
+    letter-spacing: .02em !important;
+    line-height: 1 !important;
+    margin: 0 !important;
+  }
+  [data-home-hero] .responsive-hero-heading {
+    display: block !important;
+    width: min(100%, 370px) !important;
+    margin: clamp(25px, 4svh, 36px) auto 0 !important;
+    font-size: clamp(13px, 3.8vw, 17px) !important;
+    font-weight: 500 !important;
+    line-height: 1.35 !important;
+    text-wrap: balance;
+  }
   [data-home-hero] .responsive-hero-services {
     font-size: clamp(.85rem,3.6vw,1.25rem) !important;
     line-height: 1.4;
@@ -362,7 +392,7 @@ html body[data-page="home"] #homeHero .hero-scroll-arrow path {
     flex-direction: column !important;
     align-items: center !important;
     justify-content: flex-start !important;
-    padding-top: max(110px, 13vh) !important;
+    padding-top: clamp(132px, 18svh, 190px) !important;
     pointer-events: none !important;
   }
   html body[data-page="home"] section[data-home-hero] .intro-title {
@@ -377,9 +407,10 @@ html body[data-page="home"] #homeHero .hero-scroll-arrow path {
   html body[data-page="home"] #homeHero #homeIntroScrollHint {
     position: absolute !important;
     left: 50% !important;
-    bottom: max(86px, calc(env(safe-area-inset-bottom) + 64px)) !important;
+    bottom: max(130px, calc(env(safe-area-inset-bottom) + 112px)) !important;
     transform: translateX(-50%) !important;
     font-size: 14px !important;
+    width: calc(100% - 48px) !important;
   }
 }
 

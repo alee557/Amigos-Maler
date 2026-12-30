@@ -1,6 +1,7 @@
 /* eslint-disable react/no-unescaped-entities */
 import HomeSolutionsCarousel from "./HomeSolutionsCarousel";
 import Image from "next/image";
+import HomeHeroScrollCue from "./HomeHeroScrollCue";
 
 // "Homepage Bar" is intentionally hidden for now. Set this to true to restore it unchanged.
 const showHomepageBar = false;
@@ -109,7 +110,7 @@ export default function HomeBeforeOffer() {
                     Professional painting, renovations and real estate solutions.
                 </span>
                 <span className="responsive-hero-copy">
-                    <span className="responsive-hero-brand">
+                    <span className="responsive-hero-brand" data-i18n-skip translate="no">
                         <span className="responsive-hero-amigos">AMIGOS</span>
                         <span className="responsive-hero-maler-line">
                             <span className="responsive-hero-maler">MALER</span>
@@ -119,14 +120,7 @@ export default function HomeBeforeOffer() {
                     <span className="responsive-hero-heading">Professional painting, renovations and real estate solutions.</span>
                 </span>
             </h1>
-            <a id="homeIntroScrollHint" href="#homeHeroWelcome" className="hero-scroll-cue" aria-label="Scroll down and step inside.">
-                <span className="hero-scroll-arrow" aria-hidden="true">
-                    <svg viewBox="0 0 32 32" role="presentation">
-                        <path d="M7 12.5 16 21l9-8.5" />
-                    </svg>
-                </span>
-                <span>Scroll down and step inside.</span>
-            </a>
+            <HomeHeroScrollCue />
             <div className="hero-content">
                 <div className="content-glow"></div>
                 <h2 id="homeHeroWelcome">Welcome to <span className="hero-title-accent">Amigos Home</span></h2>
