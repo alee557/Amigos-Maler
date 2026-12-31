@@ -5213,13 +5213,13 @@ html:not([data-theme="amigos-dark"]) body:has(.color-hero) .site-header .header-
     display: none !important;
 }
 
-/* Final Color & Material header CTA contrast override. */
-html[data-theme] body #siteHeader.site-header.image-hero-header:not(.is-scrolled):not(.scrolled) .header-actions .customer-header-btn,
-html[data-theme] body #siteHeader.site-header.image-hero-header:not(.is-scrolled):not(.scrolled) .header-actions .header-btn,
-html[data-theme] body #siteHeader.site-header.image-hero-header:not(.is-scrolled):not(.scrolled) .header-actions .customer-header-btn:hover,
-html[data-theme] body #siteHeader.site-header.image-hero-header:not(.is-scrolled):not(.scrolled) .header-actions .header-btn:hover,
-html[data-theme] body #siteHeader.site-header.image-hero-header:not(.is-scrolled):not(.scrolled) .header-actions .customer-header-btn *,
-html[data-theme] body #siteHeader.site-header.image-hero-header:not(.is-scrolled):not(.scrolled) .header-actions .header-btn * {
+/* The light hero needs dark labels; dark mode uses white labels on its dark image. */
+html[data-theme="amigos-light"] body #siteHeader.site-header.image-hero-header:not(.is-scrolled):not(.scrolled) .header-actions .customer-header-btn,
+html[data-theme="amigos-light"] body #siteHeader.site-header.image-hero-header:not(.is-scrolled):not(.scrolled) .header-actions .header-btn,
+html[data-theme="amigos-light"] body #siteHeader.site-header.image-hero-header:not(.is-scrolled):not(.scrolled) .header-actions .customer-header-btn:hover,
+html[data-theme="amigos-light"] body #siteHeader.site-header.image-hero-header:not(.is-scrolled):not(.scrolled) .header-actions .header-btn:hover,
+html[data-theme="amigos-light"] body #siteHeader.site-header.image-hero-header:not(.is-scrolled):not(.scrolled) .header-actions .customer-header-btn *,
+html[data-theme="amigos-light"] body #siteHeader.site-header.image-hero-header:not(.is-scrolled):not(.scrolled) .header-actions .header-btn * {
     color: #000 !important;
     -webkit-text-fill-color: #000 !important;
     stroke: #000 !important;
