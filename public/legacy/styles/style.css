@@ -3579,7 +3579,8 @@ WHY AMIGOS
     font-weight: 700;
     color: #ffffff;
     margin-bottom: 10px;
-    white-space: nowrap;
+    white-space: normal;
+    overflow-wrap: anywhere;
 }
 
 .sp-expanded p {
@@ -18603,4 +18604,24 @@ html[data-theme="amigos-dark"] body[data-page="home"] section.plans-section#plan
     margin: 0 !important;
     color: rgba(255, 255, 255, .78) !important;
     font-size: clamp(18px, 1.12vw, 22px) !important;
-    ... [truncated for diff preview]
+}
+
+/* The Why Amigos section keeps its light surface in both themes. */
+html body[data-page="home"] #why-amigos .section-tag {
+    color: #9b4514 !important;
+    -webkit-text-fill-color: #9b4514 !important;
+}
+
+html body[data-page="home"] #why-amigos .why-content h2,
+html body[data-page="home"] #why-amigos .stat h3,
+html body[data-page="home"] #why-amigos .stat:hover h3 {
+    color: #071a33 !important;
+    -webkit-text-fill-color: #071a33 !important;
+}
+
+html body[data-page="home"] #why-amigos .why-content p,
+html body[data-page="home"] #why-amigos .stat span,
+html body[data-page="home"] #why-amigos .stat:hover span {
+    color: #394b60 !important;
+    -webkit-text-fill-color: #394b60 !important;
+}

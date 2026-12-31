@@ -1825,15 +1825,15 @@ export default function OfferCalculator({
         <aside className={styles.embeddedRail}>
           {isHomeQuickQuote ? (
             <div className={styles.sidebarModeCard}>
-              <span className={styles.sidebarModeKicker}>QUICK &amp; NON-BINDING</span>
-              <h3 className={styles.sidebarModeTitle}>Your estimate, step by step.</h3>
+              <span className={styles.sidebarModeKicker}>{t("QUICK & NON-BINDING")}</span>
+              <h3 className={styles.sidebarModeTitle}>{t("Your estimate, step by step.")}</h3>
               <p className={styles.sidebarModeDesc}>
-                Choose your package, location, size and condition. We will then show your estimated price range.
+                {t("Choose your package, location, size and condition. We will then show your estimated price range.")}
               </p>
               <ul className={styles.detailedCtaList}>
-                <li>No wall measurements required</li>
-                <li>Secure e-mail verification</li>
-                <li>Personal review by the Amigos team</li>
+                <li>{t("No wall measurements required")}</li>
+                <li>{t("Secure e-mail verification")}</li>
+                <li>{t("Personal review by the Amigos team")}</li>
               </ul>
             </div>
           ) : (

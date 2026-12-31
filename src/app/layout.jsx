@@ -20,7 +20,7 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="de" suppressHydrationWarning>
+    <html lang="de" translate="no" suppressHydrationWarning>
       <body suppressHydrationWarning>
         {publicOrigin && <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify({
           "@context":"https://schema.org", "@type":"HousePainter", "@id":publicOrigin+"/#business",

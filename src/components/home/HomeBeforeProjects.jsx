@@ -4,12 +4,12 @@ import { useLanguage } from "@/components/LanguageProvider";
 import styles from "./HomeBeforeProjects.module.css";
 
 export default function HomeBeforeProjects() {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   return (
     <>
 
     {/*7115*/}
-    <section id="why-amigos" className={`why-amigos ${styles.whyAmigos}`} data-i18n-skip>
+    <section id="why-amigos" className={`why-amigos ${styles.whyAmigos}`} data-i18n-skip lang={locale} translate="no">
         <div className="why-container">
             <div className="why-content reveal">
                 <span className="section-tag">{t("Why Amigos?")}</span>

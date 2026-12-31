@@ -5153,6 +5153,41 @@ Object.assign(messages.en, {
   "Sie haben im Rahmen des auf Sie anwendbaren Datenschutzrechts das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Datenbearbeitung und Widerspruch gegen unsere Datenbearbeitungen. Bitte wenden Sie sich hierzu direkt per E-Mail an": "Under the data protection law applicable to you, you have the right to access, correct and delete your data, restrict its processing and object to our processing. Please contact us directly by email at"
 });
 
+Object.assign(messages.de, {
+  "QUICK & NON-BINDING": "SCHNELL & UNVERBINDLICH",
+  "Your estimate, step by step.": "Ihre Kostenschätzung – Schritt für Schritt.",
+  "Choose your package, location, size and condition. We will then show your estimated price range.": "Wählen Sie Paket, Standort, Grösse und Zustand. Anschliessend zeigen wir Ihnen eine geschätzte Preisspanne.",
+  "No wall measurements required": "Keine Wandmessung erforderlich",
+  "Secure e-mail verification": "Sichere E-Mail-Bestätigung",
+  "Personal review by the Amigos team": "Persönliche Prüfung durch das Amigos-Team",
+  "Protect and increase long-term property value.": "Den Wert Ihrer Immobilie langfristig schützen und steigern.",
+  "Interior & exterior painting with premium, long-lasting finishes.": "Innen- und Aussenanstriche mit hochwertigen, langlebigen Oberflächen.",
+  "Professional drywall & plaster installation and repair.": "Professioneller Trockenbau sowie Gipserarbeiten und Reparaturen.",
+  "Restore beauty while preserving architectural value.": "Schönheit wiederherstellen und den architektonischen Wert bewahren.",
+  "Get properties ready for sale or new tenants.": "Immobilien für den Verkauf oder neue Mieter vorbereiten.",
+  "Smooth spray finishes for doors, frames, shutters and suitable components.": "Glatte Spritzlackierungen für Türen, Rahmen, Fensterläden und geeignete Bauteile.",
+  "Fast repair, drying coordination and clean surface restoration after water damage.": "Schnelle Reparatur, Koordination der Trocknung und saubere Wiederherstellung nach Wasserschäden.",
+  "Professional mold analysis, certified removal and durable prevention for healthy indoor air.": "Professionelle Schimmelanalyse, fachgerechte Entfernung und nachhaltige Vorbeugung für gesunde Raumluft.",
+  "Plan and visualize your project before work begins.": "Planen und visualisieren Sie Ihr Projekt vor Arbeitsbeginn.",
+  "Painting": "Malerarbeiten",
+  "Facades": "Fassaden",
+  "Apartment Renovation": "Wohnungsrenovation",
+  "Spray Painting": "Spritzlackierung",
+  "Water Damage": "Wasserschäden",
+  "Mold Remediation": "Schimmelsanierung",
+  "Digital Project Planning": "Digitale Projektplanung"
+});
+
+Object.assign(messages.es, {
+  "QUICK & NON-BINDING": "RÁPIDO Y SIN COMPROMISO",
+  "Your estimate, step by step.": "Su presupuesto, paso a paso.",
+  "Choose your package, location, size and condition. We will then show your estimated price range.": "Elija el paquete, la ubicación, el tamaño y el estado. Después le mostraremos un rango de precios estimado.",
+  "No wall measurements required": "No es necesario medir las paredes",
+  "Secure e-mail verification": "Verificación segura por correo electrónico",
+  "Personal review by the Amigos team": "Revisión personal del equipo Amigos",
+  "Protect and increase long-term property value.": "Proteja y aumente el valor de su inmueble a largo plazo."
+});
+
 const normalizeMessage = (text) => text.replace(/\s+/g, " ").trim().toLowerCase();
 const messageSources = new Map();
 const keys = new Set(Object.values(messages).flatMap(Object.keys));
