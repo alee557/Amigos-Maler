@@ -5,12 +5,13 @@ function cx(...classes) {
   return classes.filter(Boolean).join(" ");
 }
 
-export function QuickCalculatorStep1({ packages, selectedId, onSelect }) {
+export function QuickCalculatorStep1({ packages, selectedId, onSelect, locale }) {
+  const isGerman = locale === "de";
   return (
     <div className={styles.stepPanel}>
-      <span className={styles.stepKicker}>01 Choose Painting Package</span>
-      <h2>Choose your property category.</h2>
-      <p>Use the room category as a guide. Your estimate uses the actual floor area.</p>
+      <span className={styles.stepKicker}>01 {isGerman ? "Malerpaket wählen" : "Choose Painting Package"}</span>
+      <h2>{isGerman ? "Wählen Sie Ihr Malerpaket" : "Choose your property category."}</h2>
+      <p>{isGerman ? "Wählen Sie die passende Zimmerkategorie. Ihre Kostenschätzung basiert auf der tatsächlichen Wohnfläche." : "Use the room category as a guide. Your estimate uses the actual floor area."}</p>
       <div className={styles.propertyGrid}>
         {packages.map((option) => {
           const selected = selectedId === option.id;
@@ -35,7 +36,7 @@ export function QuickCalculatorStep1({ packages, selectedId, onSelect }) {
                 <div className={cx(styles.quickPackageFace, styles.quickPackageBack)} aria-hidden="true">
                   <strong>{option.packageBackTitle}</strong>
                   <div className={styles.quickPackagePricing}>
-                    <p>Estimate based on the actual floor area and project details.</p>
+                    <p>{isGerman ? "Die Kostenschätzung basiert auf der tatsächlichen Wohnfläche und Ihren Projektangaben." : "Estimate based on the actual floor area and project details."}</p>
                   </div>
                 </div>
               </div>
@@ -47,13 +48,15 @@ export function QuickCalculatorStep1({ packages, selectedId, onSelect }) {
   );
 }
 
-export function QuickCalculatorStep2({ LocationFields, state, onFieldChange, onStreetChange }) {
+export function QuickCalculatorStep2({ LocationFields, state, onFieldChange, onStreetChange, locale }) {
+  const isGerman = locale === "de";
   return (
     <div className={styles.stepPanel}>
-      <span className={styles.stepKicker}>02 Location</span>
-      <h2>Where is the property located?</h2>
-      <p>Enter the address for the apartment you would like us to paint.</p>
+      <span className={styles.stepKicker}>02 {isGerman ? "Standort" : "Location"}</span>
+      <h2>{isGerman ? "Wo befindet sich die Immobilie?" : "Where is the property located?"}</h2>
+      <p>{isGerman ? "Geben Sie die Adresse der Wohnung ein, die Sie streichen lassen möchten." : "Enter the address for the apartment you would like us to paint."}</p>
       <LocationFields
+        locale={locale}
         street={state.customerInfo.address}
         postalCode={state.postalCode}
         city={state.locationCity}
@@ -69,8 +72,8 @@ export function QuickCalculatorStep3({ state, onChange, locale }) {
   const isGerman = locale === "de";
   return (
     <div className={styles.stepPanel}>
-      <span className={styles.stepKicker}>03 Net living area</span>
-      <h2>How large is the living space?</h2>
+      <span className={styles.stepKicker}>03 {isGerman ? "Nettowohnfläche" : "Net living area"}</span>
+      <h2>{isGerman ? "Wie gross ist die Wohnfläche?" : "How large is the living space?"}</h2>
       <p>{isGerman ? "Geben Sie die gesamte Nettowohnfläche ein oder erfassen Sie die Fläche jedes Raums einzeln." : "Enter the total net living area, or add each room area separately."}</p>
       <div className={styles.customerGrid}>
         <label>
@@ -130,9 +133,9 @@ export function QuickCalculatorStep4({
   const selectedExtras = MEASURED_EXTRAS.filter((item) => Number(measuredState.measuredExtras?.[item.id]) > 0).length;
   return (
     <div className={styles.stepPanel}>
-      <span className={styles.stepKicker}>04 Condition &amp; Photos</span>
-      <h2>What condition is the apartment in?</h2>
-      <p>Tell us what needs to be prepared before painting.</p>
+      <span className={styles.stepKicker}>04 {isGerman ? "Zustand und Fotos" : "Condition & Photos"}</span>
+      <h2>{isGerman ? "In welchem Zustand ist die Wohnung?" : "What condition is the apartment in?"}</h2>
+      <p>{isGerman ? "Beschreiben Sie, welche Vorarbeiten vor dem Streichen nötig sind." : "Tell us what needs to be prepared before painting."}</p>
 
       <div className={styles.conditionCardGrid} style={{ marginTop: "18px" }}>
         {conditionOptions.map((option) => (
@@ -203,26 +206,26 @@ export function QuickCalculatorStep4({
 
       <div className={styles.quickFinalGrid}>
         <label className={styles.notesField} style={{ marginTop: "16px" }}>
-          <span>Notes or other information</span>
+          <span>{isGerman ? "Anmerkungen oder weitere Informationen" : "Notes or other information"}</span>
           <textarea
             value={notes}
-            placeholder="Tell us anything else about the apartment or project."
+            placeholder={isGerman ? "Teilen Sie uns weitere Einzelheiten zur Wohnung oder zum Projekt mit." : "Tell us anything else about the apartment or project."}
             onChange={(event) => onNotesChange(event.target.value)}
           />
         </label>
 
         <div className={styles.uploadPanel}>
-          <h3>Photos</h3>
+          <h3>{isGerman ? "Fotos" : "Photos"}</h3>
           <label className={cx(styles.photoDrop, styles.quickPhotoDrop)}>
-            <span>Upload at least one photo (JPG, PNG, max. 10 MB)</span>
+            <span>{isGerman ? "Laden Sie mindestens ein Foto hoch (JPG, PNG, max. 10 MB)" : "Upload at least one photo (JPG, PNG, max. 10 MB)"}</span>
             <span className={styles.quickPhotoButton}>
-              Choose photos
+              {isGerman ? "Fotos auswählen" : "Choose photos"}
               <input type="file" accept="image/jpeg,image/png" multiple onChange={onPhotosChange} />
             </span>
           </label>
           {pendingPhotoCount > 0 && (
             <p className={styles.notice} role="status" style={{ marginTop: "10px" }}>
-              {pendingPhotoCount} photo{pendingPhotoCount === 1 ? "" : "s"} ready to attach.
+              {pendingPhotoCount} {isGerman ? (pendingPhotoCount === 1 ? "Foto bereit zum Anhängen." : "Fotos bereit zum Anhängen.") : `photo${pendingPhotoCount === 1 ? "" : "s"} ready to attach.`}
             </p>
           )}
         </div>

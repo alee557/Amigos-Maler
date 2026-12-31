@@ -1,11 +1,37 @@
 import { translateMessage } from "./i18n.js";
 
 const german = {
+  "Property": "Objekt",
+  "Description": "Beschreibung",
+  "Photos": "Fotos",
+  "Could not save the balance.": "Das Guthaben konnte nicht gespeichert werden.",
+  "Could not save contract details.": "Die Vertragsdaten konnten nicht gespeichert werden.",
+  "No email captured yet": "Noch keine E-Mail-Adresse erfasst",
+  "Olten and surroundings": "Olten und Umgebung",
+  "Olten district": "Bezirk Olten",
+  "Aarau region": "Region Aarau",
+  "Solothurn region": "Region Solothurn",
+  "Basel region": "Region Basel",
+  "Lucerne region": "Region Luzern",
+  "Bern region": "Region Bern",
+  "← All customers": "← Alle Kunden",
+  "Projects · Melanie": "Projekte · Melanie",
+  "title": "Titel",
+  "location": "Ort",
+  "details": "Details",
+  "price": "Preis",
+  "amount": "Betrag",
+  "rooms": "Zimmer",
+  "area": "Fläche",
+  "gallery": "Galerie",
+  "documents": "Dokumente",
   "Admin Appointments | Amigos Maler": "Termine | Amigos Maler",
   "Admin Dashboard | Amigos Maler": "Übersicht | Amigos Maler",
   "Admin Enquiries | Amigos Maler": "Anfragen | Amigos Maler",
   "Admin Login | Amigos Maler": "Admin-Anmeldung | Amigos Maler",
   "Admin Users | Amigos Maler": "Kundenkonten | Amigos Maler",
+  "Customer record | Amigos Maler": "Kundendatensatz | Amigos Maler",
+  "Invoices | Amigos Maler": "Rechnungen | Amigos Maler",
   "Orders | Amigos Admin": "Bestellungen | Amigos Admin",
   "CRM | Amigos Maler": "CRM | Amigos Maler",
   "Calculator Pricing | Amigos Maler Admin": "Kalkulator-Preise | Amigos Maler Admin",
@@ -57,6 +83,21 @@ const german = {
   "Recent Notes": "Neueste Notizen",
   "Internal project history and context.": "Interner Projektverlauf und Zusatzinformationen.",
   "Customer records": "Kundendaten",
+  "Customer record": "Kundendatensatz",
+  "All customers": "Alle Kunden",
+  "Registered portal account": "Registriertes Portalkonto",
+  "No portal account": "Kein Portalkonto",
+  "Enquiries, appointments, projects and subscriptions linked to this email address.": "Anfragen, Termine, Projekte und Abonnemente zu dieser E-Mail-Adresse.",
+  "Record": "Datensatz",
+  "View all": "Alle ansehen",
+  "No records yet.": "Noch keine Einträge.",
+  "Customer records, with or without portal access": "Kundendaten mit oder ohne Portalzugang",
+  "Customer Accounts": "Kundenkonten",
+  "Customers": "Kunden",
+  "Portal access": "Portalzugang",
+  "Registered": "Registriert",
+  "No account": "Kein Konto",
+  "All known customers, including enquiries and orders without a portal account. Records are grouped by email.": "Alle bekannten Kunden, auch aus Anfragen und Bestellungen ohne Portalkonto. Datensätze werden nach E-Mail-Adresse zusammengefasst.",
   "Needs review": "Prüfung erforderlich",
   "Scheduling queue": "Offene Terminplanung",
   "Payment follow-up": "Zahlungen nachverfolgen",
@@ -72,6 +113,10 @@ const german = {
   "Open attention items": "Offene Vorgänge",
   "Enquiries, appointments and chats": "Anfragen, Termine und Chats",
   "Admin summary": "Admin-Übersicht",
+  "Dark mode": "Dunkelmodus",
+  "Light mode": "Hellmodus",
+  "Switzerland": "Schweiz",
+  "TBD": "Offen",
   "Latest appointments": "Neueste Termine",
   "Requested dates and when each booking was received.": "Wunschtermine und Eingangsdatum der Buchungen.",
   "Open calendar": "Kalender öffnen",
@@ -102,6 +147,19 @@ const german = {
   "Manage customers, enquiries, appointments, and future client operations.": "Verwalten Sie Kunden, Anfragen und Termine.",
   "Subscriptions": "Abonnemente",
   "Orders": "Bestellungen",
+  "Property Care": "Immobilienpflege",
+  "Property Care subscriptions": "Immobilienpflege-Abonnemente",
+  "active": "aktiv",
+  "total": "insgesamt",
+  "Contracts, time balances and upcoming appointments.": "Verträge, Zeitguthaben und anstehende Termine.",
+  "Contract": "Vertrag",
+  "Balance": "Guthaben",
+  "Next appointment": "Nächster Termin",
+  "No verified balance yet": "Noch kein bestätigtes Guthaben",
+  "available": "verfügbar",
+  "used": "genutzt",
+  "reserved": "reserviert",
+  "Recorded through": "Erfasst bis",
   "Confirmed subscription orders": "Bestätigte Abo-Bestellungen",
   "Customer, plan, billing and activation status.": "Kunde, Paket, Abrechnung und Aktivierungsstatus.",
   "Order": "Bestellung",
@@ -178,6 +236,9 @@ const german = {
   "Target region": "Zielregion",
   "Estimated distance (km)": "Geschätzte Distanz (km)",
   "Travel costs": "Fahrtkosten",
+  "Zurich region": "Region Zürich",
+  "Rest of Switzerland": "Übrige Schweiz",
+  "Swiss comparison zone": "Schweizweite Vergleichszone",
   "Test the same calculation as the Quick Quote, including unsaved rate changes.": "Test mit der gleichen Berechnungslogik wie der Quick-Angebotsrechner, einschliesslich ungespeicherter Tarifänderungen.",
   "Net living area (m²)": "Nettowohnfläche (m²)",
   "Agreed kilometres": "Vereinbarte Kilometer",
@@ -189,6 +250,7 @@ const german = {
   "Additional items": "Zusatzpositionen",
   "Check the area, kilometres and quantities.": "Bitte Fläche, Kilometer und Mengen prüfen.",
   "Projects Chat": "Projektchat",
+  "LIVE CHAT": "LIVE-CHAT",
   "Customers": "Kunden",
   "Users": "Benutzer",
   "Customer Accounts": "Kundenkonten",
@@ -196,6 +258,13 @@ const german = {
   "Name": "Name",
   "Joined": "Registriert am",
   "Invoices": "Rechnungen",
+  "Invoice": "Rechnung",
+  "Invoice records": "Rechnungen",
+  "Customer invoices currently recorded in the Amigos portal.": "Aktuell im Amigos-Portal erfasste Kundenrechnungen.",
+  "Amount": "Betrag",
+  "Issued": "Ausgestellt am",
+  "Due date": "Fällig am",
+  "No invoices yet.": "Noch keine Rechnungen vorhanden.",
   "Reply could not be sent right now.": "Die Antwort konnte gerade nicht gesendet werden.",
   "Projects Inbox": "Projekt-Posteingang",
   "Main Inbox": "Allgemeiner Posteingang",
@@ -397,6 +466,9 @@ const german = {
   "Email": "E-Mail",
   "English": "Englisch",
   "Projects": "Projekte",
+  "Projects chat": "Projektchat",
+  "Express Service": "Express-Service",
+  "Express Refresh": "Express-Auffrischung",
   "Save changes": "Änderungen speichern",
   "Unassigned": "Nicht zugewiesen",
   "Standard": "Standard",
@@ -484,6 +556,21 @@ export function translateAdminText(value, locale) {
   if (translatedCount) return value.replace(value.trim(), translatedCount[1] + (translatedCount[1] === "1" ? " price setting saved." : " price settings saved."));
   const translation = localize(text);
   if (translation) return value.replace(value.trim(), translation);
+  if (text === "PLZ" && locale === "en") return value.replace(value.trim(), "Postal code");
+  const indexedStart = text.match(/^(Start time|Startzeit) (\d+)$/);
+  if (indexedStart) return value.replace(value.trim(), `${localize(indexedStart[1]) || indexedStart[1]} ${indexedStart[2]}`);
+  const optionalField = text.match(/^(amount|rooms|area|Betrag|Zimmer|Fläche) \(optional\)$/);
+  if (optionalField) return value.replace(value.trim(), `${localize(optionalField[1]) || optionalField[1]} (${localize("(optional)")?.slice(1, -1) || "optional"})`);
+  const approvedPublicField = text.match(/^(Approved public|Für die Veröffentlichung freigegeben) (gallery|documents|Galerie|Dokumente) (— HTTPS URLs, one per line \(maximum 12\)|— HTTPS-Adressen, eine pro Zeile \(maximal 12\))$/);
+  if (approvedPublicField) return value.replace(value.trim(), approvedPublicField.slice(1).map(part => localize(part) || part).join(" "));
+  const bookingTitle = text.match(/^(Online booking|Online-Buchung|Consultation|Beratung): (.+)$/);
+  if (bookingTitle) {
+    const translatedPrefix = localize(bookingTitle[1]) || bookingTitle[1];
+    const translatedService = localize(bookingTitle[2]) || bookingTitle[2];
+    if (translatedPrefix !== bookingTitle[1] || translatedService !== bookingTitle[2]) {
+      return value.replace(value.trim(), `${translatedPrefix}: ${translatedService}`);
+    }
+  }
   const translated = translateMessage(text, locale);
   if (translated !== text) return value.replace(value.trim(), translated);
   if (text.includes(" · ")) {

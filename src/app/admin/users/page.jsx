@@ -1,3 +1,4 @@
+import Link from "next/link";
 import AdminShell from "@/components/admin/AdminShell";
 import { getAdminCustomers } from "@/lib/adminStore";
 import { getCurrentAdmin } from "@/lib/currentAdmin";
@@ -18,12 +19,12 @@ export default async function AdminUsersPage() {
   const customers = await getAdminCustomers();
 
   return (
-    <AdminShell activePath="/admin/users" admin={admin} eyebrow="Customers" title="Users">
+    <AdminShell activePath="/admin/users" admin={admin} eyebrow="CRM" title="Customers">
       <section className={styles.tableCard}>
         <div className={styles.tableHeader}>
           <div>
-            <h2>Customer Accounts</h2>
-            <p>Registered users and their account activity.</p>
+            <h2>Customer records</h2>
+            <p>All known customers, including enquiries and orders without a portal account. Records are grouped by email.</p>
           </div>
         </div>
 
@@ -32,6 +33,7 @@ export default async function AdminUsersPage() {
             <tr>
               <th>Name</th>
               <th>Email</th>
+              <th>Portal access</th>
               <th>Joined</th>
               <th>Enquiries</th>
               <th>Appointments</th>
@@ -41,8 +43,9 @@ export default async function AdminUsersPage() {
           <tbody>
             {customers.map((customer) => (
               <tr key={customer.id}>
-                <td data-admin-record>{customer.name}</td>
+                <td><Link href={`/admin/users/${encodeURIComponent(customer.email)}`} data-admin-record>{customer.name}</Link></td>
                 <td>{customer.email}</td>
+                <td>{customer.registered ? "Registered" : "No account"}</td>
                 <td>{customer.joined}</td>
                 <td>{customer.enquiries}</td>
                 <td>{customer.appointments}</td>

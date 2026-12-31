@@ -20,6 +20,7 @@ const legacyPages = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   agentRules: false,
+  devIndicators: false,
   distDir: process.env.NEXT_DIST_DIR || ".next",
   allowedDevOrigins: ["localhost", "127.0.0.1"],
   turbopack: {

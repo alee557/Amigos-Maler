@@ -608,3 +608,70 @@
   font-size: 11.5px;
   color: rgba(255, 255, 255, 0.55);
 }
+
+:global([data-admin-theme="dark"]) .wrapper :is(.headerBar, .sectionCard, .simulatorCard, .tabBtnActive) {
+  background: #11243b;
+  border-color: #29415b;
+}
+
+:global([data-admin-theme="dark"]) .wrapper :is(.priceCard, .rowItem, .dataTable th, .plzCode, .inputPrefix, .regionBadge, .tabPill, .pctBadge) {
+  background: #1a3049;
+  border-color: #29415b;
+}
+
+:global([data-admin-theme="dark"]) .wrapper :is(.priceCardDirty, .rowItemDirty, .tableRowDirty) {
+  background: #453421 !important;
+  border-color: #bd873e;
+}
+
+:global([data-admin-theme="dark"]) .wrapper :is(.title, .sectionTitle, .priceCardLabel, .rowInfo strong, .dataTable td, .tabBtnActive, .plzCode) {
+  color: #f5f8fc;
+}
+
+:global([data-admin-theme="dark"]) .wrapper :is(.subtitle, .sectionDesc, .priceCardDesc, .rowInfo span, .dataTable th, .tableUnit, .regionBadge, .tabBtn, .inputPrefix, .pctBadge) {
+  color: #afbed0;
+}
+
+:global([data-admin-theme="dark"]) .wrapper :is(.inputWrap, .compactInput, .tableInput, .simField select, .simField input, .resetBtn) {
+  background: #11243b;
+  border-color: #3c5873;
+  color: #f5f8fc;
+}
+
+:global([data-admin-theme="dark"]) .wrapper :is(.numberInput, .simField label) { color: #f5f8fc; }
+:global([data-admin-theme="dark"]) .wrapper .tabsNav { border-color: #29415b; }
+:global([data-admin-theme="dark"]) .wrapper .tabBtnActive { color: #f5f8fc; }
+:global([data-admin-theme="dark"]) .wrapper .dataTable td { border-color: #29415b; }
+
+:global([data-admin-theme="dark"]) .wrapper .saveBtn:disabled {
+  border: 1px solid #66809b;
+  background: #29415b;
+  color: #e5eef8;
+  box-shadow: none;
+}
+
+:global([data-admin-theme="dark"]) .wrapper .saveBtnActive:not(:disabled) {
+  background: #f6be10;
+  color: #071a33;
+}
+
+:global([data-admin-theme="dark"]) .wrapper .tabPill {
+  border: 1px solid #66809b;
+  background: #29415b;
+  color: #f5f8fc;
+}
+
+:global([data-admin-theme="dark"]) .wrapper .tabBtnActive .tabPill {
+  border-color: #f6be10;
+  background: #f6be10;
+  color: #071a33;
+}
+
+:global([data-admin-theme="dark"]) .wrapper :is(.liveBadge, .estCostBadge) {
+  background: #163d38;
+  color: #a7f3d0;
+}
+
+:global([data-admin-theme="dark"]) .wrapper .inputDirty {
+  color: #ffd27a;
+}

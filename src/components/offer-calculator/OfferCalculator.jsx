@@ -117,7 +117,7 @@ const homeQuickImages = [
 const homeQuickPropertyTypes = [
   ...ROOM_GUIDE.map(([id, rooms, area], index) => ({
     id, title: rooms + "-room apartment", subtitle: area + " m² guidance",
-    roomCount: index + 1, packageBackTitle: rooms + "-room apartment", image: homeQuickImages[index]
+    roomCount: index + 1, roomLabel: rooms, packageBackTitle: rooms + "-room apartment", image: homeQuickImages[index]
   })),
   { id: "larger", title: "7 rooms or larger property", subtitle: "Individual assessment", image: "/assets/optimized/projects/penthouse.webp" },
   { id: "commercial", title: "Commercial property", subtitle: "Individual assessment", image: "/assets/optimized/projects/city-apartment.webp" },
@@ -527,12 +527,13 @@ function ComponentDetailFields({ components, details, onChange }) {
 
 /* Both journeys ask for the location before pricing, so the travel cost is based on the
    customer's postcode rather than a flat fallback. */
-function LocationFields({ postalCode, city, onChange, street = "", onStreetChange = null }) {
+function LocationFields({ postalCode, city, onChange, street = "", onStreetChange = null, locale = "en" }) {
+  const isGerman = locale === "de";
   return (
     <div className={cx(styles.quantityGrid, styles.locationGrid)} style={{ marginTop: "16px" }}>
       {onStreetChange && (
         <label className={styles.quantityField}>
-          <span>Street and house number</span>
+          <span>{isGerman ? "Strasse und Hausnummer" : "Street and house number"}</span>
           <div>
             <input
               type="text"
@@ -544,7 +545,7 @@ function LocationFields({ postalCode, city, onChange, street = "", onStreetChang
         </label>
       )}
       <label className={styles.quantityField}>
-        <span>Postal Code (PLZ)</span>
+          <span>{isGerman ? "Postleitzahl (PLZ)" : "Postal Code (PLZ)"}</span>
         <div style={{ position: "relative", display: "flex", alignItems: "center" }}>
           <span className={styles.locationInputIcon}>
             <ComponentIcon iconKey="pin" />
@@ -555,13 +556,13 @@ function LocationFields({ postalCode, city, onChange, street = "", onStreetChang
             inputMode="numeric"
             maxLength={4}
             value={postalCode}
-            placeholder="e.g. 4600 (Olten & surroundings)"
+            placeholder={isGerman ? "z. B. 4600 (Olten und Umgebung)" : "e.g. 4600 (Olten & surroundings)"}
             onChange={(event) => onChange("postalCode", event.target.value.replace(/\D/g, "").slice(0, 4))}
           />
         </div>
       </label>
       <label className={styles.quantityField}>
-        <span>City / Town</span>
+        <span>{isGerman ? "Ort" : "City / Town"}</span>
         <div>
           <input
             type="text"
@@ -667,7 +668,15 @@ export default function OfferCalculator({
   // Homepage block (spec §8): the Quick Quote runs directly, with the Detailed Quote
   // offered alongside as a link to its own page rather than as an in-place mode switch.
   const isHomeQuickQuote = embedded && isSimple && homeQuickQuote;
-  const currentStepMeta = isHomeQuickQuote ? homeQuickStepMeta : (isSimple ? simpleStepMeta : detailedStepMeta);
+  const currentStepMeta = isHomeQuickQuote ? homeQuickStepMeta.map((item, index) => ({
+    ...item,
+    title: locale === "de" ? ["Malerpaket", "Standort", "Wohnfläche", "Zustand und Fotos", "Ihre Angaben", "E-Mail bestätigen", "Preis"][index] : item.title
+  })) : (isSimple ? simpleStepMeta : detailedStepMeta);
+  const homeQuickPackages = homeQuickPropertyTypes.map((option) => {
+    if (locale !== "de") return option;
+    const title = option.roomCount ? `${option.roomLabel}-Zimmer-Wohnung` : ({ larger: "Immobilie mit 7 oder mehr Zimmern", commercial: "Gewerbeimmobilie", other: "Andere Immobilie" }[option.id]);
+    return { ...option, title, packageBackTitle: title, subtitle: option.roomCount ? `${ROOM_GUIDE[option.roomCount - 1][2]} m² (Richtwert)` : "Individuelle Beurteilung" };
+  });
   // Detailed inputs run 0–4 since Location was added as step 05 (§7B); the simple flow
   // still ends its inputs at 3, with 4 as its contact screen.
   const inputStepCount = isSimple ? 4 : 5;
@@ -1885,10 +1894,10 @@ export default function OfferCalculator({
           {isHomeQuickQuote && (
             <header className={styles.quickQuoteIntro}>
               <div className={styles.quickQuoteTopBar}>
-                <span className={styles.sidebarModeKicker}>Your Painting Package at a Glance</span>
-                <h2>Your estimated quote in just a few steps</h2>
+                <span className={styles.sidebarModeKicker}>{locale === "de" ? "Ihr Malerpaket auf einen Blick" : "Your Painting Package at a Glance"}</span>
+                <h2>{locale === "de" ? "Ihre Kostenschätzung in wenigen Schritten" : "Your estimated quote in just a few steps"}</h2>
               </div>
-              <p>Simple. Fast. No obligation. Receive your price after entering your e-mail address.</p>
+              <p>{locale === "de" ? "Einfach. Schnell. Unverbindlich. Nach Angabe Ihrer E-Mail-Adresse erhalten Sie Ihren Preis." : "Simple. Fast. No obligation. Receive your price after entering your e-mail address."}</p>
             </header>
           )}
           {/* PROGRESS BAR */}
@@ -1898,7 +1907,7 @@ export default function OfferCalculator({
               if (isHomeQuickQuote) homeQuickStepAnchorRef.current = node;
             }}
             className={cx(styles.progressNav, isSimple && styles.progressNavSimple, isHomeQuickQuote && styles.progressNavHomeQuick)}
-            aria-label="Calculator progress"
+            aria-label={locale === "de" ? "Fortschritt der Kalkulation" : "Calculator progress"}
             data-calculator-progress
             onPointerDown={handleProgressPointerDown}
             onPointerMove={handleProgressPointerMove}
@@ -1955,7 +1964,8 @@ export default function OfferCalculator({
               {step === 0 && (
                 isHomeQuickQuote ? (
                   <QuickCalculatorStep1
-                    packages={homeQuickPropertyTypes}
+                    packages={homeQuickPackages}
+                    locale={locale}
                     selectedId={state.propertyType}
                     onSelect={(option) => {
                       setPriceRange("");
@@ -2016,6 +2026,7 @@ export default function OfferCalculator({
               {isHomeQuickQuote && step === 1 && (
                 <QuickCalculatorStep2
                   LocationFields={LocationFields}
+                  locale={locale}
                   state={state}
                   onFieldChange={updateField}
                   onStreetChange={(value) => updateCustomerInfo("address", value)}
@@ -2249,11 +2260,18 @@ export default function OfferCalculator({
               {/* HOMEPAGE QUICK MODE — STEP 4: Condition & Photos */}
               {isHomeQuickQuote && step === 3 && (
                 <QuickCalculatorStep4
-                  conditionOptions={homeQuickConditionOptions}
+                  conditionOptions={locale === "de" ? homeQuickConditionOptions.map((option) => ({
+                    ...option,
+                    title: ({ good: "Guter Zustand", minor_repairs: "Kleinere Ausbesserungen", renovation: "Renovierung erforderlich" })[option.id],
+                    desc: ({ good: "Keine grösseren Vorarbeiten nötig.", minor_repairs: "Kleine Spachtelarbeiten oder Haarrisse.", renovation: "Umfangreichere Vorarbeiten oder Sanierungen nötig." })[option.id]
+                  })) : homeQuickConditionOptions}
                   selectedCondition={state.condition}
                   onConditionChange={(value) => updateField("condition", value)}
                   renderConditionCard={renderConditionCard}
-                  specialWorkOptions={specialWorkOptions}
+                  specialWorkOptions={locale === "de" ? specialWorkOptions.map((option) => ({
+                    ...option,
+                    title: ({ mould: "Schimmel", nicotine: "Nikotinverfärbungen", water_damage: "Wasserschaden", cracks: "Risse und Spachtelarbeiten", wallpaper_removal: "Tapeten entfernen", substrate_preparation: "Spezielle Untergrundvorbereitung", other: "Sonstiges" })[option.id]
+                  })) : specialWorkOptions}
                   selectedSpecialWork={state.specialWork}
                   onSpecialWorkToggle={toggleSpecialWork}
                   notes={state.projectNotes}
@@ -2292,9 +2310,9 @@ export default function OfferCalculator({
                   {/* SIMPLE MODE — STEP 4: Contact + Send Code */}
                   {isSimple && step === 4 && (
                     <div className={styles.stepPanel}>
-                      <span className={styles.stepKicker}>{isHomeQuickQuote ? "05 Your Details" : "05 Your Quote"}</span>
-                      <h2>Your estimated quote is ready.</h2>
-                      <p>Enter your contact details to receive your personal AMIGOS estimated quotation.</p>
+                      <span className={styles.stepKicker}>{isHomeQuickQuote ? (locale === "de" ? "05 Ihre Angaben" : "05 Your Details") : "05 Your Quote"}</span>
+                      <h2>{isHomeQuickQuote && locale === "de" ? "Ihre Kostenschätzung ist bereit." : "Your estimated quote is ready."}</h2>
+                      <p>{isHomeQuickQuote && locale === "de" ? "Geben Sie Ihre Kontaktdaten ein, um Ihre persönliche AMIGOS Kostenschätzung zu erhalten." : "Enter your contact details to receive your personal AMIGOS estimated quotation."}</p>
                       <LockedPricePlaceholder />
 
                       {!isHomeQuickQuote && <label className={styles.notesField} style={{ marginTop: "16px" }}>
@@ -2346,9 +2364,9 @@ export default function OfferCalculator({
 
                       <div className={styles.customerGrid} style={{ marginTop: "16px" }}>
                         {[
-                          ["firstName", "First Name *"],
-                          ["lastName", "Last Name *"],
-                          ["phone", isHomeQuickQuote ? "Phone *" : "Phone (optional)"]
+                          ["firstName", isHomeQuickQuote && locale === "de" ? "Vorname *" : "First Name *"],
+                          ["lastName", isHomeQuickQuote && locale === "de" ? "Nachname *" : "Last Name *"],
+                          ["phone", isHomeQuickQuote ? (locale === "de" ? "Telefon *" : "Phone *") : "Phone (optional)"]
                         ].map(([key, label]) => (
                           <label key={key}>
                             <span>{label}</span>
@@ -2361,11 +2379,11 @@ export default function OfferCalculator({
                           </label>
                         ))}
                         {isHomeQuickQuote && <>
-                          <label><span>Company (if applicable)</span><input value={state.customerInfo.company || ""} onChange={(event) => updateCustomerInfo("company", event.target.value)} /></label>
-                          <label><span>Preferred date (optional)</span><input type="date" value={state.measuredPreferredDate || ""} onChange={(event) => updateField("measuredPreferredDate", event.target.value)} /></label>
+                          <label><span>{locale === "de" ? "Firma (falls zutreffend)" : "Company (if applicable)"}</span><input value={state.customerInfo.company || ""} onChange={(event) => updateCustomerInfo("company", event.target.value)} /></label>
+                          <label><span>{locale === "de" ? "Wunschtermin (optional)" : "Preferred date (optional)"}</span><input type="date" value={state.measuredPreferredDate || ""} onChange={(event) => updateField("measuredPreferredDate", event.target.value)} /></label>
                         </>}
                         <label style={{ gridColumn: "1 / -1" }}>
-                          <span>E-Mail Address *</span>
+                          <span>{isHomeQuickQuote && locale === "de" ? "E-Mail-Adresse *" : "E-Mail Address *"}</span>
                           <input
                             type="email"
                             value={state.email}
@@ -2386,14 +2404,14 @@ export default function OfferCalculator({
 
                       <div className={styles.navActions} style={{ marginTop: "16px" }}>
                         <button type="button" className={styles.secondaryAction} onClick={() => setStep(3)}>
-                          BACK
+                          {isHomeQuickQuote && locale === "de" ? "ZURÜCK" : "BACK"}
                         </button>
                         <ProgressAction
                           reasons={contactIssues()}
                           busy={busy}
                           onClick={submitContactAndSendCode}
                         >
-                          {busy ? "SENDING…" : "GET MY ESTIMATED QUOTE →"}
+                          {busy ? (isHomeQuickQuote && locale === "de" ? "WIRD GESENDET…" : "SENDING…") : (isHomeQuickQuote && locale === "de" ? "KOSTENSCHÄTZUNG ANFORDERN →" : "GET MY ESTIMATED QUOTE →")}
                         </ProgressAction>
                       </div>
                     </div>
@@ -2402,9 +2420,9 @@ export default function OfferCalculator({
                   {/* SIMPLE MODE — STEP 10 / HOMEPAGE QUICK STEP 5: Code Verification */}
                   {isSimple && ((isHomeQuickQuote && step === 5) || (!isHomeQuickQuote && step === 10)) && (
                     <div className={styles.verifyPanel}>
-                      <span className={styles.stepKicker}>{isHomeQuickQuote ? "06 OTP & Quote Reveal" : "05 Verify E-Mail"}</span>
-                      <h2>Check your e-mail</h2>
-                      <p>Enter the four-digit code we sent to <strong>{state.email}</strong>.</p>
+                      <span className={styles.stepKicker}>{isHomeQuickQuote ? (locale === "de" ? "06 E-Mail bestätigen" : "06 OTP & Quote Reveal") : "05 Verify E-Mail"}</span>
+                      <h2>{isHomeQuickQuote && locale === "de" ? "Prüfen Sie Ihre E-Mails" : "Check your e-mail"}</h2>
+                      <p>{isHomeQuickQuote && locale === "de" ? "Geben Sie den vierstelligen Code ein, den wir an" : "Enter the four-digit code we sent to"} <strong>{state.email}</strong>{isHomeQuickQuote && locale === "de" ? " gesendet haben." : "."}</p>
 
                       {notice && <p className={styles.notice}>{notice}</p>}
                       {errors.general && <p className={styles.error}>{errors.general}</p>}
@@ -2431,10 +2449,10 @@ export default function OfferCalculator({
                         ))}
                       </div>
                       <button className={styles.primaryAction} type="button" onClick={verifyCode} disabled={busy}>
-                        {busy ? "VERIFYING…" : "VERIFY E-MAIL"}
+                        {busy ? (isHomeQuickQuote && locale === "de" ? "WIRD GEPRÜFT…" : "VERIFYING…") : (isHomeQuickQuote && locale === "de" ? "E-MAIL BESTÄTIGEN" : "VERIFY E-MAIL")}
                       </button>
                       <button className={styles.textButton} type="button" onClick={resendCode} disabled={busy}>
-                        Didn&apos;t receive the code? Send again
+                        {isHomeQuickQuote && locale === "de" ? "Keinen Code erhalten? Erneut senden" : "Didn't receive the code? Send again"}
                       </button>
                     </div>
                   )}
@@ -2443,27 +2461,27 @@ export default function OfferCalculator({
                   {isSimple && ((isHomeQuickQuote && step === 6) || (!isHomeQuickQuote && step === 11)) && (
                     <div className={styles.pricePanel}>
                       <div className={styles.successMark}>✓</div>
-                      <span className={styles.stepKicker}>E-mail successfully verified</span>
-                      <h2>Your personal estimated quotation</h2>
+                      <span className={styles.stepKicker}>{isHomeQuickQuote && locale === "de" ? "E-Mail erfolgreich bestätigt" : "E-mail successfully verified"}</span>
+                      <h2>{isHomeQuickQuote && locale === "de" ? "Ihre persönliche Kostenschätzung" : "Your personal estimated quotation"}</h2>
 
                       <div className={styles.summaryPanel} style={{ marginTop: "16px" }}>
-                        <h3>Your project summary</h3>
+                        <h3>{isHomeQuickQuote && locale === "de" ? "Ihre Projektübersicht" : "Your project summary"}</h3>
                         <dl>
-                          <div><dt>Property</dt><dd>{(isHomeQuickQuote ? homeQuickPropertyTypes : quickPropertyTypes).find((o) => o.id === state.propertyType)?.title || "Not selected"}</dd></div>
-                          {(state.livingArea || state.measuredRoomAreas?.length > 0) && <div><dt>Living space</dt><dd>{state.measuredRoomAreas?.length ? state.measuredRoomAreas.reduce((sum, area) => sum + Number(area), 0).toFixed(2) : state.livingArea} m²</dd></div>}
-                          <div><dt>Scope</dt><dd>{workScopeOptions.find((o) => o.id === state.workScope)?.title || state.workScope}</dd></div>
-                          <div><dt>Rooms</dt><dd>{state.roomCount} {t("room(s)")} · {t(state.roomSize)} {t("size")}</dd></div>
-                          <div><dt>Condition</dt><dd>{conditionOptions.find((o) => o.id === state.condition)?.title || state.condition}</dd></div>
-                          <div><dt>Location</dt><dd>{state.postalCode} {state.locationCity}</dd></div>
-                          {!quickBreakdown && <div><dt>Travel costs</dt><dd>Included</dd></div>}
+                          <div><dt>{isHomeQuickQuote && locale === "de" ? "Immobilie" : "Property"}</dt><dd>{(isHomeQuickQuote ? homeQuickPackages : quickPropertyTypes).find((o) => o.id === state.propertyType)?.title || (locale === "de" ? "Nicht ausgewählt" : "Not selected")}</dd></div>
+                          {(state.livingArea || state.measuredRoomAreas?.length > 0) && <div><dt>{isHomeQuickQuote && locale === "de" ? "Wohnfläche" : "Living space"}</dt><dd>{state.measuredRoomAreas?.length ? state.measuredRoomAreas.reduce((sum, area) => sum + Number(area), 0).toFixed(2) : state.livingArea} m²</dd></div>}
+                          <div><dt>{isHomeQuickQuote && locale === "de" ? "Leistungsumfang" : "Scope"}</dt><dd>{isHomeQuickQuote && locale === "de" ? ({ walls_ceilings: "Wände und Decken", walls: "Nur Wände", ceilings: "Nur Decken" }[state.workScope] || state.workScope) : (workScopeOptions.find((o) => o.id === state.workScope)?.title || state.workScope)}</dd></div>
+                          <div><dt>{isHomeQuickQuote && locale === "de" ? "Zimmer" : "Rooms"}</dt><dd>{state.roomCount} {t("room(s)")} · {t(state.roomSize)} {t("size")}</dd></div>
+                          <div><dt>{isHomeQuickQuote && locale === "de" ? "Zustand" : "Condition"}</dt><dd>{isHomeQuickQuote && locale === "de" ? ({ good: "Guter Zustand", minor_repairs: "Kleinere Ausbesserungen", renovation: "Renovierung erforderlich" }[state.condition] || state.condition) : (conditionOptions.find((o) => o.id === state.condition)?.title || state.condition)}</dd></div>
+                          <div><dt>{isHomeQuickQuote && locale === "de" ? "Standort" : "Location"}</dt><dd>{state.postalCode} {state.locationCity}</dd></div>
+                          {!quickBreakdown && <div><dt>{isHomeQuickQuote && locale === "de" ? "Anfahrtskosten" : "Travel costs"}</dt><dd>{isHomeQuickQuote && locale === "de" ? "Separat nach vereinbarten Kilometern" : "Calculated separately using agreed kilometres"}</dd></div>}
                         </dl>
                       </div>
 
                       {quickBreakdown ? <QuickQuoteBreakdown quote={quickBreakdown} german={locale === "de"} /> : <div style={{ margin: "20px 0 8px", textAlign: "center" }}>
                         <strong className={styles.priceRange}>{priceRange}</strong>
-                        <p style={{ margin: "6px 0 0", fontSize: "0.9rem", color: "var(--color-muted, #888)" }}>Estimated price incl. VAT</p>
+                        <p style={{ margin: "6px 0 0", fontSize: "0.9rem", color: "var(--color-muted, #888)" }}>{isHomeQuickQuote && locale === "de" ? "Richtpreis inkl. MWST" : "Estimated price incl. VAT"}</p>
                       </div>}
-                      <p>This estimate is non-binding and based on your project details. The final price may vary after review or an on-site inspection.</p>
+                      <p>{isHomeQuickQuote && locale === "de" ? "Diese Kostenschätzung ist unverbindlich und basiert auf Ihren Projektangaben. Der endgültige Preis kann nach Prüfung oder einer Besichtigung abweichen." : "This estimate is non-binding and based on your project details. The final price may vary after review or an on-site inspection."}</p>
 
                       {notice && <p className={styles.notice} style={{ marginTop: "12px" }}>{notice}</p>}
                       {errors.general && <p className={styles.error} style={{ marginTop: "12px" }}>{errors.general}</p>}
@@ -2471,11 +2489,11 @@ export default function OfferCalculator({
                       <div className={styles.finalActions} style={{ marginTop: "20px" }}>
                         {quickBreakdown && quickBreakdown.agreedKm == null && (
                           <button className={styles.secondaryAction} type="button" onClick={refreshMeasuredQuote} disabled={busy}>
-                            Check updated estimate
+                            {isHomeQuickQuote && locale === "de" ? "Aktualisierte Kostenschätzung prüfen" : "Check updated estimate"}
                           </button>
                         )}
                         <button className={styles.primaryAction} type="button" onClick={() => submitRequest("OFFER")} disabled={busy}>
-                          {busy ? "SUBMITTING…" : "REQUEST OFFER"}
+                          {busy ? (isHomeQuickQuote && locale === "de" ? "WIRD GESENDET…" : "SUBMITTING…") : (isHomeQuickQuote && locale === "de" ? "OFFERTE ANFORDERN" : "REQUEST OFFER")}
                         </button>
                         {sessionId && (!quickBreakdown || quickBreakdown.status === "ESTIMATE") && (
                           <a

@@ -94,7 +94,7 @@ export default async function AdminCrmPage() {
           </thead>
           <tbody>
             {projects.map((project) => (
-              <tr key={project.id}>
+              <tr key={project.id} id={`project-${project.id}`}>
                 <td className={styles.projectCell}>
                   <strong data-admin-record>{project.title}</strong>
                   <span>{project.email}</span>

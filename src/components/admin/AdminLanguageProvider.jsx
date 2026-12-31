@@ -6,6 +6,7 @@ import styles from "./Admin.module.css";
 
 const AdminLanguage = createContext(null);
 const storageKey = "amigos-admin-language";
+const themeStorageKey = "amigos-admin-theme";
 const attributes = ["aria-label", "title", "placeholder", "alt"];
 const ignored = "script, style, textarea, [data-admin-record]";
 
@@ -17,13 +18,18 @@ function translateValue(value, previous, locale) {
 
 export default function AdminLanguageProvider({ children }) {
   const [locale, setLocale] = useState(null);
+  const [theme, setTheme] = useState("light");
   const scope = useRef(null);
   const textSources = useRef(new WeakMap());
   const attributeSources = useRef(new WeakMap());
 
   useEffect(() => {
     const saved = window.localStorage.getItem(storageKey);
-    const frame = requestAnimationFrame(() => setLocale(saved === "en" ? "en" : "de"));
+    const savedTheme = window.localStorage.getItem(themeStorageKey);
+    const frame = requestAnimationFrame(() => {
+      setLocale(saved === "en" ? "en" : "de");
+      setTheme(savedTheme === "dark" ? "dark" : "light");
+    });
     return () => cancelAnimationFrame(frame);
   }, []);
 
@@ -69,13 +75,18 @@ export default function AdminLanguageProvider({ children }) {
   return (
     <AdminLanguage.Provider value={{
       locale: locale ?? "de",
+      theme,
       ready: locale !== null,
       changeLocale(value) {
         window.localStorage.setItem(storageKey, value);
         setLocale(value);
+      },
+      changeTheme(value) {
+        window.localStorage.setItem(themeStorageKey, value);
+        setTheme(value);
       }
     }}>
-      <div ref={scope} className={styles.languageScope} lang={locale ?? "de"} data-i18n-skip>
+      <div ref={scope} className={styles.languageScope} lang={locale ?? "de"} data-admin-theme={theme} data-i18n-skip>
         {children}
       </div>
     </AdminLanguage.Provider>
@@ -99,4 +110,22 @@ export function AdminLanguageSwitch() {
 export function useAdminLanguage() {
   const { locale } = useContext(AdminLanguage);
   return { t: (message) => translateAdminText(message, locale) };
+}
+
+export function AdminThemeSwitch() {
+  const { theme, changeTheme } = useContext(AdminLanguage);
+  const label = theme === "dark" ? "Light mode" : "Dark mode";
+
+  return (
+    <button
+      type="button"
+      className={styles.themeSwitch}
+      aria-label={label}
+      aria-pressed={theme === "dark"}
+      onClick={() => changeTheme(theme === "dark" ? "light" : "dark")}
+    >
+      <span aria-hidden="true">{theme === "dark" ? "☀" : "☾"}</span>
+      {label}
+    </button>
+  );
 }

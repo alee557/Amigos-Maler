@@ -63,8 +63,11 @@ export default function CapacityEditor() {
         <span>Europe/Zurich</span>
       </div>
       <div className={styles.capacityFields}>
-        <label><span>Workday</span><input className={styles.control} name="day" type="date"
-          min={swissToday()} required value={day} onChange={event => changeDay(event.target.value)} disabled={saving} /></label>
+        <div className={styles.capacityDateAction}>
+          <label><span>Workday</span><input className={styles.control} name="day" type="date"
+            min={swissToday()} required value={day} onChange={event => changeDay(event.target.value)} disabled={saving} /></label>
+          <button className={styles.primaryButton} disabled={!current || saving}>Save availability</button>
+        </div>
         {current && (
           <label><span>Capacity</span><select className={styles.control} name="availability"
             value={current.availability} onChange={event => setDraft({ ...current, availability: event.target.value })} disabled={saving}>
@@ -87,7 +90,6 @@ export default function CapacityEditor() {
           <button className={styles.miniButton} type="button" onClick={() => changeTimes([...current.expressTimes, ""])}>Add start time</button>
         </fieldset>
       )}
-      <button className={styles.primaryButton} disabled={!current || saving}>Save availability</button>
       <p className={styles.formNotice} role="status">{status}</p>
     </form>
   );

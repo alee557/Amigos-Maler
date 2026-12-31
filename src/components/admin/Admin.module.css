@@ -34,13 +34,15 @@
 .sidebar {
   position: sticky;
   top: 0;
-  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
   padding: 22px 16px;
   display: flex;
   flex-direction: column;
   gap: 24px;
   background: var(--am-navy);
   color: var(--am-panel);
+  overflow: hidden;
 }
 
 .sidebarTop {
@@ -70,6 +72,11 @@
 .nav {
   display: grid;
   gap: 6px;
+  min-height: 0;
+  flex: 1 1 auto;
+  align-content: start;
+  overflow-y: auto;
+  scrollbar-width: thin;
 }
 
 .navLabel {
@@ -107,7 +114,9 @@
 }
 
 .adminCard {
-  margin-top: auto;
+  flex: 0 0 auto;
+  min-width: 0;
+  margin-top: 0;
   padding: 14px;
   display: flex;
   align-items: center;
@@ -144,14 +153,15 @@
   text-transform: uppercase;
 }
 
+.adminCard > div { min-width: 0; flex: 1; }
+
 .adminCard strong {
   display: block;
-  max-width: 160px;
   margin-top: 5px;
-  overflow: hidden;
   color: var(--am-panel);
   font-size: 13px;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
 }
 
 .main {
@@ -460,33 +470,35 @@
 }
 
 .crmHero {
-  min-height: 250px;
-  margin-bottom: 16px;
-  padding: clamp(24px, 4vw, 44px);
+  min-height: 138px;
+  margin-bottom: 12px;
+  padding: 20px 26px;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: 28px;
-  border-radius: 24px;
+  gap: 20px;
+  border-radius: 18px;
   background:
     linear-gradient(135deg, rgba(7, 26, 51, .92), rgba(16, 40, 68, .82)),
     url("/assets/services-imags/property-value-hero.webp") center/cover;
-  color: var(--am-panel);
-  box-shadow: 0 28px 90px rgba(16, 34, 56, .18);
+  color: #fff;
+  box-shadow: 0 12px 32px rgba(16, 34, 56, .12);
 }
 
+.crmHero > div:first-child { min-width: 0; }
+
 .crmHero h2 {
-  max-width: 820px;
-  margin: 12px 0 0;
-  font-size: clamp(36px, 4vw, 68px);
-  line-height: .98;
-  letter-spacing: 0;
+  max-width: 760px;
+  margin: 5px 0 0;
+  font-size: clamp(23px, 2vw, 32px);
+  line-height: 1.12;
+  letter-spacing: -.02em;
 }
 
 .crmHeroMeta {
-  min-width: 220px;
-  padding: 22px;
-  border-radius: 18px;
+  min-width: 132px;
+  padding: 12px 16px;
+  border-radius: 12px;
   background: rgba(255, 253, 248, .1);
   backdrop-filter: blur(12px);
 }
@@ -494,13 +506,21 @@
 .crmHeroMeta strong {
   display: block;
   color: var(--am-ochre);
-  font-size: 58px;
+  font-size: 34px;
   line-height: 1;
 }
 
 .crmHeroMeta span {
   color: rgba(255, 253, 248, .74);
-  font-weight: 900;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+@media (max-width: 760px) {
+  .crmHero { align-items: flex-start; flex-direction: column; padding: 18px; gap: 14px; }
+  .crmHero h2 { font-size: clamp(22px, 5vw, 28px); }
+  .crmHeroMeta { display: flex; align-items: center; gap: 10px; padding: 8px 12px; }
+  .crmHeroMeta strong { font-size: 26px; }
 }
 
 .stageStrip {
@@ -906,7 +926,7 @@
 }
 
 .loginCard>.brand {
-  grid-row: 1 / span 4;
+  grid-row: 1 / span 5;
   padding: 34px;
   align-items: flex-start;
   flex-direction: column;
@@ -938,6 +958,12 @@
   margin: 0 42px 22px;
   color: var(--am-text);
   line-height: 1.6;
+}
+
+.loginCard > .languageSwitch {
+  grid-column: 2;
+  min-width: 0;
+  margin: 0 42px 20px;
 }
 
 .loginForm {
@@ -1028,9 +1054,10 @@
 
   .loginCard>.brand {
     grid-row: auto;
+    min-height: 220px;
     padding: 24px;
     flex-direction: row;
-    align-items: center;
+    align-items: flex-start;
   }
 
   .loginCard h1,
@@ -1040,6 +1067,11 @@
     grid-column: 1;
     margin-left: 24px;
     margin-right: 24px;
+  }
+
+  .loginCard > .languageSwitch {
+    grid-column: 1;
+    margin: 0 24px 20px;
   }
 }
 
@@ -1092,6 +1124,14 @@
   background:
     radial-gradient(circle at 20% 12%, rgba(246, 190, 16, .18), transparent 34%),
     var(--am-navy);
+}
+
+.loginCard > .brand {
+  background-image:
+    linear-gradient(180deg, rgba(7, 26, 51, .55), rgba(7, 26, 51, .08) 45%, rgba(7, 26, 51, .82)),
+    url("/assets/about-redesign/amigos-building-and-van.webp");
+  background-position: center;
+  background-size: cover;
 }
 
 .brand img {
@@ -1386,13 +1426,13 @@
 /* Operations dashboard — dense enough for daily work, calm enough to scan. */
 .dashboardHero {
   position: relative;
-  min-height: 250px;
-  margin-bottom: 18px;
-  padding: clamp(28px, 4vw, 52px);
+  min-height: 126px;
+  margin-bottom: 14px;
+  padding: 20px 26px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 220px;
-  gap: 34px;
-  align-items: end;
+  gap: 18px;
+  align-items: center;
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, .12);
   border-radius: 28px;
@@ -1423,7 +1463,7 @@
 
 .dashboardDate {
   display: block;
-  margin-bottom: 20px;
+  margin-bottom: 8px;
   color: #ffd36b;
   font-size: 13px;
   font-weight: 850;
@@ -1432,21 +1472,21 @@
 .dashboardHero h2 {
   max-width: 820px;
   margin: 0;
-  font-size: clamp(36px, 4.6vw, 70px);
-  line-height: .96;
+  font-size: clamp(26px, 2.2vw, 38px);
+  line-height: 1.08;
   letter-spacing: -.035em;
 }
 
 .dashboardHero p {
   max-width: 720px;
-  margin: 22px 0 0;
+  margin: 8px 0 0;
   color: rgba(255, 255, 255, .7);
   font-size: clamp(16px, 1.25vw, 19px);
   line-height: 1.55;
 }
 
 .attentionMeter {
-  padding: 24px;
+  padding: 14px 18px;
   border: 1px solid rgba(255,255,255,.16);
   border-radius: 22px;
   background: rgba(255,255,255,.08);
@@ -1463,16 +1503,16 @@
 
 .attentionMeter strong {
   display: block;
-  margin: 14px 0 12px;
+  margin: 6px 0;
   color: #fff;
-  font-size: 68px;
+  font-size: 38px;
   line-height: .8;
 }
 
 .metricCard {
   position: relative;
-  min-height: 158px;
-  padding: 22px;
+  min-height: 130px;
+  padding: 16px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -1506,8 +1546,8 @@
 }
 
 .metricCard > strong {
-  margin: 18px 0 16px;
-  font-size: 48px;
+  margin: 12px 0;
+  font-size: 36px;
   line-height: .8;
 }
 
@@ -1519,6 +1559,12 @@
 
 .metricCard > div span { font-weight: 900; }
 .metricCard > div small { color: var(--am-text); }
+.statsGrid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+.metricCard > div small { display: none; }
+.metricCard > div span { font-size: 13px; }
+@media (max-width: 1023px) { .statsGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .statsGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .statsGrid { grid-template-columns: 1fr; } }
 .metricnavy { --metric-color: #143c67; }
 .metriccoral { --metric-color: #e5474f; }
 .metricgold { --metric-color: #c88a13; }
@@ -1527,7 +1573,7 @@
 .metricgreen { --metric-color: #24786f; }
 
 .dashboardWorkGrid {
-  margin-bottom: 18px;
+  margin: 18px 0;
   display: grid;
   grid-template-columns: minmax(0, 1.65fr) minmax(300px, .65fr);
   gap: 18px;
@@ -1655,6 +1701,8 @@
   border-bottom: 1px solid rgba(15, 42, 73, .07);
 }
 .enquiryRow > div { min-width: 0; display: grid; gap: 5px; }
+.dashboardRequestSummary { min-width: 0; }
+.dashboardRequestSummary .bookingSummary { width: 100%; min-width: 0; }
 .enquiryRow strong { color: var(--am-navy); }
 .enquiryRow span { overflow: hidden; color: var(--am-text); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
 .enquiryRow p { display: -webkit-box; margin: 0; overflow: hidden; color: var(--am-text); line-height: 1.45; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
@@ -1696,7 +1744,7 @@
   .appointmentRow { grid-template-columns: 60px minmax(0, 1fr) 140px; }
   .appointmentRow .dashboardStatus { display: none; }
   .enquiryRow { grid-template-columns: 1fr 1fr 150px; }
-  .enquiryRow > p { grid-column: 1 / 3; grid-row: 2; }
+  .enquiryRow > .dashboardRequestSummary { grid-column: 1 / 3; grid-row: 2; }
 }
 
 @media (max-width: 760px) {
@@ -1708,7 +1756,7 @@
   .dateTile { width: 50px; height: 56px; }
   .panelHeading { align-items: flex-start; flex-direction: column; }
   .enquiryRow { grid-template-columns: 1fr; }
-  .enquiryRow > p { grid-column: auto; grid-row: auto; }
+  .enquiryRow > .dashboardRequestSummary { grid-column: auto; grid-row: auto; }
   .crmToolbar { align-items: flex-start; flex-direction: column; }
 }
 
@@ -1920,7 +1968,9 @@
 .capacityHeading h2 { margin: 0; color: var(--admin-foreground); font-size: 18px; }
 .capacityHeading p { margin: 5px 0 0; color: var(--admin-muted); font-size: 13px; }
 .capacityHeading > span { padding: 6px 9px; border-radius: 999px; background: #fff7ed; color: #9a3412; font-size: 11px; font-weight: 800; }
-.capacityFields { display: grid; grid-template-columns: minmax(190px, 260px) minmax(170px, 220px) auto; gap: 12px; align-items: end; margin-top: 18px; }
+.capacityFields { display: grid; grid-template-columns: minmax(0, 700px) minmax(170px, 220px); gap: 12px; align-items: end; margin-top: 18px; }
+.capacityDateAction { display: grid; grid-template-columns: minmax(190px, 1fr) auto; align-items: end; gap: 12px; }
+.capacityDateAction .primaryButton { min-height: 40px; white-space: nowrap; }
 .capacityFields label,
 .inlineForm label { display: grid; gap: 6px; color: var(--admin-foreground); font-size: 12px; font-weight: 800; }
 
@@ -2026,6 +2076,11 @@ textarea.control { min-height: 92px; resize: vertical; }
   .chatTimeline { min-height: 420px; }
 }
 
+@media (max-width: 480px) {
+  .capacityDateAction { grid-template-columns: 1fr; }
+  .capacityDateAction .primaryButton { width: 100%; }
+}
+
 .languageScope {
   display: contents;
 }
@@ -2045,4 +2100,182 @@ textarea.control { min-height: 92px; resize: vertical; }
   background: var(--am-panel);
   border: 1px solid var(--am-line);
   border-radius: 6px;
+}
+
+.themeSwitch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--admin-border);
+  border-radius: 9px;
+  background: var(--admin-card);
+  color: var(--admin-foreground);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.themeSwitch:hover { border-color: var(--logo-orange); }
+.themeSwitch:focus-visible { outline: 2px solid var(--logo-orange); outline-offset: 2px; }
+.themeSwitch span { font-size: 20px; line-height: 1; }
+
+.languageScope[data-admin-theme="dark"] .adminPage {
+  --admin-bg: #09182c;
+  --admin-card: #11243b;
+  --admin-border: #29415b;
+  --admin-muted: #afbed0;
+  --admin-foreground: #f5f8fc;
+  --am-panel: #11243b;
+  --am-muted-panel: #1a3049;
+  --am-cream: #09182c;
+  --am-ink: #f5f8fc;
+  --am-text: #afbed0;
+  --am-line: #29415b;
+  color-scheme: dark;
+  color: var(--admin-foreground);
+}
+
+.languageScope[data-admin-theme="dark"] .adminPage :is(
+  .tableCard, .operationPanel, .quickPanel, .stageStrip, .crmToolbar,
+  .card, .pipelineColumn, .metricCard, .bookingSummary, .bookingSummaryHeading,
+  .chatDesk, .chatList, .chatPanel, .chatPanelHeader, .chatSide,
+  .chatListItemActive, .chatListItem:hover, .chatChannelTabs button,
+  .inlineForm, .deliveryStatus
+) {
+  border-color: var(--admin-border);
+  background: var(--admin-card);
+  color: var(--admin-foreground);
+}
+
+.languageScope[data-admin-theme="dark"] .adminPage :is(
+  .table th, .crmTable th, .table tbody tr:hover, .crmTable tbody tr:hover,
+  .chatTimeline
+) { background: var(--am-muted-panel); color: var(--admin-muted); }
+
+.languageScope[data-admin-theme="dark"] .adminPage :is(
+  .table td, .crmTable td, .metricCard, .metricCard > strong,
+  .enquiryRow strong, .appointmentRow strong, .bookingSummaryHeading strong,
+  .bookingSummaryGrid dd, .panelHeading h2, .card strong, .chatPanelHeader h2
+) { color: var(--admin-foreground); }
+
+.languageScope[data-admin-theme="dark"] .adminPage :is(
+  .control, .statusSelect, .dateInput, input:not([type="checkbox"]), select, textarea,
+  .chatComposer textarea
+) {
+  border-color: var(--admin-border);
+  background: var(--admin-card);
+  color: var(--admin-foreground);
+}
+
+.languageScope[data-admin-theme="dark"] .adminPage :is(
+  .bookingSummaryGrid > div, .bookingSummaryHeading, .chatListHeader,
+  .chatPanelHeader, .chatInfoPanel, .tableHeader
+) { border-color: var(--admin-border); }
+
+.languageScope[data-admin-theme="dark"] .adminPage .chatBubbleRowAdmin .chatBubble {
+  background: #1c4166;
+  color: var(--admin-foreground);
+}
+
+.languageScope[data-admin-theme="dark"] .adminPage .languageSwitch select {
+  border-color: #536880;
+  background: #17304d;
+  color: #fff;
+}
+
+.languageScope[data-admin-theme="dark"] .sidebar {
+  color: #f5f8fc;
+}
+
+.languageScope[data-admin-theme="dark"] .sidebar :is(.brand, .languageSwitch, .adminCard strong) {
+  color: #f5f8fc;
+}
+
+.languageScope[data-admin-theme="dark"] .sidebar :is(.nav a:hover, .navActive) {
+  color: #fff !important;
+}
+
+.languageScope[data-admin-theme="dark"] .adminPage :is(
+  .panelHeading > a, .quickActionList a, .metricContext
+) {
+  color: var(--admin-foreground);
+  border-color: var(--admin-border);
+}
+
+.languageScope[data-admin-theme="dark"] .adminPage .quickActionList a:hover {
+  background: var(--am-muted-panel);
+}
+
+.languageScope[data-admin-theme="dark"] .adminPage .metricContext {
+  color: color-mix(in srgb, var(--metric-color, #ffbf47) 45%, #fff);
+}
+
+.languageScope[data-admin-theme="dark"] .adminPage :is(
+  .stageMetric strong, .crmTable td strong, .table td strong,
+  .personCell strong, .projectCell strong, .customerCell,
+  .workflowCell, .estimateCell, .priorityCell, .photoCell,
+  .dateCell, .serviceCell, .emptyState strong, .appointmentMain strong,
+  .chatListItem strong, .chatInfoPanel h3
+) { color: var(--admin-foreground); }
+
+.languageScope[data-admin-theme="dark"] .adminPage :is(.tableHeader a, .table td a, .crmTable td a) {
+  color: #ffd27a;
+}
+
+.languageScope[data-admin-theme="dark"] .adminPage :is(.requestDetails > summary, .inlineDetails > summary, .tableHeader p span) {
+  color: #ff9ab9;
+}
+
+.languageScope[data-admin-theme="dark"] .adminPage .bookingSummaryHeading span {
+  color: #ffca79;
+}
+
+.languageScope[data-admin-theme="dark"] .adminPage .chatListHeader strong {
+  border: 1px solid #6682a0;
+  background: #1f3b59;
+  color: #fff;
+}
+
+.languageScope[data-admin-theme="dark"] .adminPage .chatList {
+  background: var(--admin-card);
+}
+
+.languageScope[data-admin-theme="dark"] .adminPage .primaryButton {
+  background: #f6be10;
+  color: #071a33;
+}
+
+.languageScope[data-admin-theme="dark"] .adminPage .miniButton {
+  border: 1px solid #617b97;
+  background: #29415b;
+  color: #fff;
+}
+
+.loginForm button {
+  background: linear-gradient(120deg, #f6be10, #f39125 48%, #ff78ac);
+  color: #071a33;
+  animation: none;
+}
+
+@media (max-width: 980px) {
+  .adminPage { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { position: static; height: auto; overflow: visible; gap: 10px; padding: 14px; }
+  .sidebarTop { padding: 0 0 8px; }
+  .sidebar .nav {
+    display: flex;
+    flex: none;
+    gap: 4px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-bottom: 4px;
+    scrollbar-width: thin;
+  }
+  .sidebar .navLabel { display: none; }
+  .sidebar .nav a { flex: 0 0 auto; min-height: 38px; padding: 0 12px; white-space: nowrap; }
+  .sidebar .adminCard { display: none; }
+  .main { min-width: 0; }
 }

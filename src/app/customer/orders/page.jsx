@@ -26,7 +26,7 @@ export default async function CustomerOrdersPage(){
                 <td>
                   {order.balance ? (
                     <details>
-                      <summary>{`${hours.format(order.balance.availableMinutes / 60)} h available`}</summary>
+                      <summary>{hours.format(order.balance.availableMinutes / 60)} h <span>available</span></summary>
                       <dl>
                         <dt>Contract period</dt><dd>{order.balance.periodStart} – {order.balance.periodEnd}</dd>
                         <dt>Reserved time</dt><dd>{hours.format(order.balance.reservedMinutes / 60)} h</dd>

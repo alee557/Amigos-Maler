@@ -172,7 +172,8 @@ try {
     const updatedOrders = await fetch(`${base}/customer/orders`, { headers: { cookie: customerCookie } });
     const html = await updatedOrders.text();
     assert.ok(html.includes("Local work report test"), "The verified report should be visible in the customer portal.");
-    assert.ok(html.includes("10 h available"), "Six hours used or reserved should leave ten available.");
+    const visibleText = html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
+    assert.ok(visibleText.includes("10 h available"), "Six hours used or reserved should leave ten available.");
   }
 
   const damageForm = new FormData();

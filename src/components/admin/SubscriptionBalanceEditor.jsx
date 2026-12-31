@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import styles from "./Admin.module.css";
 
 export default function SubscriptionBalanceEditor({ subscriptionId }) {
+  const router = useRouter();
   const [feedback, setFeedback] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -27,6 +29,7 @@ export default function SubscriptionBalanceEditor({ subscriptionId }) {
       });
       const result = await response.json().catch(() => ({}));
       setFeedback(response.ok ? "Balance recorded in the customer portal." : result.error || "Could not save the balance.");
+      if (response.ok) router.refresh();
     } catch {
       setFeedback("Could not save the balance.");
     } finally {

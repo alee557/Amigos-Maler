@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AdminLanguageSwitch } from "./AdminLanguageProvider";
+import { AdminLanguageSwitch, AdminThemeSwitch } from "./AdminLanguageProvider";
 import Image from "next/image";
 import AdminLogoutButton from "@/components/admin/AdminLogoutButton";
 import InitialAvatar from "@/components/InitialAvatar";
@@ -9,6 +9,7 @@ const navItems = [
   { href: "/admin/dashboard", label: "Dashboard", icon: "dashboard" },
   { href: "/admin/crm", label: "CRM pipeline", icon: "pipeline" },
   { href: "/admin/orders", label: "Orders", icon: "orders" },
+  { href: "/admin/invoices", label: "Invoices", icon: "invoices" },
   { href: "/admin/enquiries", label: "Enquiries", icon: "inbox" },
   { href: "/admin/appointments", label: "Appointments", icon: "calendar" },
   { href: "/admin/chat", label: "Live chat", icon: "chat" },
@@ -22,6 +23,7 @@ function NavIcon({ name }) {
     dashboard: <><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" /></>,
     pipeline: <><circle cx="5" cy="6" r="2" /><circle cx="19" cy="12" r="2" /><circle cx="5" cy="18" r="2" /><path d="M7 6h4a3 3 0 0 1 3 3 3 3 0 0 0 3 3M7 18h4a3 3 0 0 0 3-3" /></>,
     orders: <><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" /><path d="M9 8h6M9 12h6" /></>,
+    invoices: <><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M8 8h8M8 12h8M8 16h5" /></>,
     inbox: <><path d="M4 5h16v14H4z" /><path d="m4 13 4-3h8l4 3" /></>,
     calendar: <><path d="M7 3v3M17 3v3M4 9h16" /><rect x="4" y="5" width="16" height="16" rx="3" /></>,
     chat: <><path d="M4 5h16v12H9l-5 4z" /><path d="M8 9h8M8 13h5" /></>,
@@ -70,6 +72,7 @@ export default function AdminShell({ activePath, admin, children, eyebrow, title
             <h1>{title}</h1>
           </div>
           <div className={styles.headerTools}>
+            <AdminThemeSwitch />
             <InitialAvatar className={styles.avatar} name={admin.email} />
             <AdminLogoutButton />
           </div>

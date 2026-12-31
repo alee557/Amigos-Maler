@@ -149,7 +149,11 @@ async function bootstrapAdmin(email, password) {
 export async function getAdminDashboardData() {
   const [stats] = await sql`
     select
-      (select count(*)::int from customers) as customers,
+      (select count(*)::int from (
+        select lower(trim(email)) as email from customers
+        union select lower(trim(email)) from consultations
+        union select lower(trim(email)) from subscription_orders
+      ) known_customers where email <> '') as customers,
       (select count(*)::int from consultations where status in ('PENDING', 'REVIEWING')) as open_enquiries,
       (select count(*)::int from appointments where status in ('PENDING', 'CONFIRMED')) as active_appointments,
       (select count(*)::int from invoices where status in ('PLANNED', 'DUE')) as open_invoices,
@@ -161,7 +165,7 @@ export async function getAdminDashboardData() {
 
   return {
     stats: [
-      { label: "Customers", value: String(stats.customers), detail: "Registered portal accounts" },
+      { label: "Customers", value: String(stats.customers), detail: "Customer records, with or without portal access" },
       { label: "Open Enquiries", value: String(stats.open_enquiries), detail: "Pending or in review" },
       { label: "Active Appointments", value: String(stats.active_appointments), detail: "Pending or confirmed" },
       { label: "Open Invoices", value: String(stats.open_invoices), detail: "Planned or due" },
@@ -175,21 +179,83 @@ export async function getAdminDashboardData() {
 
 export async function getAdminCustomers() {
   const customers = await sql`
-    select customers.id, customers.name, customers.email, customers.created_at as "createdAt",
-      count(distinct consultations.id)::int as enquiries,
-      count(distinct appointments.id)::int as appointments,
-      count(distinct invoices.id)::int as invoices
-    from customers
-    left join consultations on consultations.customer_id = customers.id
-    left join appointments on appointments.customer_id = customers.id
-    left join invoices on invoices.customer_id = customers.id
-    group by customers.id
-    order by customers.created_at desc
+    with known as (
+      select lower(trim(email)) as email, name, created_at, true as registered from customers
+      union all
+      select lower(trim(email)), name, created_at, false from consultations
+      union all
+      select lower(trim(email)), name, created_at, false from subscription_orders
+    ), customer_records as (
+      select distinct on (email) email, name, created_at, registered
+      from known where email <> ''
+      order by email, registered desc, created_at desc
+    )
+    select customer_records.email as id, customer_records.name, customer_records.email,
+      customer_records.created_at as "createdAt", customer_records.registered,
+      (select count(*)::int from consultations where lower(trim(consultations.email)) = customer_records.email) as enquiries,
+      (select count(*)::int from appointments
+        left join consultations on consultations.id = appointments.consultation_id
+        left join customers on customers.id = appointments.customer_id
+        where lower(trim(coalesce(consultations.email, customers.email, ''))) = customer_records.email) as appointments,
+      (select count(*)::int from invoices
+        join customers on customers.id = invoices.customer_id
+        where lower(trim(customers.email)) = customer_records.email) as invoices
+    from customer_records
+    order by customer_records.created_at desc
   `;
 
   return customers.map((customer) => ({
     ...customer,
     joined: formatDate(customer.createdAt)
+  }));
+}
+
+export async function getAdminCustomerProfile(email) {
+  const key = normalizeEmail(email);
+  if (!key) return null;
+  const [customers, enquiries, appointments, projects, orders] = await Promise.all([
+    getAdminCustomers(),
+    sql`select id, project_type as "label", status, created_at as "createdAt" from consultations where lower(trim(email)) = ${key} order by created_at desc`,
+    sql`select a.id, a.title as label, a.status, a.date, a.time, a.created_at as "createdAt"
+      from appointments a left join consultations c on c.id = a.consultation_id left join customers u on u.id = a.customer_id
+      where lower(trim(coalesce(c.email, u.email, ''))) = ${key} order by a.created_at desc`,
+    sql`select p.id, p.title as label, p.stage as status, p.created_at as "createdAt"
+      from projects p left join consultations c on c.id = p.consultation_id left join customers u on u.id = p.customer_id
+      where lower(trim(coalesce(c.email, u.email, p.metadata->>'email', ''))) = ${key} order by p.created_at desc`,
+    sql`select order_no as id, plan_name as label, status, created_at as "createdAt"
+      from subscription_orders where lower(trim(email)) = ${key} order by created_at desc`
+  ]);
+  const customer = customers.find((entry) => entry.email === key);
+  if (!customer) return null;
+  return {
+    customer,
+    enquiries: enquiries.map((row) => ({ ...row, created: formatDate(row.createdAt), statusLabel: readableStatus(row.status) })),
+    appointments: appointments.map((row) => ({ ...row, created: formatDate(row.createdAt), statusLabel: readableStatus(row.status) })),
+    projects: projects.map((row) => ({ ...row, created: formatDate(row.createdAt), statusLabel: readableStatus(row.status) })),
+    orders: orders.map((row) => ({ ...row, created: formatDate(row.createdAt), statusLabel: readableStatus(row.status) }))
+  };
+}
+
+export async function getAdminInvoices() {
+  const invoices = await sql`
+    select invoices.id, invoices.invoice_no as "invoiceNo", invoices.service,
+      invoices.amount_cents as "amountCents", invoices.currency, invoices.status,
+      invoices.due_date as "dueDate", invoices.issued_at as "issuedAt",
+      customers.name as "customerName", customers.email as "customerEmail"
+    from invoices
+    join customers on customers.id = invoices.customer_id
+    order by invoices.created_at desc
+  `;
+
+  return invoices.map((invoice) => ({
+    ...invoice,
+    amount: new Intl.NumberFormat("de-CH", {
+      style: "currency",
+      currency: invoice.currency || "CHF"
+    }).format(invoice.amountCents / 100),
+    statusLabel: readableStatus(invoice.status),
+    due: formatDate(invoice.dueDate),
+    issued: formatDate(invoice.issuedAt)
   }));
 }
 
@@ -204,7 +270,11 @@ export async function getAdminEnquiries({ limit } = {}) {
         customers.name as "customerName"
       from consultations
       left join customers on customers.id = consultations.customer_id
-      left join appointments on appointments.consultation_id = consultations.id
+      left join lateral (
+        select date, time from appointments
+        where appointments.consultation_id = consultations.id
+        order by appointments.created_at desc limit 1
+      ) appointments on true
       order by consultations.created_at desc
       limit ${limit}
     `
@@ -217,7 +287,11 @@ export async function getAdminEnquiries({ limit } = {}) {
         customers.name as "customerName"
       from consultations
       left join customers on customers.id = consultations.customer_id
-      left join appointments on appointments.consultation_id = consultations.id
+      left join lateral (
+        select date, time from appointments
+        where appointments.consultation_id = consultations.id
+        order by appointments.created_at desc limit 1
+      ) appointments on true
       order by consultations.created_at desc
     `;
 
@@ -278,8 +352,16 @@ export async function getAdminCrmData() {
     from projects
     left join customers on customers.id = projects.customer_id
     left join consultations on consultations.id = projects.consultation_id
-    left join appointments on appointments.consultation_id = consultations.id
-    left join offer_calculator_sessions on offer_calculator_sessions.project_id = projects.id
+    left join lateral (
+      select date, time from appointments
+      where appointments.consultation_id = consultations.id
+      order by appointments.created_at desc limit 1
+    ) appointments on true
+    left join lateral (
+      select id from offer_calculator_sessions
+      where offer_calculator_sessions.project_id = projects.id
+      order by offer_calculator_sessions.created_at desc limit 1
+    ) offer_calculator_sessions on true
     left join (
       select session_id, count(*)::int as photos,
         jsonb_agg(jsonb_build_object('id', id, 'name', file_name) order by created_at) as files

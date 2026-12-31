@@ -1,6 +1,7 @@
 import Link from "next/link";
 import AdminShell from "@/components/admin/AdminShell";
 import AdminStatusSelect from "@/components/admin/AdminStatusSelect";
+import AdminRequestSummary from "@/components/admin/AdminRequestSummary";
 import { getAdminDashboardData } from "@/lib/adminStore";
 import { getCurrentAdmin } from "@/lib/currentAdmin";
 import styles from "@/components/admin/Admin.module.css";
@@ -12,7 +13,7 @@ const statMeta = {
   Customers: { href: "/admin/users", tone: "navy", label: "Customer records" },
   "Open Enquiries": { href: "/admin/enquiries", tone: "coral", label: "Needs review" },
   "Active Appointments": { href: "/admin/appointments", tone: "gold", label: "Scheduling queue" },
-  "Open Invoices": { href: "/admin/users", tone: "violet", label: "Payment follow-up" },
+  "Open Invoices": { href: "/admin/invoices", tone: "violet", label: "Payment follow-up" },
   "Active Projects": { href: "/admin/crm", tone: "blue", label: "Live pipeline" },
   "Live Chats": { href: "/admin/chat", tone: "green", label: "Customer conversations" }
 };
@@ -35,15 +36,15 @@ function DashboardIcon({ name }) {
 }
 
 function currentZurichDate() {
-  return new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "2-digit", month: "long", year: "numeric", timeZone: "Europe/Zurich" }).format(new Date());
+  return new Intl.DateTimeFormat("de-CH", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Europe/Zurich" }).format(new Date());
 }
 
 function requestedDateParts(value) {
   if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return { day: "—", month: "TBD" };
   const date = new Date(`${value}T12:00:00Z`);
   return {
-    day: new Intl.DateTimeFormat("en", { day: "2-digit", timeZone: "Europe/Zurich" }).format(date),
-    month: new Intl.DateTimeFormat("en", { month: "short", timeZone: "Europe/Zurich" }).format(date)
+    day: new Intl.DateTimeFormat("de-CH", { day: "2-digit", timeZone: "Europe/Zurich" }).format(date),
+    month: new Intl.DateTimeFormat("de-CH", { month: "2-digit", timeZone: "Europe/Zurich" }).format(date)
   };
 }
 
@@ -70,6 +71,13 @@ export default async function AdminDashboardPage() {
         })}
       </section>
 
+      <section className={styles.operationPanel}>
+        <div className={styles.panelHeading}><div><span>Inbox</span><h2>Newest customer requests</h2><p>See who contacted Amigos, why, and on which date.</p></div><Link href="/admin/enquiries">View all enquiries</Link></div>
+        <div className={styles.enquiryList}>
+          {latestEnquiries.length ? latestEnquiries.map((enquiry) => <div className={styles.enquiryRow} key={enquiry.id}><div><strong data-admin-record>{enquiry.name}</strong><span>{enquiry.email}</span></div><div><strong>{enquiry.projectType}</strong><span>Received {enquiry.created}</span></div><div className={styles.dashboardRequestSummary}><AdminRequestSummary request={enquiry} compact /></div><AdminStatusSelect endpoint={`/api/admin/enquiries/${enquiry.id}`} options={["PENDING", "REVIEWING", "SCHEDULED", "COMPLETED", "CANCELLED"]} value={enquiry.status} /></div>) : <div className={styles.emptyState}><strong>Inbox is clear</strong><p>New website enquiries will appear here as soon as they arrive.</p></div>}
+        </div>
+      </section>
+
       <section className={styles.dashboardWorkGrid}>
         <article className={styles.operationPanel}>
           <div className={styles.panelHeading}><div><span>Schedule</span><h2>Latest appointments</h2><p>Requested dates and when each booking was received.</p></div><Link href="/admin/appointments">Open calendar</Link></div>
@@ -92,12 +100,6 @@ export default async function AdminDashboardPage() {
         </aside>
       </section>
 
-      <section className={styles.operationPanel}>
-        <div className={styles.panelHeading}><div><span>Inbox</span><h2>Newest customer requests</h2><p>See who contacted Amigos, why, and on which date.</p></div><Link href="/admin/enquiries">View all enquiries</Link></div>
-        <div className={styles.enquiryList}>
-          {latestEnquiries.length ? latestEnquiries.map((enquiry) => <div className={styles.enquiryRow} key={enquiry.id}><div><strong data-admin-record>{enquiry.name}</strong><span>{enquiry.email}</span></div><div><strong>{enquiry.projectType}</strong><span>Received {enquiry.created}</span></div><p>{enquiry.message ? <span data-admin-record>{enquiry.message}</span> : "No additional message provided."}</p><AdminStatusSelect endpoint={`/api/admin/enquiries/${enquiry.id}`} options={["PENDING", "REVIEWING", "SCHEDULED", "COMPLETED", "CANCELLED"]} value={enquiry.status} /></div>) : <div className={styles.emptyState}><strong>Inbox is clear</strong><p>New website enquiries will appear here as soon as they arrive.</p></div>}
-        </div>
-      </section>
     </AdminShell>
   );
 }

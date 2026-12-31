@@ -46,7 +46,7 @@ export default async function AdminAppointmentsPage() {
           </thead>
           <tbody>
             {appointments.map((appointment) => (
-              <tr key={appointment.id}>
+              <tr key={appointment.id} id={`appointment-${appointment.id}`}>
                 <td className={styles.personCell}>
                   <strong data-admin-record>{appointment.customerName}</strong>
                 </td>

@@ -74,8 +74,27 @@ export async function getAdminSubscriptionOrders() {
     select o.order_no as "orderNo",o.name,o.email,o.phone,o.property_address as "propertyAddress",o.plan_name as "planName",
       o.billing_interval as "billingInterval",o.amount_cents as "amountCents",o.currency,o.status,o.created_at as "createdAt",
       s.id as "subscriptionId", s.status as "subscriptionStatus",
-      s.starts_on::text as "startsOn", s.ends_on::text as "endsOn"
-    from subscription_orders o left join subscriptions s on s.order_id = o.id order by o.created_at desc
+      s.starts_on::text as "startsOn", s.ends_on::text as "endsOn",
+      balance.period_end::text as "balancePeriodEnd", balance.allowance_minutes as "allowanceMinutes",
+      balance.reserved_minutes as "reservedMinutes", balance.used_minutes as "usedMinutes",
+      balance.unused_paid_credit_cents as "unusedPaidCreditCents",
+      upcoming.date as "upcomingDate", upcoming.time as "upcomingTime", upcoming.status as "upcomingStatus"
+    from subscription_orders o
+    left join subscriptions s on s.order_id = o.id
+    left join lateral (
+      select period_end, allowance_minutes, reserved_minutes, used_minutes, unused_paid_credit_cents
+      from subscription_balance_records
+      where subscription_id = s.id
+      order by recorded_at desc, id desc limit 1
+    ) balance on true
+    left join lateral (
+      select date, time, status from appointments
+      where consultation_id = o.metadata->>'consultationId'
+        and status in ('PENDING', 'CONFIRMED')
+        and date >= to_char(now() at time zone 'Europe/Zurich', 'YYYY-MM-DD')
+      order by date, time limit 1
+    ) upcoming on true
+    order by o.created_at desc
   `;
   return rows.map(formatOrder);
 }
@@ -94,8 +113,10 @@ export async function getCustomerSubscriptionOrders(email) {
 }
 
 function formatOrder(order) {
+  const availableMinutes = order.allowanceMinutes == null ? null : Math.max(0, order.allowanceMinutes - order.reservedMinutes - order.usedMinutes);
   return {
     ...order,
+    availableMinutes,
     amount: new Intl.NumberFormat("de-CH", {style:"currency",currency:order.currency || "CHF"}).format(order.amountCents / 100),
     created: new Intl.DateTimeFormat("de-CH", {day:"2-digit",month:"2-digit",year:"numeric",timeZone:"Europe/Zurich"}).format(order.createdAt),
     statusLabel: String(order.subscriptionStatus || order.status).toLowerCase().split("_").map((part)=>part[0].toUpperCase()+part.slice(1)).join(" ")
