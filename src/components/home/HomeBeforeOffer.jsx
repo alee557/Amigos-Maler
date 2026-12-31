@@ -99,7 +99,7 @@ export default function HomeBeforeOffer() {
         <div className="hero-overlay">
             {/*5144*/}
             <h1 className="intro-title">
-                <span className="intro-title-brand">
+                <span className="intro-title-brand" data-i18n-skip translate="no">
                     <span className="intro-title-main">
                         <span className="intro-title-amigos">AMIGOS</span>
                         <span className="intro-title-maler">MALER</span>

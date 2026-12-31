@@ -2672,7 +2672,7 @@ html[data-theme="amigos-light"] body #siteHeader.property-value-preservation-hea
             section.why-amigos .stat span {
                 max-width: 18ch !important;
                 overflow-wrap: break-word !important;
-                hyphens: auto !important;
+                hyphens: none !important;
                 text-wrap: balance !important;
             }
 

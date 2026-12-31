@@ -1407,6 +1407,7 @@ Object.assign(messages.es, {
 });
 
 Object.assign(messages.de, {
+  "Amigos Maler project vehicle outside a completed building": "Firmenfahrzeug von Amigos Maler vor einem fertiggestellten Gebäude",
   "SERVICE — INTERIOR PAINTING": "SERVICE — INNENANSTRICH",
   "Walls Prepared Right.": "Wände richtig vorbereitet.",
   "Finishes That Last.": "Oberflächen, die bleiben.",
