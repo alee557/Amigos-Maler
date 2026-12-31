@@ -1,8 +1,8 @@
 import ServicePageShell from "@/components/ServicePageShell";
 
 export const metadata = {
-  title: "Architectural Molding & Trim | Amigos Maler GmbH",
-  description: "Custom decorative crown moldings, wall panels, baseboards, and architectural stucco finishes by Amigos Maler GmbH."
+  title: "Architektonische Zierleisten & Stuck | Amigos Maler GmbH",
+  description: "Individuelle Stuckleisten, Wandpaneele, Sockelleisten und dekorative Stuckarbeiten von Amigos Maler GmbH."
 };
 
 const cards = [

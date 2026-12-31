@@ -529,7 +529,7 @@ const SERVICES_DATA = [
         panel.dataset.index = i;
         panel.href = service.href;
         panel.setAttribute("tabindex", "0");
-        panel.setAttribute("aria-label", `Explore ${service.title}`);
+        panel.setAttribute("aria-label", service.title);
         panel.setAttribute("aria-expanded", i === 0 ? "true" : "false");
 
         panel.innerHTML = `

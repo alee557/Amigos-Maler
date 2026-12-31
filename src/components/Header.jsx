@@ -444,7 +444,7 @@ export default function Header() {
       </div>
 
       <details className="header-settings-menu">
-        <summary id="headerDisplaySettings" className="header-settings-trigger" aria-controls="headerSettingsDropdown" aria-label="Open display settings" title="Display settings">
+        <summary id="headerDisplaySettings" className="header-settings-trigger" aria-controls="headerSettingsDropdown" aria-label={t("Open display settings")} title={t("Display settings")}>
           <span aria-hidden="true"></span>
           <span aria-hidden="true"></span>
           <span aria-hidden="true"></span>

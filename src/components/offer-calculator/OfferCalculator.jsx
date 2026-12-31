@@ -538,7 +538,7 @@ function LocationFields({ postalCode, city, onChange, street = "", onStreetChang
             <input
               type="text"
               value={street}
-              placeholder="e.g. Musterstrasse 12"
+              placeholder={isGerman ? "z. B. Musterstrasse 12" : "e.g. Musterstrasse 12"}
               onChange={(event) => onStreetChange(event.target.value)}
             />
           </div>
@@ -567,7 +567,7 @@ function LocationFields({ postalCode, city, onChange, street = "", onStreetChang
           <input
             type="text"
             value={city}
-            placeholder="e.g. Olten"
+            placeholder={isGerman ? "z. B. Olten" : "e.g. Olten"}
             onChange={(event) => onChange("locationCity", event.target.value)}
           />
         </div>
@@ -2380,7 +2380,7 @@ export default function OfferCalculator({
                         ))}
                         {isHomeQuickQuote && <>
                           <label><span>{locale === "de" ? "Firma (falls zutreffend)" : "Company (if applicable)"}</span><input value={state.customerInfo.company || ""} onChange={(event) => updateCustomerInfo("company", event.target.value)} /></label>
-                          <label><span>{locale === "de" ? "Wunschtermin (optional)" : "Preferred date (optional)"}</span><input type="date" value={state.measuredPreferredDate || ""} onChange={(event) => updateField("measuredPreferredDate", event.target.value)} /></label>
+                          <label><span>{locale === "de" ? "Wunschtermin (optional)" : "Preferred date (optional)"}</span><input type="date" lang={locale} value={state.measuredPreferredDate || ""} onChange={(event) => updateField("measuredPreferredDate", event.target.value)} /></label>
                         </>}
                         <label style={{ gridColumn: "1 / -1" }}>
                           <span>{isHomeQuickQuote && locale === "de" ? "E-Mail-Adresse *" : "E-Mail Address *"}</span>
@@ -2600,7 +2600,7 @@ export default function OfferCalculator({
                         </div>
                         {photos.length > 0 && (
                           <div className={styles.uploadedPhotosList}>
-                            <p className={styles.notice}>{photos.length} photo{photos.length === 1 ? "" : "s"} attached to this project.</p>
+                            <p className={styles.notice}>{locale === "de" ? `${photos.length} ${photos.length === 1 ? "Foto" : "Fotos"} diesem Projekt hinzugefügt.` : `${photos.length} photo${photos.length === 1 ? "" : "s"} attached to this project.`}</p>
                             <div className={styles.uploadedPhotosTags}>
                               {photos.map((p, idx) => (
                                 <span key={p.id || idx} className={styles.photoTag}>
@@ -2961,7 +2961,7 @@ export default function OfferCalculator({
                           </div>
                           {photos.length > 0 && (
                             <div className={styles.uploadedPhotosList}>
-                              <p className={styles.notice}>{photos.length} photo{photos.length === 1 ? "" : "s"} attached to this project.</p>
+                              <p className={styles.notice}>{locale === "de" ? `${photos.length} ${photos.length === 1 ? "Foto" : "Fotos"} diesem Projekt hinzugefügt.` : `${photos.length} photo${photos.length === 1 ? "" : "s"} attached to this project.`}</p>
                               <div className={styles.uploadedPhotosTags}>
                                 {photos.map((p, idx) => (
                                   <span key={p.id || idx} className={styles.photoTag}>
@@ -3602,7 +3602,7 @@ export default function OfferCalculator({
               </div>
               {photos.length > 0 && (
                 <div className={styles.uploadedPhotosList}>
-                  <p className={styles.notice}>{photos.length} photo{photos.length === 1 ? "" : "s"} attached to this project.</p>
+                  <p className={styles.notice}>{locale === "de" ? `${photos.length} ${photos.length === 1 ? "Foto" : "Fotos"} diesem Projekt hinzugefügt.` : `${photos.length} photo${photos.length === 1 ? "" : "s"} attached to this project.`}</p>
                   <div className={styles.uploadedPhotosTags}>
                     {photos.map((p, idx) => (
                       <span key={p.id || idx} className={styles.photoTag}>
@@ -3729,7 +3729,7 @@ export default function OfferCalculator({
                 </label>
               </div>
               {(photos.length + pendingPhotos.length) > 0 && (
-                <p className={styles.notice}>{photos.length + pendingPhotos.length} photo{photos.length + pendingPhotos.length === 1 ? "" : "s"} attached to this project.</p>
+                <p className={styles.notice}>{locale === "de" ? `${photos.length + pendingPhotos.length} ${photos.length + pendingPhotos.length === 1 ? "Foto" : "Fotos"} diesem Projekt hinzugefügt.` : `${photos.length + pendingPhotos.length} photo${photos.length + pendingPhotos.length === 1 ? "" : "s"} attached to this project.`}</p>
               )}
             </div>
             <label className={styles.notesField}>
@@ -3966,7 +3966,7 @@ export default function OfferCalculator({
               </div>
               {photos.length > 0 && (
                 <div className={styles.uploadedPhotosList}>
-                  <p className={styles.notice}>{photos.length} photo{photos.length === 1 ? "" : "s"} attached to this project.</p>
+                  <p className={styles.notice}>{locale === "de" ? `${photos.length} ${photos.length === 1 ? "Foto" : "Fotos"} diesem Projekt hinzugefügt.` : `${photos.length} photo${photos.length === 1 ? "" : "s"} attached to this project.`}</p>
                   <div className={styles.uploadedPhotosTags}>
                     {photos.map((p, idx) => (
                       <span key={p.id || idx} className={styles.photoTag}>

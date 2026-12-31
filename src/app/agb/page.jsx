@@ -17,7 +17,7 @@ const sections = [
   {
     title: "2. Offerten und Online-Kostenschätzungen",
     paragraphs: [
-      "Über den Online-Rechner der Website generierte Beträge stellen unverbindliche Kostenschätzungen dar («YOUR PERSONAL ESTIMATED QUOTATION»). Sie basieren auf Richtwerten und den Angaben des Kunden. Ein rechtsgültiger Werkvertrag kommt erst nach einer Vor-Ort-Besichtigung, definitiver Detailofferte und schriftlicher Auftragsbestätigung bzw. Unterzeichnung zustande.",
+      "Über den Online-Rechner der Website generierte Beträge stellen unverbindliche Kostenschätzungen dar («Ihre persönliche Kostenschätzung»). Sie basieren auf Richtwerten und den Angaben des Kunden. Ein rechtsgültiger Werkvertrag kommt erst nach einer Vor-Ort-Besichtigung, definitiver Detailofferte und schriftlicher Auftragsbestätigung bzw. Unterzeichnung zustande.",
       "Schriftliche Offerten der Amigos Maler GmbH sind, sofern nicht anders vermerkt, 30 Tage ab Ausstellungsdatum gültig."
     ]
   },
