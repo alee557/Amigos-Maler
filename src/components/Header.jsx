@@ -269,7 +269,7 @@ export default function Header() {
   };
 
   return (
-      <header className={`site-header${isHome ? " home-initial" : ""}${isAbout || isProjects ? " about-header" : ""}${isContact ? " contact-header" : ""}${isOnlineBooking ? " online-booking-header" : ""}${isCheckout ? " checkout-header" : ""}${pathname === "/services" ? " services-overview-header" : ""}${isDamageService ? " damage-service-header" : ""}${isInteriorPainting ? " interior-painting-header" : ""}${isExteriorPainting ? " exterior-painting-header" : ""}${isFacadeRenovation ? " facade-renovation-header" : ""}${isAppartmentRenovation ? " appartment-renovation-header" : ""}${isDrywall ? " drywall-header" : ""}${isPlastering ? " plastering-header" : ""}${isSprayPainting ? " spray-painting-header" : ""}${isColorMaterial ? " color-material-header" : ""}${isMold ? " mold-header" : ""}${isWaterDamage ? " water-damage-header" : ""}${isPropertyValuePreservation ? " property-value-preservation-header" : ""}${hasImageHero ? " image-hero-header" : ""}`} id="siteHeader">
+      <header className={`site-header${isHome ? " home-initial" : ""}${isAbout || isProjects ? " about-header" : ""}${isContact ? " contact-header" : ""}${isOnlineBooking ? " online-booking-header" : ""}${isCheckout ? " checkout-header" : ""}${pathname === "/services" ? " services-overview-header" : ""}${isDamageService ? " damage-service-header" : ""}${isInteriorPainting ? " interior-painting-header" : ""}${isExteriorPainting ? " exterior-painting-header" : ""}${isFacadeRenovation ? " facade-renovation-header" : ""}${isAppartmentRenovation ? " appartment-renovation-header" : ""}${isDrywall ? " drywall-header" : ""}${isPlastering ? " plastering-header" : ""}${isSprayPainting ? " spray-painting-header" : ""}${isColorMaterial ? " color-material-header" : ""}${isMold ? " mold-header" : ""}${isWaterDamage ? " water-damage-header" : ""}${isPropertyValuePreservation ? " property-value-preservation-header" : ""}${hasImageHero ? " image-hero-header" : ""}`} id="siteHeader" lang={locale} translate="no">
       <style dangerouslySetInnerHTML={{ __html: `
         @media (min-width: 1361px) {
           html body #siteHeader #sitePrimaryNavigation > a,
@@ -356,7 +356,7 @@ export default function Header() {
         </span>
       </a>
 
-      <nav id="sitePrimaryNavigation" className={`site-nav${drawerOpen ? " open" : ""} ${styles.navigation}`}
+      <nav id="sitePrimaryNavigation" className={`site-nav${drawerOpen ? " open" : ""} ${styles.navigation}`} data-i18n-skip
         onKeyDown={event=>{if(event.key==="Escape" && drawerOpen){setDrawerOpen(false);document.querySelector(".hamburger")?.focus();}}}
         onClick={event=>{if(event.target.closest("a")){setDrawerOpen(false);setOpenSection(null);setIsServicesOpen(false);}}}>
         <a href="/" data-page="home" className={isActive("/") ? "is-active" : undefined} aria-current={isActive("/") ? "page" : undefined}>
@@ -452,19 +452,21 @@ export default function Header() {
         </summary>
         <div id="headerSettingsDropdown" className="header-settings-dropdown">
           <div className="header-toggle-group">
-            <label className={styles.languageControl} data-i18n-skip>
+            <div className={styles.languageControl} data-i18n-skip>
               <span id="headerLanguageLabel" className={styles.languageLabel}>{t("Language")}</span>
-              <span id="headerLanguageValue" className={styles.languageCurrent} aria-hidden="true">
-                <span className={`${styles.languageFlag} ${styles[`languageFlag${locale.toUpperCase()}`]}`}></span>
-                <span>{locale.toUpperCase()}</span>
-                <span className={styles.languageChevron}>⌄</span>
-              </span>
-              <select value={locale} onChange={(event) => setLocale(event.target.value)} aria-label="Language">
-                <option value="en">{languageNames.en}</option>
-                <option value="de">{languageNames.de}</option>
-                <option value="es">{languageNames.es}</option>
-              </select>
-            </label>
+              <label className={styles.languageSelect}>
+                <span id="headerLanguageValue" className={styles.languageCurrent} aria-hidden="true">
+                  <span className={`${styles.languageFlag} ${styles[`languageFlag${locale.toUpperCase()}`]}`}></span>
+                  <span>{locale.toUpperCase()}</span>
+                  <span className={styles.languageChevron}>⌄</span>
+                </span>
+                <select value={locale} onChange={(event) => setLocale(event.target.value)} aria-label={t("Language")}>
+                  <option value="en">{languageNames.en}</option>
+                  <option value="de">{languageNames.de}</option>
+                  <option value="es">{languageNames.es}</option>
+                </select>
+              </label>
+            </div>
             <button
               className={`sound-toggle${isAudioPlaying ? " is-playing" : ""}`}
               type="button"

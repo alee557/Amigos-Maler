@@ -10,9 +10,11 @@
   position: relative;
   display: inline-flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   flex: 0 0 auto;
-  min-width: 150px;
-  height: 32px;
+  min-width: 0;
+  height: auto;
 }
 
 .languageLabel {
@@ -23,7 +25,16 @@
   white-space: nowrap;
 }
 
-.languageControl select {
+.languageSelect {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  width: 94px;
+  height: 32px;
+  cursor: pointer;
+}
+
+.languageSelect select {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -562,9 +573,11 @@
 
 @media (max-width: 640px) {
   .languageControl {
-    min-width: 142px;
-    height: 30px;
+    min-width: 0;
+    height: auto;
   }
+
+  .languageSelect { height: 30px; }
 
   .languageCurrent {
     gap: 5px;
@@ -572,7 +585,7 @@
     font-size: 10px;
   }
 
-  .languageControl select {
+  .languageSelect select {
     min-width: 0;
   }
 }
