@@ -1864,3 +1864,13 @@
     background-color: rgba(255, 255, 255, .07) !important;
   }
 }
+
+/* The homepage can be revealed while the photo hero is still behind the header.
+   Keep the quote label (including browser-translated child nodes) white until
+   the header actually enters its light, scrolled state. */
+:global(html body[data-page="home"] #siteHeader.site-header.home-initial:not(.is-scrolled):not(.scrolled) .header-actions a#headerQuoteBtn),
+:global(html body[data-page="home"] #siteHeader.site-header.home-initial:not(.is-scrolled):not(.scrolled) .header-actions a#headerQuoteBtn:hover),
+:global(html body[data-page="home"] #siteHeader.site-header.home-initial:not(.is-scrolled):not(.scrolled) .header-actions a#headerQuoteBtn *) {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+}
