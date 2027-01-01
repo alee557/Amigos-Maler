@@ -22,7 +22,6 @@ const base = process.env.TEST_BASE_URL || "http://localhost:3001";
 assert.ok(["localhost", "127.0.0.1"].includes(new URL(base).hostname), "Run this write-and-clean-up test only against a local app.");
 assert.ok(["localhost", "127.0.0.1"].includes(new URL(process.env.DATABASE_URL).hostname), "Use a local database for the live-flow test.");
 assert.ok(!process.env.RESEND_API_KEY && !process.env.WHATSAPP_ACCESS_TOKEN, "Disable real email and WhatsApp delivery for this test.");
-const photo = new Blob([Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/5XcAAAAASUVORK5CYII=", "base64")], { type: "image/png" });
 const marker = `${Date.now()}-${Math.random().toString(16).slice(2)}`;
 const email = `launch-test-${marker}@example.com`;
 const password = "LaunchTest2026";
@@ -106,9 +105,8 @@ try {
     values (${testCapacityDay}::date, '09:15'), (${testCapacityDay}::date, '14:15')
   `;
   const bookingForm = new FormData();
-  Object.entries({ name: "Launch Test", email, phone: "+41 79 000 00 00", bookingPackage: "express-service", consultationDay: testCapacityDay, consultationTime: "09:15", propertyLocation: "Teststrasse 1, 8000 Zurich", bookingNotes: "Test surface repair.", privacyConsent: "yes", message: "Automated online booking request.", source: "/online-booking", locale: "en" })
+  Object.entries({ name: "Launch Test", email, phone: "+41 79 000 00 00", bookingPackage: "express-service", consultationDay: testCapacityDay, consultationTime: "09:15", propertyLocation: "Teststrasse 1, 8000 Zurich", privacyConsent: "yes", message: "Automated online booking request.", source: "/online-booking", locale: "en" })
     .forEach(([key, value]) => bookingForm.set(key, value));
-  bookingForm.set("upload", photo, "test.png");
   const book = () => jsonRequest("/api/consultations", { method: "POST", body: bookingForm, headers: { cookie: customerCookie } });
   const concurrentBookings = await Promise.all([book(), book()]);
   assert.deepEqual(concurrentBookings.map(({ response }) => response.status).sort(), [200, 409],
@@ -117,10 +115,9 @@ try {
   assert.deepEqual(calendar.body.times, ["14:15"]);
   const [bookingLead] = await sql`
     select count(*)::integer as count from consultations c join projects p on p.consultation_id = c.id
-    join property_listing_attachments a on a.consultation_id = c.id
     where c.email = ${email} and c.metadata ->> 'bookingPackage' = 'express-service'
   `;
-  assert.equal(bookingLead.count, 1, "The accepted Express request must create one CRM lead with its photo.");
+  assert.equal(bookingLead.count, 1, "The accepted Express request must create one CRM lead without requiring notes or a photo.");
 
   {
     const adminEmail = `admin-${email}`;
@@ -183,7 +180,7 @@ try {
   assert.equal(damage.response.status, 200, `Damage report failed: ${JSON.stringify(damage.body)}`);
 
   const partnerForm = new FormData();
-  Object.entries({ name: "Launch Test", email, phone: "+41 79 000 00 00", projectType: "Partner application", message: "Automated partner application submission.", company: "Launch Test GmbH", trade: "Painting", region: "Zurich", address: "Teststrasse 1, 8000 Zurich", consent: "on", source: "/partners", locale: "en" })
+  Object.entries({ name: "Launch Test", email, phone: "+41 79 000 00 00", projectType: "Partner application", company: "Launch Test GmbH", consent: "on", source: "/partners", locale: "en" })
     .forEach(([key, value]) => partnerForm.set(key, value));
   const partner = await jsonRequest("/api/consultations", { method: "POST", body: partnerForm });
   assert.equal(partner.response.status, 200, `Partner application failed: ${JSON.stringify(partner.body)}`);
@@ -213,14 +210,8 @@ try {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ sessionId: calculatorSessionId, email, firstName: "Launch", lastName: "Test", phone: "+41 79 000 00 00", address: "Teststrasse 1", consent: true })
   });
-  assert.equal((await sendCalculatorCode()).response.status, 400, "A photo must be required before verification.");
-  const photoForm = new FormData();
-  photoForm.set("sessionId", calculatorSessionId);
-  photoForm.set("photo", photo, "test.png");
-  const photoUpload = await jsonRequest("/api/offer-calculator/photos", { method: "POST", body: photoForm });
-  assert.equal(photoUpload.response.status, 200, JSON.stringify(photoUpload.body));
   const calculatorCode = await sendCalculatorCode();
-  assert.equal(calculatorCode.response.status, 200, JSON.stringify(calculatorCode.body));
+  assert.equal(calculatorCode.response.status, 200, `A Quick Quote without a photo should be accepted: ${JSON.stringify(calculatorCode.body)}`);
   assert.match(calculatorCode.body.developmentCode || "", /^\d{4}$/);
 
   const verified = await jsonRequest("/api/offer-calculator/verify-code", {
@@ -257,7 +248,7 @@ try {
   const [noteCount] = await sql`select count(*)::int as count from crm_notes where project_id = ${submitted.body.projectId}`;
   assert.ok(noteCount.count >= 2, "Calculator verification and submission CRM notes were not saved.");
 
-  console.log("Local flow checks passed: account linking, subscription balances, Express collision, confirmation and cancellation, CRM photo, and calculator verification and CRM reuse.");
+  console.log("Local flow checks passed: account linking, subscription balances, Express collision, confirmation and cancellation, optional partner details, and photo-free booking and calculator CRM flows.");
 } finally {
   try {
     const consultations = await sql`select id from consultations where email = ${email}`;

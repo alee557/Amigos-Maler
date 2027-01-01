@@ -4482,6 +4482,10 @@ const auditTranslations = {
     "Zeiten für die Schweiz",
     "Horarios de Suiza"
   ],
+  "Non-binding appointment request": [
+    "Unverbindliche Terminanfrage",
+    "Solicitud de cita sin compromiso"
+  ],
   "Appointment request": [
     "Terminanfrage",
     "Solicitud de cita"
@@ -4530,6 +4534,12 @@ const auditTranslations = {
   "Upload a JPG or PNG photo of the work area.": ["Laden Sie ein JPG- oder PNG-Foto des Arbeitsbereichs hoch.", "Suba una foto JPG o PNG de la zona de trabajo."],
   "Choose an available Express time, describe the work and accept the privacy notice.": ["Wählen Sie einen verfügbaren Express-Termin, beschreiben Sie die Arbeiten und akzeptieren Sie die Datenschutzerklärung.", "Elija un horario Express disponible, describa el trabajo y acepte el aviso de privacidad."],
   "Please provide your phone, property address and a photo, and accept the privacy notice.": ["Geben Sie Ihre Telefonnummer und die Objektadresse an, laden Sie ein Foto hoch und akzeptieren Sie die Datenschutzerklärung.", "Indique su teléfono y la dirección del inmueble, suba una foto y acepte el aviso de privacidad."],
+  "Please provide your phone and property address, and accept the privacy notice.": ["Geben Sie Ihre Telefonnummer und die Objektadresse an und akzeptieren Sie die Datenschutzerklärung.", "Indique su teléfono y la dirección del inmueble y acepte el aviso de privacidad."],
+  "Choose a valid appointment time and accept the privacy notice.": ["Wählen Sie einen gültigen Termin und akzeptieren Sie die Datenschutzerklärung.", "Elija una cita válida y acepte el aviso de privacidad."],
+  "Your partner application has been received.": ["Ihre Partnerbewerbung ist eingegangen.", "Hemos recibido su solicitud de colaboración."],
+  "Thank you for your interest. Our team will review your details and contact you personally.": ["Vielen Dank für Ihr Interesse. Unser Team prüft Ihre Angaben und meldet sich persönlich bei Ihnen.", "Gracias por su interés. Nuestro equipo revisará sus datos y se pondrá en contacto con usted personalmente."],
+  "Request reference": ["Anfragereferenz", "Referencia de solicitud"],
+  "Back to home": ["Zur Startseite", "Volver al inicio"],
   "Briefly describe the work or access details.": [
     "Beschreiben Sie kurz die Arbeiten oder Zugangshinweise.",
     "Describa brevemente el trabajo o los detalles de acceso."

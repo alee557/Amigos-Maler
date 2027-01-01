@@ -30,7 +30,7 @@ export default async function OnlineBookingPage({ searchParams }) {
             <div className={styles.promiseList}>
               <span><i aria-hidden="true">✓</i> No online payment</span>
               <span><i aria-hidden="true">✓</i> Personal confirmation</span>
-              <span><i aria-hidden="true">✓</i> Times shown for Switzerland</span>
+              <span><i aria-hidden="true">✓</i> Non-binding appointment request</span>
             </div>
           </div>
 

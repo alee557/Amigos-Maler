@@ -19,9 +19,9 @@ export const requestFields = {
   ],
   "Partner application": [
     { name: "company", label: "Company" },
-    { name: "trade", label: "Trade or specialism" },
-    { name: "region", label: "Service region" },
-    { name: "address", label: "Business address" },
+    { name: "trade", label: "Trade or specialism", optional: true },
+    { name: "region", label: "Service region", optional: true },
+    { name: "address", label: "Business address", optional: true },
     { name: "website", label: "Website (optional)", type: "url", optional: true },
     { name: "references", label: "References (optional)", optional: true },
     { name: "consent", label: "I agree to the processing of my application as described in the privacy policy.", type: "checkbox" }

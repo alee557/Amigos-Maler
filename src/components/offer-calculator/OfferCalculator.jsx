@@ -998,11 +998,7 @@ export default function OfferCalculator({
           ...missing(validArea(Number(state.measuredCeilingHeight ?? "2.80")) && Number(state.measuredCeilingHeight ?? "2.80") <= 30, "Enter the ceiling height in metres.")
         ];
       }
-      if (step === 3) return [
-        ...missing(state.condition, "Select the property condition."),
-        ...missing(pendingPhotos.some(({ file }) => ["image/jpeg", "image/png"].includes(file.type) && file.size > 0 && file.size <= 10 * 1024 * 1024),
-          "Upload at least one JPG or PNG photo under 10 MB.")
-      ];
+      if (step === 3) return missing(state.condition, "Select the property condition.");
       return [];
     }
     if (step === 0) return missing(state.propertyType, "Choose a property type.");
@@ -1135,8 +1131,8 @@ export default function OfferCalculator({
       setErrors({ general: "Please enter your first name, last name, and e-mail address." });
       return;
     }
-    if (isHomeQuickQuote && (!info.phone.trim() || !info.address.trim() || !quoteConsent || pendingPhotos.length === 0)) {
-      setErrors({ general: t("Please provide your phone, property address and a photo, and accept the privacy notice.") });
+    if (isHomeQuickQuote && (!info.phone.trim() || !info.address.trim() || !quoteConsent)) {
+      setErrors({ general: t("Please provide your phone and property address, and accept the privacy notice.") });
       return;
     }
 

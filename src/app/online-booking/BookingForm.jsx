@@ -8,7 +8,7 @@ import { swissToday, validConsultationPreference } from "@/lib/workDates";
 import styles from "./OnlineBooking.module.css";
 
 export default function BookingForm({ initialPackage = "", enquiry = false }) {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const [packageId, setPackageId] = useState(initialPackage);
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
@@ -53,7 +53,7 @@ export default function BookingForm({ initialPackage = "", enquiry = false }) {
     event.preventDefault();
     setStatus("");
 
-    if (!selectedPackage || !location.trim() || name.trim().length < 2 || !/\S+@\S+\.\S+/.test(email) || (needsAppointment && (!date || !time)) || !validConsultationPreference(date, time) || (isExpress && (!times.includes(time) || !photo)) || !notes.trim() || !consent) {
+    if (!selectedPackage || !location.trim() || name.trim().length < 2 || !/\S+@\S+\.\S+/.test(email) || (needsAppointment && (!date || !time)) || !validConsultationPreference(date, time) || (isExpress && !times.includes(time)) || !consent) {
       setStatus(t("Please complete all required booking details."));
       return;
     }
@@ -95,7 +95,7 @@ export default function BookingForm({ initialPackage = "", enquiry = false }) {
         throw new Error(t(data.error || "Unable to send your appointment request right now."));
       }
       const data = await response.json();
-      setBookingReference(data.consultation?.id || "");
+      setBookingReference(data.bookingReference || "");
       setSubmitted(true);
       setStatus("");
     } catch (error) {
@@ -114,7 +114,7 @@ export default function BookingForm({ initialPackage = "", enquiry = false }) {
         <p className={styles.successText}>{t("Our team will check availability and confirm the appointment personally.")}</p>
         <dl className={styles.summary}>
           <div><dt>{t("Service package")}</dt><dd>{t(selectedPackage.name)}</dd></div>
-          {needsAppointment && <div><dt>{t("Preferred appointment")}</dt><dd>{date} · {time}</dd></div>}
+          {needsAppointment && <div><dt>{t("Preferred appointment")}</dt><dd>{date ? new Intl.DateTimeFormat(locale === "de" ? "de-CH" : locale === "es" ? "es-CH" : "en-CH", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Europe/Zurich" }).format(new Date(`${date}T12:00:00Z`)) : ""} · {time}</dd></div>}
           {bookingReference && <div><dt>{t("Booking reference")}</dt><dd>{bookingReference}</dd></div>}
         </dl>
         <button className={styles.secondaryButton} type="button" onClick={() => { setSubmitted(false); setStatus(""); }}>
@@ -206,13 +206,13 @@ export default function BookingForm({ initialPackage = "", enquiry = false }) {
       </label>
 
       <label className={styles.field}>
-        <span className="booking-field-label">{t("Work description")}</span>
-        <textarea value={notes} onChange={(event) => setNotes(event.target.value)} rows="3" placeholder={t("Briefly describe the work or access details.")} required />
+        <span className="booking-field-label">{t("Work description")} · {t("Optional")}</span>
+        <textarea value={notes} onChange={(event) => setNotes(event.target.value)} rows="3" placeholder={t("Briefly describe the work or access details.")} />
       </label>
 
       <label className={styles.field}>
-        <span>{t("Photo of the work area (JPG or PNG, max. 3 MB)")}{!isExpress && " · " + t("Optional")}</span>
-        <input type="file" accept="image/jpeg,image/png" onChange={(event) => setPhoto(event.target.files?.[0] || null)} required={isExpress} />
+        <span>{t("Photo of the work area (JPG or PNG, max. 3 MB)")} · {t("Optional")}</span>
+        <input type="file" accept="image/jpeg,image/png" onChange={(event) => setPhoto(event.target.files?.[0] || null)} />
       </label>
       <label>
         <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} required />

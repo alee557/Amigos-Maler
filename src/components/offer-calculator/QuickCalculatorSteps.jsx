@@ -217,7 +217,7 @@ export function QuickCalculatorStep4({
         <div className={styles.uploadPanel}>
           <h3>{isGerman ? "Fotos" : "Photos"}</h3>
           <label className={cx(styles.photoDrop, styles.quickPhotoDrop)}>
-            <span>{isGerman ? "Laden Sie mindestens ein Foto hoch (JPG, PNG, max. 10 MB)" : "Upload at least one photo (JPG, PNG, max. 10 MB)"}</span>
+            <span>{isGerman ? "Fotos hinzufügen (optional; JPG, PNG, max. 10 MB)" : "Add photos (optional; JPG, PNG, max. 10 MB)"}</span>
             <span className={styles.quickPhotoButton}>
               {isGerman ? "Fotos auswählen" : "Choose photos"}
               <input type="file" accept="image/jpeg,image/png" multiple onChange={onPhotosChange} />

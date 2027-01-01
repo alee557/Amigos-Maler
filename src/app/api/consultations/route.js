@@ -1,6 +1,6 @@
 import { amigosImmoEnabled } from "@/lib/amigosImmo";
 import { NextResponse } from "next/server";
-import { createConsultationRequest } from "@/lib/customerStore";
+import { createConsultationRequest, appointmentReference } from "@/lib/customerStore";
 import { notifyRequest } from "@/lib/requestNotifications";
 import { SESSION_COOKIE, verifyCustomerSession } from "@/lib/session";
 import { cleanText, validateConsultationInput } from "@/lib/validation";
@@ -31,11 +31,14 @@ export async function POST(request) {
   if (source === "/online-booking" && !bookingPackage) {
     return NextResponse.json({ error: "Select a service package." }, { status: 400 });
   }
+  const projectType = bookingPackage?.projectType || formData.get("projectType") || formData.get("Project type");
+  const suppliedMessage = formData.get("message") || formData.get("Message");
+  const optionalDescription = bookingPackage || ["Damage report", "Partner application"].includes(projectType);
   const validation = validateConsultationInput({
     name: formData.get("name") || formData.get("Name"),
     email: formData.get("email") || formData.get("Email"),
-    projectType: bookingPackage?.projectType || formData.get("projectType") || formData.get("Project type"),
-    message: formData.get("message") || formData.get("Message")
+    projectType,
+    message: optionalDescription && !String(suppliedMessage || "").trim() ? "No description provided." : suppliedMessage
   });
 
   if (!validation.valid) {
@@ -57,8 +60,8 @@ export async function POST(request) {
   if (bookingPackage && ((!isEnquiry && (!consultationDay || !consultationTime)) || !propertyLocation || propertyLocation.length > 150)) {
     return NextResponse.json({ error: "Complete the package, appointment, and property location fields." }, { status: 400 });
   }
-  if (bookingPackage && (execution || (isExpress && !validExpressSlot(consultationDay, consultationTime)) || formData.get("privacyConsent") !== "yes" || !bookingNotes)) {
-    return NextResponse.json({ error: "Choose a valid appointment time, describe the work and accept the privacy notice." }, { status: 400 });
+  if (bookingPackage && (execution || (isExpress && !validExpressSlot(consultationDay, consultationTime)) || formData.get("privacyConsent") !== "yes")) {
+    return NextResponse.json({ error: "Choose a valid appointment time and accept the privacy notice." }, { status: 400 });
   }
   if (!validConsultationPreference(consultationDay, consultationTime)) return NextResponse.json({error:"Invalid consultation date or time."}, {status:400});
   if (!execution && consultationDay) validation.values.message += `\nConsultation preference (Europe/Zurich): ${consultationDay} ${consultationTime}. Pending team confirmation.`;
@@ -94,9 +97,6 @@ export async function POST(request) {
   if (details.length) validation.values.message = [...details, validation.values.message].join("\n");
   if (bookingPackage || ["Property listing", "Damage report", "Partner application", "Visualizer enquiry"].includes(validation.values.projectType)) {
     const file = formData.get("upload");
-    if (isExpress && (!file?.size || !["image/jpeg", "image/png"].includes(file.type))) {
-      return NextResponse.json({ error: "Upload a JPG or PNG photo of the work area." }, { status: 400 });
-    }
     if (file?.size) {
       if (file.size > 3 * 1024 * 1024) return NextResponse.json({ error: "File too large." }, { status: 413 });
       const bytes = Buffer.from(await file.arrayBuffer());
@@ -157,6 +157,9 @@ export async function POST(request) {
   return NextResponse.json({
     ok: true,
     message: "Your enquiry has been saved.",
-    ...result
+    ...result,
+    bookingReference: result.consultation.appointmentId
+      ? appointmentReference({ id: result.consultation.appointmentId, date: consultationDay })
+      : undefined
   });
 }

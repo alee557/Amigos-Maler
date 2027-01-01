@@ -105,8 +105,7 @@ export async function attachVerificationCode({ sessionId, email, code, customerI
   if (memorySession) {
     if (memorySession.emailVerifiedAt) return { error: "This calculation has already been verified." };
     if (memorySession.source === "QUICK_QUOTE") {
-      const hasPhoto = (memoryPhotos.get(sessionId) || []).some((photo) => photo.isImage);
-      const error = quickQuoteVerificationError(customerInfo, hasPhoto);
+      const error = quickQuoteVerificationError(customerInfo);
       if (error) return { error };
     }
     memorySession.email = email;
@@ -120,8 +119,7 @@ export async function attachVerificationCode({ sessionId, email, code, customerI
   }
 
   const [curr] = await sql`
-    select source, verification_expires_at as "expiresAt", email_verified_at as "verifiedAt",
-      exists (select 1 from offer_calculator_photos where session_id = s.id and file_type like 'image/%') as "hasPhoto"
+    select source, verification_expires_at as "expiresAt", email_verified_at as "verifiedAt"
     from offer_calculator_sessions s
     where s.id = ${sessionId}
   `;
@@ -129,7 +127,7 @@ export async function attachVerificationCode({ sessionId, email, code, customerI
   if (!curr) return null;
   if (curr.verifiedAt) return { error: "This calculation has already been verified." };
   if (curr.source === "QUICK_QUOTE") {
-    const error = quickQuoteVerificationError(customerInfo, curr.hasPhoto);
+    const error = quickQuoteVerificationError(customerInfo);
     if (error) return { error };
   }
 
@@ -164,10 +162,10 @@ export async function attachVerificationCode({ sessionId, email, code, customerI
   return session;
 }
 
-function quickQuoteVerificationError(customerInfo, hasPhoto) {
-  if (!hasPhoto || (customerInfo?.firstName?.length ?? 0) < 2 || (customerInfo?.lastName?.length ?? 0) < 2
+function quickQuoteVerificationError(customerInfo) {
+  if ((customerInfo?.firstName?.length ?? 0) < 2 || (customerInfo?.lastName?.length ?? 0) < 2
       || (customerInfo?.phone?.length ?? 0) < 6 || (customerInfo?.address?.length ?? 0) < 3 || !customerInfo?.privacyAcceptedAt) {
-    return "Please provide your phone, property address and a photo, and accept the privacy notice.";
+    return "Please provide your phone and property address, and accept the privacy notice.";
   }
   return null;
 }

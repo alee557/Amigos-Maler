@@ -103,7 +103,7 @@ function invoiceNumber(customerId, index) {
   return `INV-${customerId.slice(0, 6).toUpperCase()}-${String(index).padStart(3, "0")}`;
 }
 
-function appointmentReference(appointment) {
+export function appointmentReference(appointment) {
   const requestedDate = String(appointment.date || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
   const datePart = requestedDate ? requestedDate.slice(1).join("") : null;
   const referenceNumber = (

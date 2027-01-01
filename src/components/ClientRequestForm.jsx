@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useLanguage } from "./LanguageProvider";
 import { requestFields } from "@/lib/requestFields";
 import styles from "./ClientRequestForm.module.css";
@@ -66,22 +67,28 @@ export default function ClientRequestForm({ kind, id, heading, detail = "", make
       </div>
       <a className={styles.partnerLogin} href="/customer/partner"><span>{t("Already a partner?")}</span>{t("Partner login")} <b aria-hidden="true">→</b></a>
     </div> : <h2>{t(heading)}</h2>}
-    <form ref={formRef} onSubmit={submit} className={`${styles.form}${isPartnerApplication ? ` ${styles.partnerForm}` : ""}`}>
+    {isPartnerApplication && reference ? <div className={styles.partnerSuccess} role="status">
+      <span aria-hidden="true">✓</span>
+      <h3>{t("Your partner application has been received.")}</h3>
+      <p>{t("Thank you for your interest. Our team will review your details and contact you personally.")}</p>
+      <p>{t("Request reference")}: <strong>{reference}</strong></p>
+      <Link href="/">{t("Back to home")}</Link>
+    </div> : <form ref={formRef} onSubmit={submit} className={`${styles.form}${isPartnerApplication ? ` ${styles.partnerForm}` : ""}`}>
       {(requestFields[kind] || []).map(({name,label,options,optional,type}) => type === "checkbox"
         ? <label className={styles.checkboxLabel} key={name}><input name={name} type="checkbox" required={!optional}/><span>{t(label)}</span></label>
-        : <label key={name}>{t(label)}
-          {options ? <select name={name} defaultValue="" required><option value="" disabled>{t("Please select")}</option>{options.map(value => <option key={value} value={value}>{kind === "Damage report" && value === "Mould" && locale === "de" ? "Schimmelbefall" : t(value)}</option>)}</select>
+        : <label key={name}>{t(label)}{optional && !label.includes("(optional)") ? ` · ${t("Optional")}` : ""}
+          {options ? <select name={name} defaultValue="" required={!optional}><option value="" disabled>{t("Please select")}</option>{options.map(value => <option key={value} value={value}>{kind === "Damage report" && value === "Mould" && locale === "de" ? "Schimmelbefall" : t(value)}</option>)}</select>
             : <input name={name} type={type || "text"} required={!optional} maxLength={150}/>}
         </label>)}
       {isPartnerApplication && <a className={styles.privacyLink} href="/datenschutz" target="_blank" rel="noopener noreferrer">{t("View privacy policy")} <span aria-hidden="true">↗</span></a>}
       <label>{t("Name")}<input name="name" minLength={2} maxLength={120} autoComplete="name" required /></label>
       <label>{t("Email")}<input name="email" type="email" autoComplete="email" required /></label>
       <label>{t("Phone")}<input name="phone" type="tel" autoComplete="tel" /></label>
-      <label>{t("Description")}<textarea name="message" rows={4} minLength={10} maxLength={1400} required /></label>
+      <label>{t("Description")} · {t("Optional")}<textarea name="message" rows={4} maxLength={1400} /></label>
       {!makeAttachment && <label>{t("Optional photo or document")} · JPEG, PNG, PDF (3 MB)<input type="file" name="upload" accept="image/jpeg,image/png,application/pdf"/></label>}
       <button disabled={busy}>{t(busy ? "Sending your enquiry…" : heading)}</button>
       {reference && <p role="status">{t("Request received. Your reference")} <strong>{reference}</strong></p>}
       {notice && <p role="alert">{t(notice)}</p>}
-    </form>
+    </form>}
   </section>;
 }
